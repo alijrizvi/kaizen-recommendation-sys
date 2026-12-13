@@ -1,0 +1,6 @@
+# Local orchestration. Add services here as the project grows.
+services:
+  trainer:
+    build: .
+    volumes:
+      - ./models:/app/models
