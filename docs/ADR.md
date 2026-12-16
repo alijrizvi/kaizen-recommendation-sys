@@ -8,7 +8,7 @@
 
 ## ADR-001 · Target audience: young adults and early-career professionals
 
-- **Status:** Accepted (age floor **Proposed**: 18+)
+- **Status:** Accepted (age floor 18+ confirmed 2026-12-16)
 - **Context:** Kaizen recommends modern, productivity-raising tech purchases.
 - **Decision:** Target college students and early-career professionals with some
   independent income, interested in contemporary tech. v1 requires users to be 18+.
@@ -83,6 +83,9 @@
 - **Why:** Zero cost, reproducible in CI, and no lock-in.
 - **Trade-offs:** Fabric on a résumé is a strong enterprise signal; local-first shows
   less "big cloud".
+- **Amendment (2026-12-16):** Add an optional **cloud publish target** after local DuckDB:
+  Gold tables are published to Azure SQL Database (free offer) and/or a Fabric lakehouse
+  during a trial. Local DuckDB stays the system of record for development and CI.
 - **Constraint:** Core pipelines must run without any paid service.
 
 ## ADR-005 · LLM access: subscription for development, API or local model for runtime

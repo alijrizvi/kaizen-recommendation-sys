@@ -23,7 +23,7 @@ buyer's remorse, or missing a product that would genuinely help.
 
 - **Primary:** college students and early-career professionals who earn some
   independent income and are into modern tech and productivity products.
-- **v1 age floor: 18+** **[OPEN: confirm]**. High-school users are excluded in v1
+- **v1 age floor: 18+** (confirmed). High-school users are excluded in v1
   because the app collects budget/savings inputs, and collecting financial data from
   minors raises privacy and consent obligations a solo project should not take on.
 
@@ -65,7 +65,7 @@ For a given user and product: **Buy now · Wait (a better price is likely) · Sk
 ## 8. Success metrics
 
 - **Primary (offline):** NDCG@5 of the hybrid recommender vs a popularity baseline.
-  Target: ≥ 10% relative lift **[OPEN: confirm threshold]**.
+  Target: ≥ 10% relative lift (confirmed; meaningful but realistic for a hybrid over a popularity baseline).
 - **Decision quality:** "Wait" precision: share of "Wait" calls where the price
   actually dropped within 30 days.
 - **Guardrails:** zero flagged items in any top-5; catalog coverage ≥ 20% of eligible
