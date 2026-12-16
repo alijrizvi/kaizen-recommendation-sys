@@ -1,0 +1,47 @@
+# Kaizen: semantic model (governed definitions for BI, notebooks, ML evals and the AI agent)
+# Shaped to be portable toward the Open Semantic Interchange (OSI) spec.
+# Status: SKELETON v0.1. Table and column names are finalized after ADR-003 (data source)
+# and the Gold star schema design (Phase 2). Anything marked TBD is not yet locked.
+
+semantic_model:
+  name: kaizen
+  as_of_rule: "Prices are as of the latest daily snapshot at 00:01 local time (SPEC INV-04)."
+
+  entities:            # join keys to Gold tables
+    - {name: product, key: product_id, table: gold.dim_product}
+    - {name: user, key: user_id, table: gold.dim_user}            # hashed id only (INV-05)
+    - {name: date, key: date_id, table: gold.dim_date}
+
+  dimensions:
+    - {name: product_name, table: gold.dim_product, description: "Standardized product name (conformed in Silver, exposed in Gold)."}
+    - {name: brand, table: gold.dim_product}
+    - {name: category, table: gold.dim_product}
+    - {name: price_tier, table: gold.dim_product, description: "Budget / mid / premium bands within a category. TBD bands."}
+    - {name: product_last_price_update, table: gold.fact_price_snapshot, type: timestamp}
+    - {name: snapshot_date, table: gold.dim_date, time_grains: [day, iso_week, month]}
+
+  measures:            # raw aggregations, before business logic
+    - {name: review_count, agg: count, expr: review_id, table: gold.fact_review}
+    - {name: avg_rating, agg: avg, expr: rating, table: gold.fact_review}
+    - {name: price_observations, agg: count, expr: price, table: gold.fact_price_snapshot}
+    - {name: min_price_30d, agg: min, expr: price, table: gold.fact_price_snapshot, window: 30d}
+
+  metrics:             # governed KPIs exposed to BI tools and AI agents
+    - name: current_price
+      description: "Latest snapshot price, with its as-of timestamp."
+      synonyms: [price, cost, how much]
+    - name: discount_pct
+      description: "(regular_price - current_price) / regular_price."
+      synonyms: [deal, sale, markdown]
+    - name: price_vs_30d_low
+      description: "current_price / min_price_30d. Near 1.0 means the price is at its recent low."
+    - name: review_velocity
+      description: "Reviews per ISO week; a demand proxy (label as proxy)."
+      synonyms: [demand, popularity, momentum]
+    - name: anomaly_flag_rate
+      description: "Flagged listings / all listings, by category and week."
+    - name: price_elasticity
+      description: "% change in demand proxy / % change in price, by category and season. Method TBD (Phase 3)."
+      status: TBD
+
+# GLOSSARY.md can be generated from the description + synonyms fields above.
