@@ -38,7 +38,7 @@
 
 ## ADR-003 · Primary data source
 
-- **Status:** **Proposed (OPEN)**
+- **Status:** Accepted
 - **Context:** Kaizen needs products, prices over time, interactions (for CF) and
   review text. Constraints found during research (Dec 2026):
   - Amazon's PA-API has been retired; the Creators API is for Associates (affiliate)
@@ -59,7 +59,17 @@
   3. **Static retail dataset with real prices and quantities** (e.g., Olist
      e-commerce, electronics categories). Good elasticity, weak CF, not tech-focused,
      non-commercial license.
-- **Decision:** Pending owner review.
+- **Decision (2026-12-16):** **Option 1.** Amazon Reviews '23 (Electronics) is the
+  historical backbone for interactions, review text and anomaly detection. Best Buy's
+  Developer API provides live price and sale checks at serving time, cached only
+  temporarily per its terms. A paid price-history API (Option 2) stays available as DLC
+  if elasticity estimates are too weak.
+- **Why:** Free, legal, tech-focused, and covers recommendations, anomaly detection and
+  RAG well.
+- **Trade-offs:** Elasticity is cross-sectional (across similar products) rather than a
+  true price time series; the historical data is static, so the weekly refresh mainly
+  covers live prices.
+- **Scope note:** Fashion and other non-tech categories are DLC (PRD §9).
 - **Constraint (any option):** No scraping of sites whose terms forbid it; every source
   and license is recorded in `docs/LEGAL.md`.
 

@@ -79,7 +79,7 @@ personal causal analysis (DLC).
 
 ## 10. Risks & assumptions
 
-- **Data access is the #1 risk.** Retailer APIs restrict caching; Amazon's PA-API is
+- **Data access (resolved in ADR-003):** Retailer APIs restrict caching; Amazon's PA-API is
   retired; Temu has no public product API; scraping retail sites violates their terms.
   See ADR-003.
 - Elasticity needs price *and* demand over time; free sources rarely provide both.

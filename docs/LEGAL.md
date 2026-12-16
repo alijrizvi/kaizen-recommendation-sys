@@ -4,7 +4,8 @@
 
 | Source | Use | License / terms | Status |
 |---|---|---|---|
-| _TBD (ADR-003)_ | | | Pending |
+| Amazon Reviews '23, Electronics (McAuley Lab, UCSD) | Historical interactions, review text, item metadata | Research dataset: verify and cite the dataset's stated terms before use | Accepted (ADR-003) |
+| Best Buy Developer API | Live price and sale checks at serving time | Free API key; caching of returned content only on a temporary basis | Accepted (ADR-003) |
 
 ## Principles
 - No scraping of sites whose terms forbid it.
