@@ -1,0 +1,56 @@
+# Kaizen: Project Specification (business invariants + stop conditions)
+# Rules here hold EVERYWHERE: data pipeline, models, recommendations, agent.
+# Runtime AI checks live in config/guardrails.yaml and reference these ids.
+# Status: Draft v0.1 (Phase 0)
+
+version: 0.1
+owner: Ali Rizvi
+
+invariants:
+  - id: INV-01
+    name: affordability_cap
+    rule: "A recommended product's price must not exceed affordability_ratio x the user's average monthly savings."
+    params:
+      affordability_ratio: 1.25   # HYPOTHESIS, not researched fact; tune with evidence
+    on_violation: exclude_from_recommendations
+    note: "Savings is user-provided, sensitive and never logged (see INV-05)."
+
+  - id: INV-02
+    name: model_promotion_gate
+    rule: "A weekly refresh may not promote a model whose primary metric (NDCG@5) or any tracked predictive metric drops by more than 10% relative to the current champion."
+    params:
+      max_relative_drop: 0.10
+    on_violation: hold_champion_and_quarantine_batch
+    note: "The incoming batch is quarantined and flagged for human review; the champion keeps serving."
+
+  - id: INV-03
+    name: no_flagged_items_in_top_k
+    rule: "No product flagged by the anomaly gate (suspected scam / suspicious reviews) may appear in a user's top-5."
+    params: {k: 5}
+    on_violation: remove_and_backfill
+
+  - id: INV-04
+    name: price_as_of_rule
+    rule: "Prices shown to users are as of the latest daily snapshot taken at 00:01 local time; every displayed price carries its as-of timestamp."
+    on_violation: hide_price_and_show_stale_notice
+
+  - id: INV-05
+    name: no_raw_pii
+    rule: "No raw PII (names, emails, phone numbers, SSNs, card numbers) or savings values are stored in data/, logs, traces or eval files."
+    on_violation: block_write
+
+  - id: INV-06
+    name: no_future_leakage
+    rule: "Training features use only data available before each interaction's timestamp."
+    on_violation: fail_pipeline
+
+  - id: INV-07
+    name: read_only_agent
+    rule: "The AI agent's data access is read-only; it never writes, deletes or purchases."
+    on_violation: block_call
+
+stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
+  - "A schema, metric definition or business rule is missing or ambiguous."
+  - "A change would touch data/01_raw, .env, or any secret."
+  - "A new dependency, paid service or external API is needed."
+  - "A test that encodes an invariant above would need to change."

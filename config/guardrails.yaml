@@ -1,0 +1,74 @@
+# Kaizen: runtime AI guardrails (declarative config)
+# Enforcement code: src/kaizen/guardrails.py (Phase 4).
+# Each guardrail = what to check · source of truth · threshold · severity · action.
+# Severity -> action: hard = block · soft = retry then degrade · warn = log and pass.
+# Business rules are referenced by SPEC id (docs/SPEC.yaml), never redefined here.
+
+input:
+  - name: pii_masking
+    check: "Detect and mask emails, phone numbers, SSNs and card numbers before the prompt reaches any model."
+    source: regex + PII detector
+    severity: hard
+    on_fail: mask_then_continue
+    spec_ref: INV-05
+
+  - name: scope_gate
+    check: "Question is in scope (tech products, prices, deals, recommendations), answerable with semantic/metrics.yml, and specific enough (product or category + intent)."
+    source: semantic/metrics.yml + intent list
+    severity: soft
+    on_fail: clarify_or_decline   # ask one targeted question, or decline with a reason
+
+tool:
+  - name: read_only_access
+    check: "Database opened read-only; only SELECT through semantic tools."
+    severity: hard
+    on_fail: block_call
+    spec_ref: INV-07
+
+  - name: bounded_results
+    check: "Tool results <= 200 rows and returned as JSON receipts with provenance."
+    params: {max_rows: 200}
+    severity: hard
+    on_fail: block_call
+
+output:
+  - name: numeric_claims_match_receipts
+    check: "Every number in the answer matches a tool receipt within tolerance."
+    params: {abs_tolerance: 0.5, max_retries: 2}
+    severity: hard
+    on_fail: retry_then_block
+
+  - name: rag_groundedness
+    check: "Every factual claim from product text is supported by a retrieved chunk; otherwise flagged as out of bounds."
+    source: retrieved chunks
+    severity: soft
+    on_fail: retry_then_answer_with_caveat
+
+  - name: pii_in_output
+    check: "No PII in the final response."
+    severity: hard
+    on_fail: mask_then_continue
+    spec_ref: INV-05
+
+recommendation_filters:
+  - {name: exclude_flagged, spec_ref: INV-03, severity: hard}
+  - {name: affordability_cap, spec_ref: INV-01, severity: hard}
+  - name: complaint_history
+    check: "Exclude products whose share of 1-2 star reviews mentioning defects/returns exceeds threshold."
+    params: {max_complaint_share: 0.25}   # tune on data
+    severity: hard
+  - name: availability
+    check: "Exclude products repeatedly unavailable in the user's region."
+    params: {max_unavailable_snapshots: 3}
+    severity: hard
+  - name: popularity_bias_cap
+    check: "At most N of the top-5 come from the top-10% most popular products, so niche items get exposure."
+    params: {max_popular_in_top5: 3}
+    severity: soft
+    on_fail: rerank
+
+coding_agent:
+  - name: no_secret_or_raw_data_access
+    check: "Coding agents may not read or edit .env or data/** (enforced in .claude/settings.json)."
+    severity: hard
+    on_fail: deny

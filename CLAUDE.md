@@ -1,0 +1,35 @@
+# CLAUDE.md: rules for coding agents in this repo
+
+Kaizen is a personal tech-buying copilot: a recommender with anomaly detection, demand
+elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Rizvi.
+
+## Read before planning (only what the task needs)
+- `docs/PRD.md`: what we build and why
+- `docs/ARCHITECTURE.md`: how it fits together
+- `docs/ADR.md`: decisions you must not undo
+- `docs/SPEC.yaml`: invariants (INV-xx) and stop conditions
+- `semantic/metrics.yml`: the only source of metric definitions
+- `config/guardrails.yaml`: runtime AI checks
+
+## Commands
+- `uv sync` · `uv run pytest` · `uv run ruff check .`
+
+## Rules
+1. **Spec first.** Never invent schemas, metrics or business rules. If missing, stop and ask.
+2. **Deterministic math.** SQL/Python compute every number; the LLM never calculates.
+3. **No self-grading.** Tests encode invariants from SPEC.yaml; don't weaken a test to pass.
+4. **Bare minimum first.** Smallest working vertical slice; no speculative features.
+5. **Vertical slices + deep modules.** Small public interfaces; private `_files`.
+6. **Template conventions (ADR-006).** Logic in `src/`, thin `scripts/`, notebooks import
+   from `src/`, `data/01_raw` is immutable.
+7. **One slice per session.** Open a PR per slice; keep diffs small.
+8. **Ask before** adding a dependency, a paid service or an external API.
+
+## Off-limits
+- Never read or edit `.env` or anything under `data/` (also enforced in `.claude/settings.json`).
+- Never log raw PII or savings values (INV-05).
+
+## Skills to use
+- `tdd`: red → green → refactor for every slice.
+- `review-in-fresh-context`: review each finished slice before merging.
+- `senior-dev-change-review`: before changing schemas, the semantic layer or pipelines.
