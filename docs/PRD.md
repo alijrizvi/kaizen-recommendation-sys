@@ -1,7 +1,7 @@
 # Kaizen: Product Requirements Document (PRD)
 
 > **Status:** Draft v0.1 (Phase 0) · **Owner:** Ali Rizvi · **Last updated:** 2026-12-16
-> Open items are marked **[OPEN]** and tracked in `docs/ADR.md`.
+> Open items are marked **[OPEN]** and tracked in `docs/adr/`.
 
 ## 1. Vision
 

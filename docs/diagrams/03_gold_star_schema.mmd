@@ -1,0 +1,53 @@
+erDiagram
+  DIM_PRODUCT ||--o{ FACT_PRICE_SNAPSHOT : "priced in"
+  DIM_DATE ||--o{ FACT_PRICE_SNAPSHOT : "on"
+  DIM_PRODUCT ||--o{ FACT_REVIEW : "reviewed in"
+  DIM_USER ||--o{ FACT_REVIEW : "writes"
+  DIM_DATE ||--o{ FACT_REVIEW : "on"
+  DIM_PRODUCT ||--o{ FACT_ANOMALY_FLAG : "flagged in"
+  DIM_PRODUCT ||--o{ FACT_RECOMMENDATION_SERVED : "shown in"
+  DIM_USER ||--o{ FACT_RECOMMENDATION_SERVED : "sees"
+  DIM_PRODUCT {
+    string product_id PK
+    string product_name "standardized in Silver"
+    string brand
+    string category
+    string price_tier
+  }
+  DIM_USER {
+    string user_id PK "hashed, no PII"
+    string segment
+  }
+  DIM_DATE {
+    int date_id PK
+    date snapshot_date
+    string iso_week
+    bool is_sale_event
+  }
+  FACT_PRICE_SNAPSHOT {
+    string product_id FK
+    int date_id FK
+    float price "grain: product x day"
+    float regular_price
+    timestamp as_of "00:01 local, INV-04"
+  }
+  FACT_REVIEW {
+    string review_id PK "grain: one review"
+    string product_id FK
+    string user_id FK
+    int date_id FK
+    int rating
+    bool is_clean "from anomaly gate"
+  }
+  FACT_ANOMALY_FLAG {
+    string product_id FK
+    string reason
+    float score
+  }
+  FACT_RECOMMENDATION_SERVED {
+    string user_id FK
+    string product_id FK
+    int rank_position
+    string decision "Buy / Wait / Skip"
+    string model_version
+  }

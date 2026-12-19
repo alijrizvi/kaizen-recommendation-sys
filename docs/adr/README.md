@@ -1,0 +1,14 @@
+# Architecture Decision Records
+
+One file per decision. Format: **Status · Context · Decision · Why · Trade-offs · Constraint** (what future agents must never violate). Statuses: `Proposed` → `Accepted` → `Superseded`.
+
+| ADR | Title | Status |
+|---|---|---|
+| [ADR-001](ADR-001-target-audience-young-adults-and-early.md) | Target audience: young adults and early-career professionals | Accepted (age floor 18+ confirmed 2026-12-16) |
+| [ADR-002](ADR-002-architecture-pattern-medallion-semantic-layer-single.md) | Architecture pattern: Medallion + Semantic Layer + single-agent harness | Accepted (amended) |
+| [ADR-003](ADR-003-primary-data-source.md) | Primary data source | Accepted |
+| [ADR-004](ADR-004-local-first-stack-microsoft-fabric-optional.md) | Local-first stack; Microsoft Fabric optional | Proposed |
+| [ADR-005](ADR-005-llm-access-subscription-for-development-api.md) | LLM access: subscription for development, API or local model for runtime | Proposed |
+| [ADR-006](ADR-006-keep-the-vourakis-template-conventions.md) | Keep the Vourakis template conventions | Accepted |
+| [ADR-007](ADR-007-spec-vs-guardrails-separate-files-one.md) | SPEC vs guardrails: separate files, one source of truth each | Accepted |
+| [ADR-008](ADR-008-retrieval-vs-sql.md) | Retrieval vs SQL: deterministic SQL for numbers, vector RAG for text | Accepted (2026-12-19) |

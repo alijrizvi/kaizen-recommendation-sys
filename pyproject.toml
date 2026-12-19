@@ -1,7 +1,7 @@
 [project]
-name = "my-ml-project"
+name = "kaizen"
 version = "0.1.0"
-description = "A production-minded ML project template for data scientists."
+description = "Kaizen: a personal tech-buying copilot (recommender + anomaly detection + elasticity + causal inference + agentic analytics)."
 requires-python = ">=3.12"
 dependencies = [
     # Starter dependencies for a typical ML project. Adjust these for your stack.
@@ -32,9 +32,9 @@ build-backend = "hatchling.build"
 
 # The "src layout": your package lives under src/, which forces it to be
 # installed (uv does this for you). That surfaces import bugs early, before
-# they bite you in production. Rename "my_ml_project" to your package name.
+# they bite you in production.
 [tool.hatch.build.targets.wheel]
-packages = ["src/my_ml_project"]
+packages = ["src/kaizen"]
 
 [tool.ruff]
 line-length = 100

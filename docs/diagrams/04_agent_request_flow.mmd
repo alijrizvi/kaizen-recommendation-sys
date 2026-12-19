@@ -1,0 +1,17 @@
+flowchart TD
+  Q["User question"] --> PII["Mask PII<br/>(INV-05)"]
+  PII --> SG{"Scope gate<br/>in scope? specific?"}
+  SG -->|vague| CL["Ask one clarifying question"]
+  SG -->|out of scope| DEC["Decline with reason"]
+  SG -->|ok| R{"Router<br/>(small model)"}
+  R -->|numbers| SQL["Semantic SQL tools<br/>query_metric · get_recommendations"]
+  R -->|text| RAG["RAG: hybrid search + rerank<br/>over review/product text"]
+  R -->|both| SQL & RAG
+  SQL --> REC["JSON receipts"]
+  RAG --> EV["Evidence chunks"]
+  REC --> C["Composer<br/>(stronger model, no math)"]
+  EV --> C
+  C --> AUD{"Receipt Auditor +<br/>groundedness check"}
+  AUD -->|pass| OUT["Answer + receipts + citations"]
+  AUD -->|fail ≤2x| C
+  AUD -->|still failing| BLK["Block + show data only"]

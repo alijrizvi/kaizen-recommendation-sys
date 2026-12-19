@@ -6,7 +6,7 @@ elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Riz
 ## Read before planning (only what the task needs)
 - `docs/PRD.md`: what we build and why
 - `docs/ARCHITECTURE.md`: how it fits together
-- `docs/ADR.md`: decisions you must not undo
+- `docs/adr/`: decisions you must not undo (one file per ADR; index in README.md)
 - `docs/SPEC.yaml`: invariants (INV-xx) and stop conditions
 - `semantic/metrics.yml`: the only source of metric definitions
 - `config/guardrails.yaml`: runtime AI checks
