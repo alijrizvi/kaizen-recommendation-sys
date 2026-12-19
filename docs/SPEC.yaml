@@ -31,7 +31,7 @@ invariants:
 
   - id: INV-04
     name: price_as_of_rule
-    rule: "Prices shown to users are as of the latest daily snapshot taken at 00:01 local time; every displayed price carries its as-of timestamp."
+    rule: "Every displayed price carries its as-of timestamp (the replay snapshot date in v1)."
     on_violation: hide_price_and_show_stale_notice
 
   - id: INV-05
@@ -48,6 +48,11 @@ invariants:
     name: read_only_agent
     rule: "The AI agent's data access is read-only; it never writes, deletes or purchases."
     on_violation: block_call
+
+  - id: INV-08
+    name: synthetic_data_isolation
+    rule: "Rows with is_synthetic = true never enter business metrics, recommendations or production model training."
+    on_violation: fail_pipeline
 
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."

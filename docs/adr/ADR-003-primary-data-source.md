@@ -34,3 +34,6 @@
 - **Scope note:** Fashion and other non-tech categories are DLC (PRD §9).
 - **Constraint (any option):** No scraping of sites whose terms forbid it; every source
   and license is recorded in `docs/LEGAL.md`.
+- **Amendment (2026-12-19):** Best Buy dropped for v1: new API keys require a company
+  email. v1 uses Amazon Reviews '23 only, via the replay feed (ADR-009). Live prices and
+  1Y/3Y/5Y price-trend charts move to DLC (paid price-history source).
