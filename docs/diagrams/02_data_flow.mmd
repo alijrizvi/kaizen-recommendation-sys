@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  participant Cron as Weekly cron
+  participant Src as Source data
+  participant Br as Bronze
+  participant Si as Silver
+  participant Gate as Anomaly gate
+  participant Go as Gold
+  participant Sem as Semantic layer
+  participant User as Student
+  participant Agent as Copilot
+  Cron->>Src: Poll new product + review data
+  Src-->>Br: Raw JSON + run_id + hash (idempotent)
+  Br->>Si: Standardize names, dedupe retries, type columns
+  Si->>Gate: Score listing + reviews (rules + Isolation Forest)
+  Gate->>Go: Clean rows into fact and dimension tables
+  Go->>Sem: discount_pct, price_vs_30d_low, review_velocity
+  User->>Agent: "Good notepad for lecture notes under $300?"
+  Agent->>Sem: query_metric + get_recommendations (read-only)
+  Sem-->>Agent: JSON receipts (values, definitions, as-of time)
+  Agent-->>User: "Buy now: 18% below its 30-day average" (auditor-verified)

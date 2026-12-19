@@ -1,0 +1,40 @@
+flowchart LR
+  subgraph SRC["Sources"]
+    A1["Amazon Reviews '23<br/>(Electronics, static)"]
+    A2["Best Buy API<br/>(live prices, temp cache)"]
+  end
+  subgraph ING["1 · Ingestion"]
+    B1["Scheduled polling<br/>GitHub Actions cron"]
+    B2{"Data quality gate"}
+  end
+  subgraph MED["2 · Medallion (DuckDB + Parquet)"]
+    C1["Bronze<br/>data/01_raw<br/>raw JSON, immutable"]
+    C2["Silver<br/>data/02_interim<br/>typed, deduped, conformed"]
+    C3{"Anomaly gate<br/>scam / suspicious reviews"}
+    C4["Gold<br/>data/03_processed<br/>star schema"]
+  end
+  subgraph SEM["3 · Semantic + ML"]
+    D1["semantic/metrics.yml<br/>governed KPIs"]
+    D2["Models: recommender ·<br/>anomaly · elasticity · causal"]
+    D3["Vector index<br/>(review + product text)"]
+  end
+  subgraph AGT["4 · Agentic analytics"]
+    E1["Scope gate + router"]
+    E2["Read-only MCP tools"]
+    E3{"Receipt Auditor +<br/>groundedness check"}
+  end
+  subgraph APP["5 · App"]
+    F1["Streamlit app +<br/>FastAPI"]
+    F2["Notebooks"]
+  end
+  A1 --> B1
+  A2 -. live lookups .-> E2
+  B1 --> B2 -->|pass| C1 --> C2 --> C3 -->|clean| C4
+  C3 -->|flagged| Q["Quarantine"]
+  C2 -->|chunk + embed| D3
+  C4 --> D1 --> E2
+  C4 --> D2 --> E2
+  D3 --> E2
+  E1 --> E2 --> E3 --> F1
+  D1 --> F2
+  C4 -. optional publish .-> CL["Azure SQL / Fabric<br/>(ADR-004)"]
