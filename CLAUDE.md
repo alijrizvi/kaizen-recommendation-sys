@@ -8,6 +8,7 @@ elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Riz
 - `docs/ARCHITECTURE.md`: how it fits together
 - `docs/adr/`: decisions you must not undo (one file per ADR; index in README.md)
 - `docs/SPEC.yaml`: invariants (INV-xx) and stop conditions
+- `docs/DATA_ENGINEERING_STANDARDS.md`: rules for every pipeline (Bronze/Silver/Gold + RAG)
 - `semantic/metrics.yml`: the only source of metric definitions
 - `config/guardrails.yaml`: runtime AI checks
 
