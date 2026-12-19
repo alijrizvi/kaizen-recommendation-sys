@@ -12,3 +12,4 @@ One file per decision. Format: **Status · Context · Decision · Why · Trade-o
 | [ADR-006](ADR-006-keep-the-vourakis-template-conventions.md) | Keep the Vourakis template conventions | Accepted |
 | [ADR-007](ADR-007-spec-vs-guardrails-separate-files-one.md) | SPEC vs guardrails: separate files, one source of truth each | Accepted |
 | [ADR-008](ADR-008-retrieval-vs-sql.md) | Retrieval vs SQL: deterministic SQL for numbers, vector RAG for text | Accepted (2026-12-19) |
+| [ADR-009](ADR-009-data-feed-replay-and-synthetic-tests.md) | Data feed: real weekly replay + synthetic test scenarios | Accepted (2026-12-19) |

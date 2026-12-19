@@ -5,7 +5,7 @@
 | Source | Use | License / terms | Status |
 |---|---|---|---|
 | Amazon Reviews '23, Electronics (McAuley Lab, UCSD) | Historical interactions, review text, item metadata | Research dataset: verify and cite the dataset's stated terms before use | Accepted (ADR-003) |
-| Best Buy Developer API | Live price and sale checks at serving time | Free API key; caching of returned content only on a temporary basis | Accepted (ADR-003) |
+| Best Buy Developer API | Live price and sale checks at serving time | Free API key; caching of returned content only on a temporary basis | Dropped for v1 (company-email requirement) |
 
 ## Principles
 - No scraping of sites whose terms forbid it.
