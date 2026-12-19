@@ -20,3 +20,4 @@ models/*
 # Local databases
 *.duckdb
 *.duckdb.wal
+.DS_Store
