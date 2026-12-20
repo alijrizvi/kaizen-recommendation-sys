@@ -15,6 +15,14 @@ on:
         description: "Train/test split date for the recommender evaluation"
         required: true
         default: "2023-01-01"
+      demand_week:
+        description: "Monday to assess for demand surges (inside full data coverage)"
+        required: true
+        default: "2022-11-28"
+      shape_year:
+        description: "Year for the seasonal shape test (a full year of coverage)"
+        required: true
+        default: "2022"
 
 jobs:
   pipeline:
@@ -46,7 +54,7 @@ jobs:
 
       - name: Seasonal demand check
         timeout-minutes: 30
-        run: uv run python scripts/assess_demand.py --week 2023-09-25 --year 2023 --out reports/demand_eval.json
+        run: uv run python scripts/assess_demand.py --week ${{ inputs.demand_week }} --year ${{ inputs.shape_year }} --out reports/demand_eval.json
 
       - name: Anomaly gate on synthetic attacks
         timeout-minutes: 30
