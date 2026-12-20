@@ -1,0 +1,11 @@
+"""Recommender baselines + offline evaluation (Phase 3, slice 1).
+
+Public interface: ``temporal_split``, ``evaluate_models``, ``ndcg_at_k``.
+Models: popularity (the bar to beat) and item-kNN collaborative filtering.
+Evaluation: train on reviews before a cutoff date, test on reviews after it (no leakage,
+INV-06); relevant items = products the user rated >= 4 after the cutoff.
+"""
+
+from kaizen.recsys._eval import evaluate_models, ndcg_at_k, temporal_split
+
+__all__ = ["evaluate_models", "ndcg_at_k", "temporal_split"]
