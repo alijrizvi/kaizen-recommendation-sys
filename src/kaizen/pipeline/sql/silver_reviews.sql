@@ -10,6 +10,7 @@ SELECT
     trim(json_extract_string(raw_json, '$.text'))                                     AS review_text,
     coalesce(TRY_CAST(json_extract_string(raw_json, '$.verified_purchase') AS BOOLEAN), false) AS verified,
     coalesce(TRY_CAST(json_extract_string(raw_json, '$.helpful_vote') AS INTEGER), 0) AS helpful_vote,
+    coalesce(TRY_CAST(json_extract_string(raw_json, '$.is_synthetic') AS BOOLEAN), false) AS is_synthetic,
     ingested_at,
     line_no
 FROM read_parquet('__BRONZE__/reviews/*.parquet');
@@ -25,6 +26,7 @@ SELECT
     review_text,
     verified,
     helpful_vote,
+    is_synthetic,
     CASE
         WHEN user_raw IS NULL OR product_id IS NULL THEN 'missing_key'
         WHEN ts_ms IS NULL THEN 'missing_ts'
@@ -37,7 +39,7 @@ FROM _parsed_reviews;
 
 -- Mandatory dedup: keep the latest version of each review key.
 CREATE OR REPLACE TEMP TABLE _silver_reviews AS
-SELECT * EXCLUDE (line_no), false AS is_synthetic
+SELECT * EXCLUDE (line_no)
 FROM _keyed_reviews
 QUALIFY row_number() OVER (PARTITION BY review_id ORDER BY ingested_at DESC, line_no DESC) = 1;
 

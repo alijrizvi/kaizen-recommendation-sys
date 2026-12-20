@@ -83,6 +83,20 @@ rows go to `fact_anomaly_flag` and are excluded from Gold facts used for trainin
 recommendations (INV-03). See ADR-011 for how this gate differs from the drift check and
 the model promotion gate.
 
+How it runs (slice 3.4, `kaizen.anomaly`):
+
+| Detector | Catches | Notes |
+|---|---|---|
+| Rule: review burst | ≥ N reviews in one day, mostly unverified | Explainable, in `gold.sql` |
+| Rule: low price | Price < 25% of the category median | Explainable, in `gold.sql` |
+| Isolation Forest | Unusual *combinations*: volume, unverified share, 5-star share, rating spread, one-time reviewers, burstiness, price ratio | Learns "normal" from real rows only; products with < 10 reviews are not scored |
+
+- **Validation:** `scripts/evaluate_anomaly.py` injects three attack types with known labels
+  (bursts, scam prices, slow 5-star drips) and checks recall and false-positive rate against
+  SPEC INV-12.
+- **Statistics:** a chi-squared test of independence (verified status × high-volume day)
+  reports Cramér's V and n, and is suppressed when expected counts are too small (INV-11).
+
 ## 4. Gold (`data/03_processed`)
 
 - **Star schema** (`docs/diagrams/03_gold_star_schema.mmd`): facts surrounded by
