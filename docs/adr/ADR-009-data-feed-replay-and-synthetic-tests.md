@@ -18,3 +18,9 @@
 - **Trade-offs:** No "today's price" in v1; elasticity is cross-sectional.
 - **Constraint:** Synthetic rows never enter business metrics, recommendations or
   model training for production (SPEC INV-08).
+- **Amendment (2026-12-20): analysis window.** The first real run showed 2023 coverage
+  tapering off (2023 monthly reviews for our catalog: Jan 44k → Jun 7k → Sep 250, while
+  prior years are steady). That is the dataset's collection ending, not demand. Seasonal
+  tests and surge checks therefore use complete periods (default: 2022, Cyber Week
+  2022-11-28); 2023 stays usable as the recommender's test period, with fewer users.
+

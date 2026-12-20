@@ -52,3 +52,15 @@ story, the numbers and the mistakes worth telling. Newest at the bottom.
   so tests can't quietly weaken a bar.
 - **Suspicious of green:** when tests passed first time, we checked the numbers behind
   them across 5 seeds and made the synthetic attacks harder.
+
+## Real-data findings (2026-12-20)
+- **Flag budget:** the forest's default threshold flagged ~10% of real products (276) and
+  pushed the lift to +9.8%, below the bar. Capping it at 2% (SPEC) gave **80 flagged
+  products and +12.9% lift**, with synthetic recall still 100% and FPR 2.1%.
+- **Coverage trap:** every 2023 seasonal-shape test came back "huge change" (Cohen's w
+  0.71–0.83). The cause was the dataset fading out during 2023 (Jan 44k → Sep 250 reviews),
+  not shoppers. A statistically "significant" result can be a data artifact; check coverage
+  before believing it. Analysis now uses full periods (ADR-009 amendment).
+- **Surge check on real data:** 222 of 2,800 products still can't be fitted (mostly sparse
+  or discontinued listings); they get "not enough history" rather than a guess.
+
