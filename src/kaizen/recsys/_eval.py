@@ -36,9 +36,9 @@ def _popularity(train: pd.DataFrame) -> list[str]:
     return liked["product_id"].value_counts().sort_index().sort_values(ascending=False, kind="stable").index.tolist()
 
 
-def _item_knn_scores(train: pd.DataFrame) -> tuple[dict[str, np.ndarray], list[str]]:
-    """Cosine item-item similarity on the user x item matrix; score = sum of similarities."""
-    users = sorted(train["user_id"].unique())
+def _item_similarity(train: pd.DataFrame) -> tuple[sparse.csr_matrix, np.ndarray, dict, list[str]]:
+    """User x item matrix and cosine item-item similarity (items x items, dense: ~2.8k x 2.8k)."""
+    users = train["user_id"].unique()
     items = sorted(train["product_id"].unique())
     u_idx = {u: i for i, u in enumerate(users)}
     i_idx = {p: j for j, p in enumerate(items)}
@@ -52,8 +52,24 @@ def _item_knn_scores(train: pd.DataFrame) -> tuple[dict[str, np.ndarray], list[s
     norms[norms == 0] = 1.0
     sim = (m.T @ m).toarray() / np.outer(norms, norms)
     np.fill_diagonal(sim, 0.0)
-    user_scores = {u: np.asarray(m[u_idx[u]] @ sim).ravel() for u in users}
-    return user_scores, items
+    return m, sim, u_idx, items
+
+
+def _knn_rankings(train: pd.DataFrame, users: list[str], depth: int, batch: int = 2000) -> dict[str, list[str]]:
+    """Item-kNN candidates (score > 0, best first) for the given users only, scored in batches.
+
+    Only the users being ranked are scored: scoring every training user would need a dense
+    (n_users x n_items) matrix, which does not fit in memory on the real data.
+    """
+    m, sim, u_idx, items = _item_similarity(train)
+    rows = np.array([u_idx[u] for u in users], dtype=np.int64)
+    out: dict[str, list[str]] = {}
+    for start in range(0, len(rows), batch):
+        scores = np.asarray(m[rows[start : start + batch]] @ sim)
+        for offset, row in enumerate(scores):
+            order = np.argsort(-row, kind="stable")[:depth]
+            out[users[start + offset]] = [items[j] for j in order if row[j] > 0]
+    return out
 
 
 def _top_k(candidates: list[str], seen: set[str], k: int) -> list[str]:
@@ -73,7 +89,8 @@ def evaluate_models(gold_dir: Path, cutoff: date, k: int = 5) -> dict:
     ).fetchall()[0][0]
 
     popular = _popularity(train)
-    knn_scores, items = _item_knn_scores(train)
+    depth = k + max((len(seen[u]) for u in eval_users), default=0)  # enough to survive "seen" removal
+    knn = _knn_rankings(train, eval_users, depth)
     results = {}
     for name in ("popularity", "item_knn"):
         ndcgs, precisions, shown = [], [], set()
@@ -81,9 +98,7 @@ def evaluate_models(gold_dir: Path, cutoff: date, k: int = 5) -> dict:
             if name == "popularity":
                 ranked = _top_k(popular, seen[u], k)
             else:
-                order = np.argsort(-knn_scores[u], kind="stable")
-                knn_ranked = [items[j] for j in order if knn_scores[u][j] > 0]
-                ranked = _top_k(knn_ranked + popular, seen[u], k)  # popularity fills gaps
+                ranked = _top_k(knn[u] + popular, seen[u], k)  # popularity fills gaps
             shown.update(ranked)
             ndcgs.append(ndcg_at_k(ranked, relevant[u], k))
             precisions.append(len(set(ranked) & relevant[u]) / k)

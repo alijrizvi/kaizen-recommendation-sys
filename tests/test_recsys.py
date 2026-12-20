@@ -37,3 +37,24 @@ def test_item_knn_beats_popularity_on_structured_fixture(built_lake):
     for model in (pop, knn):
         assert 0.0 <= model["ndcg@5"] <= 1.0 and 0.0 <= model["coverage"] <= 1.0
     assert knn["ndcg@5"] > pop["ndcg@5"]
+
+
+def test_knn_scores_only_the_requested_users():
+    """Regression: scoring every training user needs an (n_users x n_items) dense matrix,
+    which hung the real-data run. Only the users being evaluated may be scored."""
+    import pandas as pd
+
+    from kaizen.recsys._eval import _knn_rankings
+
+    train = pd.DataFrame(
+        {
+            "user_id": ["a", "a", "b", "b", "c", "c", "d"],
+            "product_id": ["X", "Y", "X", "Z", "Y", "Z", "X"],
+            "rating": [5.0, 5.0, 5.0, 4.0, 5.0, 2.0, 5.0],
+        }
+    )
+    ranked = _knn_rankings(train, ["a", "d"], depth=3, batch=1)
+    assert set(ranked) == {"a", "d"}
+    # cos(X,Z) = 1/(sqrt3*sqrt1.25) ~ 0.52 > cos(X,Y) = 1/(sqrt3*sqrt2) ~ 0.41
+    assert ranked["d"] == ["Z", "Y"]
+    assert all(isinstance(p, str) for p in ranked["a"])
