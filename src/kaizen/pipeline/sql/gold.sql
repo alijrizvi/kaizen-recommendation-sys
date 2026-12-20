@@ -1,5 +1,5 @@
 -- Anomaly gate (rules v1, ADR-011 row level) + Gold star schema.
--- Isolation Forest scoring is added in Phase 3; these rules are the explainable first pass.
+-- Isolation Forest outliers (kaizen.anomaly, written to Silver as anomaly_scores.parquet) are merged in.
 CREATE OR REPLACE TEMP TABLE _products AS
 SELECT * FROM read_parquet('__SILVER__/products.parquet')
 WHERE is_valid AND category <> 'UNKNOWN';
@@ -29,7 +29,12 @@ SELECT p.product_id, 'suspicious_low_price', CAST(round(p.price / m.median_price
 FROM _products AS p
 JOIN (SELECT category, median(price) AS median_price FROM _products WHERE price IS NOT NULL GROUP BY 1) AS m
     USING (category)
-WHERE p.price IS NOT NULL AND p.price < m.median_price * __LOW_PRICE__;
+WHERE p.price IS NOT NULL AND p.price < m.median_price * __LOW_PRICE__
+UNION ALL
+-- Rule 3: Isolation Forest outlier (unusual combination of review and price features).
+SELECT product_id, 'isolation_forest', CAST(round(anomaly_score, 4) AS DOUBLE), NULL
+FROM read_parquet('__SILVER__/anomaly_scores.parquet')
+WHERE is_outlier;
 
 COPY (
     SELECT

@@ -9,6 +9,7 @@ SELECT
     json_extract_string(raw_json, '$.price')                                          AS price_raw,
     TRY_CAST(json_extract_string(raw_json, '$.average_rating') AS DECIMAL(3, 2))      AS average_rating,
     TRY_CAST(json_extract_string(raw_json, '$.rating_number') AS INTEGER)             AS rating_number,
+    coalesce(TRY_CAST(json_extract_string(raw_json, '$.is_synthetic') AS BOOLEAN), false) AS is_synthetic,
     ingested_at,
     line_no
 FROM read_parquet('__BRONZE__/products/*.parquet');
@@ -48,7 +49,7 @@ SELECT
     rating_number,
     product_id IS NOT NULL                                  AS is_valid,
     CASE WHEN product_id IS NULL THEN 'missing_key' END     AS dq_reason,
-    false                                                   AS is_synthetic,
+    is_synthetic,
     ingested_at
 FROM _priced_products
 QUALIFY row_number() OVER (PARTITION BY product_id ORDER BY ingested_at DESC, line_no DESC) = 1;
