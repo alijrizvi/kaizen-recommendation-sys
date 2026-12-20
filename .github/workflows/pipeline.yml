@@ -1,10 +1,19 @@
 # Runs the real data pipeline on GitHub's machines (nothing stored on your laptop).
-# Manual trigger for now; the weekly schedule is added in Phase 5.
+# Starts automatically when code that affects results merges into main; can also be run by hand.
 # The source data is static, so each run rebuilds Bronze -> Silver -> Gold from scratch up to
 # `replay_until` (a stateless replay, ADR-009). The filtered download is cached between runs.
 name: Data pipeline (replay)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "docs/SPEC.yaml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/pipeline.yml"
   workflow_dispatch:
     inputs:
       replay_until:
@@ -23,6 +32,18 @@ on:
         description: "Year for the seasonal shape test (a full year of coverage)"
         required: true
         default: "2022"
+
+# One run at a time: a newer merge cancels the older run instead of queueing duplicates.
+concurrency:
+  group: data-pipeline
+  cancel-in-progress: true
+
+# Automatic runs have no inputs, so every input falls back to the same defaults as the form.
+env:
+  REPLAY_UNTIL: ${{ inputs.replay_until || '2023-09-30' }}
+  EVAL_CUTOFF: ${{ inputs.eval_cutoff || '2023-01-01' }}
+  DEMAND_WEEK: ${{ inputs.demand_week || '2022-11-28' }}
+  SHAPE_YEAR: ${{ inputs.shape_year || '2022' }}
 
 jobs:
   pipeline:
@@ -46,15 +67,15 @@ jobs:
 
       - name: Run pipeline
         timeout-minutes: 30
-        run: uv run python scripts/run_pipeline.py --replay-until ${{ inputs.replay_until }}
+        run: uv run python scripts/run_pipeline.py --replay-until $REPLAY_UNTIL
 
       - name: Evaluate recommenders
         timeout-minutes: 30
-        run: uv run python scripts/evaluate_recs.py --cutoff ${{ inputs.eval_cutoff }} --out reports/recs_eval.json
+        run: uv run python scripts/evaluate_recs.py --cutoff $EVAL_CUTOFF --out reports/recs_eval.json
 
       - name: Seasonal demand check
         timeout-minutes: 30
-        run: uv run python scripts/assess_demand.py --week ${{ inputs.demand_week }} --year ${{ inputs.shape_year }} --out reports/demand_eval.json
+        run: uv run python scripts/assess_demand.py --week $DEMAND_WEEK --year $SHAPE_YEAR --out reports/demand_eval.json
 
       - name: Anomaly gate on synthetic attacks
         timeout-minutes: 30
@@ -63,7 +84,7 @@ jobs:
       - name: Upload Gold tables and evaluation report
         uses: actions/upload-artifact@v4
         with:
-          name: kaizen-gold-${{ inputs.replay_until }}
+          name: kaizen-gold-${{ env.REPLAY_UNTIL }}
           path: |
             data/03_processed/*.parquet
             reports/*.json
