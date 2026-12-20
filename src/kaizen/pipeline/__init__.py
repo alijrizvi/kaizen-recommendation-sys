@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 
 from kaizen.anomaly import score_products
+from kaizen.spec import invariant_params
 from kaizen.pipeline._config import LakePaths, PipelineConfig, RunReport
 from kaizen.pipeline._ingest import ingest_bronze, load_state, save_state
 from kaizen.pipeline._transform import build_gold, build_silver
@@ -40,7 +41,7 @@ def run_pipeline(
     score_products(
         paths.silver,
         min_reviews=config.iforest_min_reviews,
-        contamination=config.iforest_contamination,
+        contamination=config.iforest_contamination or invariant_params("INV-12")["forest_flag_share"],
         seed=config.iforest_seed,
     )
     gold_counts = build_gold(paths, config)

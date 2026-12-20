@@ -1,8 +1,10 @@
 """Synthetic attack scenario with known ground truth (ADR-009, SPEC INV-08 and INV-12).
 
-Writes Amazon '23-shaped ``meta_Electronics.jsonl`` and ``Electronics.jsonl`` where every
-row carries ``"is_synthetic": true``. Clean products behave like ordinary listings; three
-attack types are planted:
+Writes Amazon '23-shaped ``meta_Electronics.jsonl`` and ``Electronics.jsonl``. The clean
+background stands in for the real catalog, so it carries no ``is_synthetic`` field (exactly
+like real rows when attacks are injected into real data); only the injected attacks carry
+``"is_synthetic": true``. Scenario lakes live in temporary folders, never in ``data/``.
+Three attack types are planted:
 
 - ``review_burst``: organic history plus a 2-day flood of unverified 5-star reviews from
   throwaway accounts (what the burst rule targets).
@@ -47,12 +49,13 @@ class _Writer:
 
     def product(self, pid: str, category: str, price: float, n_reviews: int) -> None:
         path, _ = _CATEGORIES[category]
+        self.synthetic = not pid.startswith("SYNCLEAN")
         self.meta.append({
             "main_category": "All Electronics", "title": f"Synthetic {category} {pid}",
             "average_rating": None, "rating_number": n_reviews, "features": [], "description": [],
             "price": round(price, 2), "images": [], "videos": [], "store": f"SynBrand{pid[-2:]}",
             "categories": path, "details": {}, "parent_asin": pid, "bought_together": None,
-            "is_synthetic": True,
+            **({"is_synthetic": True} if self.synthetic else {}),
         })
 
     def review(self, pid: str, user: str, t: datetime, rating: int, verified: bool) -> None:
@@ -60,7 +63,7 @@ class _Writer:
             "rating": float(rating), "title": "Review", "text": "Synthetic review.", "images": [],
             "asin": pid, "parent_asin": pid, "user_id": user, "timestamp": _ms(t),
             "helpful_vote": int(self.rng.poisson(1)), "verified_purchase": bool(verified),
-            "is_synthetic": True,
+            **({"is_synthetic": True} if self.synthetic else {}),
         })
 
     def throwaway(self) -> str:
