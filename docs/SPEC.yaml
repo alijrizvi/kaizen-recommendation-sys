@@ -1,9 +1,9 @@
 # Kaizen: Project Specification (business invariants + stop conditions)
 # Rules here hold EVERYWHERE: data pipeline, models, recommendations, agent.
 # Runtime AI checks live in config/guardrails.yaml and reference these ids.
-# Status: Draft v0.1 (Phase 0)
+# Status: Draft v0.2 (Phase 3: model thresholds INV-09 to INV-12 added, see ADR-012)
 
-version: 0.1
+version: 0.2
 owner: Ali Rizvi
 
 invariants:
@@ -53,6 +53,40 @@ invariants:
     name: synthetic_data_isolation
     rule: "Rows with is_synthetic = true never enter business metrics, recommendations or production model training."
     on_violation: fail_pipeline
+
+  # --- Model thresholds (ADR-012). Params marked HYPOTHESIS are starting points to tune with evidence.
+  - id: INV-09
+    name: seasonal_surge_legitimacy
+    rule: "A product's weekly demand surge is labelled spurious only if it is above the Negative Binomial model's upper prediction bound for that season AND the anomaly gate flagged the product that week; above the bound without a flag is labelled unusual, not spurious."
+    params:
+      prediction_interval: 0.95   # HYPOTHESIS
+      min_history_seasons: 2      # fewer prior seasons -> no label, show "not enough history"
+    on_violation: suppress_label
+
+  - id: INV-10
+    name: calibrated_match_percentage
+    rule: "A 'best match %' is shown only if it comes from the calibrated purchase model and that model passes the calibration check on the latest holdout; otherwise show the rank without a percentage."
+    params:
+      horizon_days: 90
+      candidates_per_user: 50
+      max_expected_calibration_error: 0.05   # HYPOTHESIS
+    on_violation: hide_percentage_show_rank_only
+
+  - id: INV-11
+    name: tests_report_effect_size
+    rule: "Every statistical test result shown to a user, the agent or a report includes its effect size and sample size; chi-squared tests require every expected cell count to meet the minimum."
+    params:
+      alpha: 0.05
+      min_expected_cell_count: 5
+    on_violation: suppress_result
+
+  - id: INV-12
+    name: anomaly_gate_detection_bar
+    rule: "Before an anomaly-gate change ships, it must catch the synthetic attacks injected in the test scenarios (ADR-009) at or above the recall bar while flagging at most the false-positive budget of clean products."
+    params:
+      min_recall_on_synthetic_attacks: 0.80   # HYPOTHESIS
+      max_false_positive_rate: 0.05           # HYPOTHESIS
+    on_violation: block_release
 
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."

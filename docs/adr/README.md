@@ -15,3 +15,4 @@ One file per decision. Format: **Status · Context · Decision · Why · Trade-o
 | [ADR-009](ADR-009-data-feed-replay-and-synthetic-tests.md) | Data feed: real weekly replay + synthetic test scenarios | Accepted (2026-12-19) |
 | [ADR-010](ADR-010-rag-stack.md) | RAG stack: LanceDB hybrid search + open-source embeddings and reranker | Accepted (2026-12-19) |
 | [ADR-011](ADR-011-three-level-quality-gates.md) | Three quality gates at three levels: row, batch, model | Accepted (2026-12-19) |
+| [ADR-012](ADR-012-model-lineup.md) | Model lineup: one job per model, common industry methods only | Accepted (2026-12-19) |
