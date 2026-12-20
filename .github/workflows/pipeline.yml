@@ -1,0 +1,52 @@
+# Runs the real data pipeline on GitHub's machines (nothing stored on your laptop).
+# Manual trigger for now; the weekly schedule is added in Phase 5.
+# The source data is static, so each run rebuilds Bronze -> Silver -> Gold from scratch up to
+# `replay_until` (a stateless replay, ADR-009). The filtered download is cached between runs.
+name: Data pipeline (replay)
+
+on:
+  workflow_dispatch:
+    inputs:
+      replay_until:
+        description: "Replay data up to this date (YYYY-MM-DD)"
+        required: true
+        default: "2023-09-30"
+      eval_cutoff:
+        description: "Train/test split date for the recommender evaluation"
+        required: true
+        default: "2023-01-01"
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --no-dev
+
+      - name: Restore filtered source data
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: data/01_raw/source
+          key: amazon23-electronics-${{ hashFiles('src/kaizen/pipeline/_config.py', 'scripts/download_amazon.py') }}
+
+      - name: Download Kaizen slice of Amazon Reviews '23
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: uv run python scripts/download_amazon.py --out data/01_raw/source
+
+      - name: Run pipeline
+        run: uv run python scripts/run_pipeline.py --replay-until ${{ inputs.replay_until }}
+
+      - name: Evaluate recommenders
+        run: uv run python scripts/evaluate_recs.py --cutoff ${{ inputs.eval_cutoff }} --out reports/recs_eval.json
+
+      - name: Upload Gold tables and evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaizen-gold-${{ inputs.replay_until }}
+          path: |
+            data/03_processed/*.parquet
+            reports/recs_eval.json
+          retention-days: 30
