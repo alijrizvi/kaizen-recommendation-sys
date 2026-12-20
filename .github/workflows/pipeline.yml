@@ -44,11 +44,19 @@ jobs:
         timeout-minutes: 30
         run: uv run python scripts/evaluate_recs.py --cutoff ${{ inputs.eval_cutoff }} --out reports/recs_eval.json
 
+      - name: Seasonal demand check
+        timeout-minutes: 30
+        run: uv run python scripts/assess_demand.py --week 2023-09-25 --year 2023 --out reports/demand_eval.json
+
+      - name: Anomaly gate on synthetic attacks
+        timeout-minutes: 30
+        run: uv run python scripts/evaluate_anomaly.py --seeds 3 --out reports/anomaly_eval.json
+
       - name: Upload Gold tables and evaluation report
         uses: actions/upload-artifact@v4
         with:
           name: kaizen-gold-${{ inputs.replay_until }}
           path: |
             data/03_processed/*.parquet
-            reports/recs_eval.json
+            reports/*.json
           retention-days: 30
