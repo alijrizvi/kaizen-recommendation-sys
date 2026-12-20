@@ -34,12 +34,25 @@ def test_scenario_has_three_attack_types_with_known_labels(scenario):
 
 
 def test_silver_carries_is_synthetic_from_source(scenario, built_lake):
-    gold, _ = scenario
+    """Only injected attacks are synthetic; the background stands in for real products."""
+    gold, labels = scenario
     silver = gold.parent / "02_interim"
-    assert duckdb.sql(f"SELECT bool_and(is_synthetic) FROM '{silver}/products.parquet'").fetchall()[0][0]
-    assert duckdb.sql(f"SELECT bool_and(is_synthetic) FROM '{silver}/reviews.parquet'").fetchall()[0][0]
+    synthetic = {r[0] for r in duckdb.sql(f"SELECT product_id FROM '{silver}/products.parquet' WHERE is_synthetic").fetchall()}
+    assert synthetic == set(labels)
+    assert duckdb.sql(
+        f"SELECT bool_and(is_synthetic = NOT starts_with(product_id, 'SYNCLEAN')) "
+        f"FROM '{silver}/reviews.parquet'"
+    ).fetchall()[0][0]
     real = LakePaths(built_lake).silver
     assert not duckdb.sql(f"SELECT bool_or(is_synthetic) FROM '{real}/reviews.parquet'").fetchall()[0][0]
+
+
+def test_forest_respects_its_flag_budget_on_real_rows(scenario):
+    """SPEC INV-12 forest_flag_share: the forest may flag only a small share of real products."""
+    gold, _ = scenario
+    scores = gold.parent / "02_interim" / "anomaly_scores.parquet"
+    share = duckdb.sql(f"SELECT avg(is_outlier::INT) FROM '{scores}' WHERE NOT is_synthetic").fetchall()[0][0]
+    assert share <= invariant_params("INV-12")["forest_flag_share"] + 0.01
 
 
 def test_isolation_forest_flags_reach_gold(scenario):

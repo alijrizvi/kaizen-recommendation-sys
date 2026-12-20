@@ -25,7 +25,7 @@ class PipelineConfig:
     burst_max_verified_share: float = 0.3
     low_price_ratio: float = 0.25          # anomaly gate: price < ratio x category median
     iforest_min_reviews: int = 10          # anomaly gate: fewer reviews -> not scored (too noisy)
-    iforest_contamination: float | str = "auto"  # sklearn default threshold; tune on real data
+    iforest_contamination: float | None = None  # None = SPEC INV-12 forest_flag_share
     iforest_seed: int = 42
     taxonomy: dict[str, tuple[str, ...]] = field(default_factory=lambda: dict(DEFAULT_TAXONOMY))
 

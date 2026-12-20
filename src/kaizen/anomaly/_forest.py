@@ -68,16 +68,17 @@ def product_features(silver_dir: Path) -> pd.DataFrame:
 def score_products(
     silver_dir: Path,
     min_reviews: int = 10,
-    contamination: float | str = "auto",
+    contamination: float = 0.02,
     seed: int = 42,
 ) -> pd.DataFrame:
     """Score products with an Isolation Forest and write ``anomaly_scores.parquet`` to Silver.
 
     - Products with fewer than ``min_reviews`` reviews are not scored: their shares are too
       noisy (2 unverified 5-stars would look like fraud). The rules still apply to them.
-    - The forest learns "normal" from real products only (INV-08); synthetic rows are scored
-      but never learned from. A lake that holds only synthetic rows (a test scenario) is the
-      exception: there is nothing real to learn from, so the forest fits on everything.
+    - The forest learns "normal" from real products only (INV-08); synthetic rows (injected
+      attacks) are scored but never learned from. ``contamination`` is the flag budget: the
+      share of real products allowed above the threshold (SPEC INV-12 forest_flag_share).
+      A lake with only synthetic rows has nothing real to learn from, so it fits on all.
     """
     feats = product_features(Path(silver_dir))
     feats = feats[feats["n_reviews"] >= min_reviews].reset_index(drop=True)

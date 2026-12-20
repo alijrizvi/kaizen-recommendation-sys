@@ -86,7 +86,9 @@ invariants:
     params:
       min_recall_on_synthetic_attacks: 0.80   # HYPOTHESIS
       max_false_positive_rate: 0.05           # HYPOTHESIS
+      forest_flag_share: 0.02                 # HYPOTHESIS: max share of real products the Isolation Forest may flag
     on_violation: block_release
+    note: "Real run 2026-12-20: the sklearn 'auto' threshold flagged ~10% of real products (276 with the rules) and cut the item-kNN lift from +11.9% to +9.8%, so the forest gets an explicit budget." 
 
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."
