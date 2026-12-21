@@ -1,9 +1,9 @@
 # Kaizen: Project Specification (business invariants + stop conditions)
 # Rules here hold EVERYWHERE: data pipeline, models, recommendations, agent.
 # Runtime AI checks live in config/guardrails.yaml and reference these ids.
-# Status: Draft v0.2 (Phase 3: model thresholds INV-09 to INV-12 added, see ADR-012)
+# Status: Draft v0.3 (Phase 3: reliability guards, INV-09/10 noise + calibration params, INV-13 drift)
 
-version: 0.2
+version: 0.3
 owner: Ali Rizvi
 
 invariants:
@@ -61,6 +61,7 @@ invariants:
     params:
       prediction_interval: 0.95   # HYPOTHESIS
       min_history_seasons: 2      # fewer prior seasons -> no label, show "not enough history"
+      min_observed_reviews: 5     # HYPOTHESIS: a week with fewer reviews is never a surge (0 -> 1 is noise)
     on_violation: suppress_label
 
   - id: INV-10
@@ -70,7 +71,9 @@ invariants:
       horizon_days: 90
       candidates_per_user: 50
       max_expected_calibration_error: 0.05   # HYPOTHESIS
+      predicted_to_actual_ratio_range: [0.8, 1.25]   # HYPOTHESIS: mean predicted / actual purchase rate
     on_violation: hide_percentage_show_rank_only
+    note: "Both checks must pass. With rare purchases (~0.5%) absolute ECE looks tiny even when the model over-predicts 2x, so the ratio guards relative error (found 2026-12-20)." 
 
   - id: INV-11
     name: tests_report_effect_size
@@ -89,6 +92,19 @@ invariants:
       forest_flag_share: 0.02                 # HYPOTHESIS: max share of real products the Isolation Forest may flag
     on_violation: block_release
     note: "Real run 2026-12-20: the sklearn 'auto' threshold flagged ~10% of real products (276 with the rules) and cut the item-kNN lift from +11.9% to +9.8%, so the forest gets an explicit budget." 
+
+  - id: INV-13
+    name: batch_drift_check
+    rule: "Every run compares the latest window of reviews with a baseline window (PSI per monitored feature, plus review volume). Alerts mark the run for human review; training continues (ADR-011 batch level)."
+    params:
+      latest_window_days: 28
+      baseline_window_days: 364
+      psi_watch: 0.10                 # industry convention: < 0.10 stable, 0.10-0.25 watch, > 0.25 alert
+      psi_alert: 0.25
+      volume_ratio_range: [0.5, 2.0]  # HYPOTHESIS: latest weekly volume / baseline weekly volume
+      min_rows_per_window: 500        # fewer rows -> "insufficient_data", never a false alarm from noise
+    on_violation: mark_run_for_review
+    note: "The volume check would have flagged the 2023 coverage fade (Jan 44k -> Sep 250 reviews) automatically."
 
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."

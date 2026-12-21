@@ -84,7 +84,8 @@ def assess_surges(gold_dir: Path, week_start: date, include_synthetic: bool = Fa
     Each product is compared with its own past: a Negative Binomial model of its weekly
     review counts (seasons = quarters, plus a yearly trend), fitted on weeks before the
     target week only (no leakage, INV-06). Labels follow SPEC INV-09:
-    - ``normal``: at or below the upper prediction bound
+    - ``normal``: at or below the upper prediction bound, or below the volume floor
+      (``min_observed_reviews``: a jump from 0 to 1 review is noise, not demand)
     - ``unusual``: above the bound, nothing flagged
     - ``spurious``: above the bound and the anomaly gate flagged the product that week
     - ``not_enough_history``: fewer prior same-season quarters than required, or no fit
@@ -93,6 +94,7 @@ def assess_surges(gold_dir: Path, week_start: date, include_synthetic: bool = Fa
         raise ValueError(f"week_start must be a Monday, got {week_start} ({week_start:%A})")
     params = invariant_params("INV-09")
     interval, min_seasons = params["prediction_interval"], params["min_history_seasons"]
+    min_volume = params["min_observed_reviews"]
     gold_dir = Path(gold_dir)
     weekly = _weekly_counts(gold_dir, include_synthetic)
     weekly["week"] = pd.to_datetime(weekly["week"])
@@ -126,9 +128,12 @@ def assess_surges(gold_dir: Path, week_start: date, include_synthetic: bool = Fa
             rows.append({**base, "label": "not_enough_history", "reason": "model_did_not_converge"})
             continue
         expected, upper = fit
+        reason = None
         if observed <= upper:
             label = "normal"
+        elif observed < min_volume:
+            label, reason = "normal", "below_min_volume"   # 0 -> 1 review is noise, not a surge
         else:
             label = "spurious" if flagged_now else "unusual"
-        rows.append({**base, "expected": expected, "upper_bound": upper, "label": label, "reason": None})
+        rows.append({**base, "expected": expected, "upper_bound": upper, "label": label, "reason": reason})
     return pd.DataFrame(rows, columns=_COLUMNS)

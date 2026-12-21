@@ -155,7 +155,7 @@ def train_reranker(
 
 
 def calibration_report(p: np.ndarray, y: np.ndarray, bins: int = 10) -> dict:
-    """Expected calibration error with equal-count bins, Brier score, and the INV-10 verdict.
+    """Expected calibration error (equal-count bins), predicted/actual ratio, Brier, INV-10 verdict.
 
     Equal-count bins, because with rare positives almost every prediction sits near zero and
     equal-width bins would hide miscalibration inside one huge bin.
@@ -166,14 +166,18 @@ def calibration_report(p: np.ndarray, y: np.ndarray, bins: int = 10) -> dict:
     for chunk in np.array_split(order, bins):
         if len(chunk):
             ece += len(chunk) / len(p) * abs(p[chunk].mean() - y[chunk].mean())
-    limit = invariant_params("INV-10")["max_expected_calibration_error"]
+    params = invariant_params("INV-10")
+    limit = params["max_expected_calibration_error"]
+    low, high = params["predicted_to_actual_ratio_range"]
+    ratio = float(p.mean() / y.mean()) if len(y) and y.mean() > 0 else None
     return {
         "n": int(len(p)),
         "base_rate": float(y.mean()) if len(y) else 0.0,
         "mean_predicted": float(p.mean()) if len(p) else 0.0,
         "ece": float(ece),
         # Absolute ECE looks tiny when positives are rare; the ratio shows over/under-prediction.
-        "predicted_to_actual_ratio": float(p.mean() / y.mean()) if len(y) and y.mean() > 0 else None,
+        "predicted_to_actual_ratio": ratio,
         "brier": float(np.mean((p - y) ** 2)) if len(p) else 0.0,
-        "show_percentage": bool(ece <= limit),
+        # INV-10: both checks; absolute ECE alone hides 2x over-prediction when purchases are rare
+        "show_percentage": bool(ece <= limit and ratio is not None and low <= ratio <= high),
     }

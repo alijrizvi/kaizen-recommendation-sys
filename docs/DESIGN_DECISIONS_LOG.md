@@ -82,7 +82,12 @@ story, the numbers and the mistakes worth telling. Newest at the bottom.
   than the % is defined for (shoppers in the next 90 days). Fixed: ratio 1.08. We now report
   predicted/actual next to ECE. *Proposal:* make INV-10 use the ratio too.
 
-## Follow-ups noted
-- **Surge check needs a minimum volume:** on real Cyber Week data the top "unusual" products
-  went from 0 to 1 review. Proposed SPEC param: minimum observed reviews before labelling.
-
+## Reliability guards (scale, drift, noise)
+- **Noise floor for surges:** real Cyber Week "surges" were 0 -> 1 review. INV-09 now needs
+  at least 5 reviews in the week before anything is called unusual or spurious.
+- **Calibration needs two checks:** INV-10 now requires predicted/actual within 0.8-1.25
+  next to ECE.
+- **Drift check built (INV-13):** PSI per feature + volume ratio, latest 4 weeks vs prior
+  year, warnings on the run page. First design hid the coverage fade: its "too few rows"
+  rule silenced exactly the data loss it should raise. Fix: volume needs only a solid
+  baseline. Lesson: a noise filter can swallow the signal it exists to protect.

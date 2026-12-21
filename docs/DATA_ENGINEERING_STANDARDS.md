@@ -120,3 +120,30 @@ How it runs (slice 3.4, `kaizen.anomaly`):
 
 - Data-quality gate fails loudly: the run stops, alerts, and the last good Gold stays live.
 - Each run logs `run_id`, row counts per layer, quarantine counts and duration.
+
+## Reliability practices (scale, drift, noise)
+
+Learned from the first real runs (see `docs/DESIGN_DECISIONS_LOG.md`).
+
+**Scale**
+- Fixtures prove logic; only volume proves scale. Before merging model or evaluation code,
+  benchmark it on synthetic data at **10x the real size** and record time and peak memory.
+- Never build an (all users x all items) matrix. Score only the users being served, in
+  batches; mask already-seen items before taking the top-k; process big jobs in user chunks.
+- Every workflow step has a timeout, so a hang fails in minutes, not hours.
+
+**Drift (SPEC INV-13, ADR-011 batch gate)**
+- Each run compares the latest 4 weeks with the prior year: PSI per feature (rating,
+  verified share, helpful votes, price mix, category mix) plus a review-volume ratio.
+- PSI < 0.10 stable, 0.10-0.25 watch, > 0.25 alert. Alerts appear as warnings on the run
+  and mark it for review; they never stop training.
+- The volume check needs only a solid baseline: a collapsing latest window *is* the signal.
+
+**Noise**
+- Statistical results always carry effect sizes and n; too-small expected counts are
+  suppressed (INV-11).
+- A surge needs a minimum number of reviews before it is labelled (INV-09).
+- Calibration needs both small ECE and a predicted/actual ratio near 1 (INV-10): with rare
+  events, absolute error looks tiny even when the model is 2x off.
+- Check data coverage before trusting a "significant" change (the 2023 fade).
+
