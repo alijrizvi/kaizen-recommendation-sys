@@ -38,3 +38,12 @@
   - No model is added to the lineup without an ADR amendment (bare minimum first).
   - Thresholds live in `docs/SPEC.yaml` (INV-09 to INV-12), never hard-coded in `src/`.
   - The LLM never computes any of these numbers (CLAUDE.md rule 2).
+- **Amendment (2026-12-21): slice 3.8 = star-rating regression discontinuity.** The first
+  real elasticity run (2022, 1,623 products) gave positive or zero cross-product slopes in
+  every category (e.g. Headphones +0.30, CI 0.15-0.46) even with controls: the catalog is
+  the 700 most-reviewed products per category (selection on the outcome) and brand/quality
+  drive both price and sales. With no price history, "did a price drop cause the change?"
+  has no variation to study, so it moves to the price-history DLC. Instead 3.8 estimates
+  the causal effect of the *displayed* star rating on demand, using the half-star rounding
+  thresholds as a natural experiment (SPEC INV-15). Owner decision, 2026-12-21.
+
