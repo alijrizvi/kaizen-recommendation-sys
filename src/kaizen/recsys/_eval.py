@@ -172,3 +172,57 @@ def evaluate_models(gold_dir: Path, cutoff: date, k: int = 5, include_reranker: 
             results["ndcg_lift_rf_vs_knn"] = (rf - knn_ndcg) / knn_ndcg if knn_ndcg else None
             results["ndcg_lift_rf_vs_popularity"] = (rf - pop) / pop if pop else None
     return results
+
+
+def ablation_study(
+    gold_dir: Path, cutoff: date, k: int = 5, max_eval_users: int = 20_000, max_train_users: int = 8_000, seed: int = 42
+) -> dict:
+    """Why does the re-ranker win? Retrain without each feature group and re-measure NDCG@k.
+
+    Same users, candidates and relevant items as ``evaluate_models``. The drop when a group
+    is removed is how much the model relies on it (groups can substitute for each other, so
+    drops need not add up to the total). Evaluation uses a seeded sample of at most
+    ``max_eval_users`` users and trains on ``max_train_users`` users with 100 trees: ablation
+    compares groups, and every variant shares the same samples, so the comparison stays fair
+    while the cost stays a few minutes at any scale (the full model is not rebuilt here).
+    """
+    from kaizen.recsys._reranker import FEATURE_GROUPS, FEATURES, candidates, features, ranking_forest, training_data
+    from kaizen.spec import invariant_params
+
+    params = invariant_params("INV-10")
+    reviews, products = clean_reviews(Path(gold_dir))
+    t = pd.Timestamp(cutoff)
+    train, test = reviews[reviews["review_ts"] < t], reviews[reviews["review_ts"] >= t]
+    relevant = test[test["rating"] >= RELEVANT_RATING].groupby("user_id")["product_id"].apply(set).to_dict()
+    seen = train.groupby("user_id")["product_id"].apply(set).to_dict()
+    eval_users = sorted(u for u in relevant if u in seen)
+    if len(eval_users) > max_eval_users:
+        eval_users = sorted(np.random.default_rng(seed).choice(eval_users, max_eval_users, replace=False).tolist())
+    data = training_data(reviews, products, fit_time=t - pd.Timedelta(days=params["horizon_days"]),
+                         max_users=max_train_users, seed=seed)
+    if data is None or not eval_users:
+        return {"status": "insufficient_data"}
+    x_train, y_train = data
+    x_eval = features(reviews, products, candidates(train, eval_users, params["candidates_per_user"]), t)
+    catalog = int(products["product_id"].nunique())
+
+    def ndcg_with(feature_names: list[str]) -> float:
+        model = ranking_forest(x_train, y_train, feature_names, n_estimators=100)
+        scored = x_eval.assign(p=model.predict_proba(x_eval[feature_names].to_numpy())[:, 1])
+        ranked = scored.sort_values(["user_id", "p", "knn_rank"], ascending=[True, False, True], kind="stable")
+        rankings = ranked.groupby("user_id").head(k).groupby("user_id")["product_id"].agg(list).to_dict()
+        return _score({u: rankings.get(u, []) for u in eval_users}, relevant, k, catalog)[f"ndcg@{k}"]
+
+    full = ndcg_with(FEATURES)
+    without = {}
+    for group, cols in FEATURE_GROUPS.items():
+        score = ndcg_with([f for f in FEATURES if f not in cols])
+        without[group] = {"ndcg": round(score, 5), "drop_pct": round((full - score) / full * 100, 1) if full else None}
+    return {
+        "k": k,
+        "n_eval_users": len(eval_users),
+        "full_ndcg": round(full, 5),
+        "without_group": without,
+        "n_train_rows": len(x_train),
+        "note": "Uncalibrated forests (ranking only); same users and relevant items as evaluate_models.",
+    }

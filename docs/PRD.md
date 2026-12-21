@@ -85,3 +85,12 @@ personal causal analysis (DLC).
 - Elasticity needs price *and* demand over time; free sources rarely provide both.
 - The affordability rule (SPEC) is a **hypothesis**, not a researched fact, and is
   configurable.
+
+## 11. Backlog (post-Phase 3)
+
+- **Rounding-aware ratings (Phase 6 app):** rank and display on the exact average rating
+  (e.g. 4.26, not "4.5 stars") and a Bayesian (review-count weighted) average, never on
+  Amazon's rounded stars, so rounding luck cannot lift a product. Keep the bunching check
+  as a fake-review warning. Source: slice 3.8 (star-rating RDD, real data inconclusive).
+- **Toggleable visuals in the app:** reuse `kaizen.viz` charts (Plotly) in Streamlit.
+

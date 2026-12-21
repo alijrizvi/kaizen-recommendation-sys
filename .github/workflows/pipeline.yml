@@ -93,6 +93,20 @@ jobs:
         timeout-minutes: 30
         run: uv run python scripts/evaluate_anomaly.py --seeds 3 --out reports/anomaly_eval.json
 
+      - name: Ablation (what drives the re-ranker)
+        timeout-minutes: 20
+        run: uv run python scripts/ablation.py --cutoff $EVAL_CUTOFF --out reports/ablation.json
+
+      - name: Analytics report (executes the notebook on real Gold, saves HTML)
+        timeout-minutes: 20
+        env:
+          KAIZEN_LAKE: ${{ github.workspace }}/data
+          KAIZEN_REPORTS: ${{ github.workspace }}/reports
+        run: |
+          export KAIZEN_AS_OF="${SHAPE_YEAR}-12-31"
+          uv run --group analysis jupyter nbconvert --to html --execute notebooks/02_phase3_analytics.ipynb \
+            --output-dir reports --ExecutePreprocessor.timeout=900
+
       - name: Upload Gold tables and evaluation report
         uses: actions/upload-artifact@v4
         with:
@@ -100,4 +114,5 @@ jobs:
           path: |
             data/03_processed/*.parquet
             reports/*.json
+            reports/*.html
           retention-days: 30
