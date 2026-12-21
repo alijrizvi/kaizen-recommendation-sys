@@ -115,38 +115,39 @@ story, the numbers and the mistakes worth telling. Newest at the bottom.
 
 # Practices & why (the article's backbone)
 
-Each practice we used, why it matters, and where it showed up. Industry names in bold.
+## The positioning: a full-stack AI Data Scientist
+**Data science and ML are the core.** Kaizen exists to answer data-science questions: *what
+fits this person, is this listing or surge real, is now a good price?* Everything else
+serves that core:
 
-## Software engineering
-| Practice | Why | In Kaizen |
+- **Data engineering is part of data science.** Models are only as trustworthy as the data
+  feeding them, so the data scientist owns the supply chain, from raw files to a tested star
+  schema.
+- **Software engineering is the multiplier.** It turns one good analysis into a system that
+  keeps giving the right answer every week, at 10x the data, without the author watching.
+
+**The thesis: from solving problems to building systems that make problems obsolete.**
+A notebook answers a question once. A system answers it every week and *refuses to answer*
+when the data can't support it (noise floors, calibration checks, drift alerts).
+
+## Every bug became a rule
+The proof of the thesis: each failure we hit was fixed once *and* turned into a permanent
+guard, so that class of problem cannot come back silently.
+
+| What went wrong | One-time fix | Permanent rule (so it can't recur) |
 |---|---|---|
-| **Spec-driven development** (`SPEC.yaml` invariants) | Business rules live in one file a human owns; code and tests read them, so nobody quietly moves a bar | Every threshold (lift, calibration, drift, flag budget) |
-| **Architecture Decision Records** | Future-you and AI agents see *why*, not just *what*; stops decisions being silently undone | ADR-001..012 + amendments |
-| **Test-driven development** (red -> green -> refactor) | The test states the claim before the code exists; it caught 3 real design bugs | Every slice |
-| **"Suspicious of green"** | A first-try pass is a reason to look harder: two "passes" were luck or too-easy tests | Anomaly recall 100%; elasticity CI seed |
-| **Vertical slices, small PRs** | Each PR is reviewable in minutes and safe to revert | ~15 PRs, one concern each |
-| **Deep modules** (small public interface, private internals) | Callers depend on 2-3 functions, internals can change freely | `kaizen.pipeline`, `recsys`, `anomaly`, `demand`, `quality` |
-| **CI on every PR + auto-run pipeline on merge, concurrency group** | Machines do the busywork; newer runs cancel older duplicates | GitHub Actions |
-| **Step timeouts** | A hang fails in minutes, not 3 hours | Every workflow step |
-| **Idempotent, stateless replay** | Re-running gives the same result, so automatic reruns are safe | Bronze content hashes, watermarks |
-| **Benchmark at 10x real size before merging** | Fixtures prove logic; only volume proves scale | Found the 3-hour hang and the OOM |
-| **Batching / chunking, never all-users x all-items** | Memory stays flat as data grows | kNN scoring, re-ranker evaluation |
-| **Secrets and data never in git** | Licence, privacy (INV-05) and repo size | `.gitignore`, deny rules for agents |
-| **Fallbacks for external dependencies** | Hosts move (our 404) | Official host -> Hugging Face mirror |
+| Evaluation hung for 3 hours on real data | Score only evaluated users, in batches | Benchmark at 10x before merging; timeout on every step |
+| Out of memory at 14x scale | Mask seen items first; chunk users | "Never all-users x all-items" in the DE standards |
+| Forest flagged 10% of real products; lift fell below the bar | Cap at 2% | `forest_flag_share` in SPEC INV-12 + a budget test |
+| Every 2023 trend looked "huge" (dataset fading out) | Analyse full years | Volume check in the drift monitor (INV-13), alerts every run |
+| Drift check's noise filter hid that same data loss | Volume needs only a baseline | Test: "coverage fade is caught" |
+| Cyber Week "surges" of 0 -> 1 review | Ignore tiny weeks | `min_observed_reviews` in SPEC INV-09 |
+| Calibration "passed" while over-predicting 2.4x | Calibrate on the right population | Predicted/actual ratio required in INV-10 |
+| Tests passed on a lucky seed / too-easy attacks | Multi-seed checks, harder attacks | "Suspicious of green" in the working method |
+| Dataset URL moved (404) | New URL | Fallback mirror in the download script |
+| Duplicate workflow runs, manual clicking | Cancel / re-run by hand | Auto-run on merge + concurrency group |
 
-## Data engineering
-| Practice | Why | In Kaizen |
-|---|---|---|
-| **Medallion architecture** (Bronze/Silver/Gold) | Raw stays replayable; cleaning is auditable; analytics get a stable star schema | `01_raw` / `02_interim` / `03_processed` |
-| **Quarantine, never silently drop** | Bad rows are evidence, and counting them is a quality metric | `quarantine.parquet` with reasons |
-| **Dedup with QUALIFY ROW_NUMBER, keep latest** | Retries and edits must not double-count | Silver SQL |
-| **Hash user IDs** | Privacy by design | INV-05 |
-| **Star schema with the grain written down** | Every metric knows what one row means | `fact_review`: one row per review |
-| **Three quality gates (row, batch, model)** | Each level fails differently; separate gates make failures traceable | ADR-011 |
-| **Drift monitoring with PSI + volume ratio** | Models silently rot when inputs shift; volume catches data loss | INV-13 (caught the 2023 fade) |
-| **Synthetic data only in isolated scenarios, flagged** | Known answers for testing without polluting real metrics | `is_synthetic`, INV-08 |
-
-## Data science & statistics
+## 1. The core: data science, ML & statistics
 | Practice | Why | In Kaizen |
 |---|---|---|
 | **Baseline first** (popularity) | A model is only good relative to the simplest thing | Lift bars vs popularity |
@@ -165,3 +166,53 @@ Each practice we used, why it matters, and where it showed up. Industry names in
 | **Ablation before celebrating** | A big win needs an explanation | Planned for the +81% re-ranker |
 | **Fairness / budget on anomaly flags** | Over-flagging removes good products and hurts users | 2% forest flag budget |
 
+## 2. Data engineering *for* data science (the supply chain)
+| Practice | Why | In Kaizen |
+|---|---|---|
+| **Medallion architecture** (Bronze/Silver/Gold) | Raw stays replayable; cleaning is auditable; analytics get a stable star schema | `01_raw` / `02_interim` / `03_processed` |
+| **Quarantine, never silently drop** | Bad rows are evidence, and counting them is a quality metric | `quarantine.parquet` with reasons |
+| **Dedup with QUALIFY ROW_NUMBER, keep latest** | Retries and edits must not double-count | Silver SQL |
+| **Hash user IDs** | Privacy by design | INV-05 |
+| **Star schema with the grain written down** | Every metric knows what one row means | `fact_review`: one row per review |
+| **Three quality gates (row, batch, model)** | Each level fails differently; separate gates make failures traceable | ADR-011 |
+| **Drift monitoring with PSI + volume ratio** | Models silently rot when inputs shift; volume catches data loss | INV-13 (caught the 2023 fade) |
+| **Synthetic data only in isolated scenarios, flagged** | Known answers for testing without polluting real metrics | `is_synthetic`, INV-08 |
+
+## 3. Software engineering *for* data science (the multiplier)
+| Practice | Why | In Kaizen |
+|---|---|---|
+| **Spec-driven development** (`SPEC.yaml` invariants) | Business rules live in one file a human owns; code and tests read them, so nobody quietly moves a bar | Every threshold (lift, calibration, drift, flag budget) |
+| **Architecture Decision Records** | Future-you and AI agents see *why*, not just *what*; stops decisions being silently undone | ADR-001..012 + amendments |
+| **Test-driven development** (red -> green -> refactor) | The test states the claim before the code exists; it caught 3 real design bugs | Every slice |
+| **"Suspicious of green"** | A first-try pass is a reason to look harder: two "passes" were luck or too-easy tests | Anomaly recall 100%; elasticity CI seed |
+| **Vertical slices, small PRs** | Each PR is reviewable in minutes and safe to revert | ~15 PRs, one concern each |
+| **Deep modules** (small public interface, private internals) | Callers depend on 2-3 functions, internals can change freely | `kaizen.pipeline`, `recsys`, `anomaly`, `demand`, `quality` |
+| **CI on every PR + auto-run pipeline on merge, concurrency group** | Machines do the busywork; newer runs cancel older duplicates | GitHub Actions |
+| **Step timeouts** | A hang fails in minutes, not 3 hours | Every workflow step |
+| **Idempotent, stateless replay** | Re-running gives the same result, so automatic reruns are safe | Bronze content hashes, watermarks |
+| **Benchmark at 10x real size before merging** | Fixtures prove logic; only volume proves scale | Found the 3-hour hang and the OOM |
+| **Batching / chunking, never all-users x all-items** | Memory stays flat as data grows | kNN scoring, re-ranker evaluation |
+| **Secrets and data never in git** | Licence, privacy (INV-05) and repo size | `.gitignore`, deny rules for agents |
+| **Fallbacks for external dependencies** | Hosts move (our 404) | Official host -> Hugging Face mirror |
+
+## Main changes and why, in plain words
+| Main change | Why | Real-world analogy |
+|---|---|---|
+| Medallion lake (Bronze/Silver/Gold) | Keep raw data replayable, cleaning auditable, analytics stable | Raw groceries, prepped ingredients, plated dish |
+| Quarantine bad rows with reasons | Bad data is evidence, not trash | A lost-and-found box, not the bin |
+| Weekly replay of a static dataset | Practise a real incremental feed without a live API | Rehearsing a play with the real script before opening night |
+| Three quality gates (row, batch, model) | Each level fails differently | Airport: ID check, baggage scan, final boarding call |
+| Anomaly gate: rules + Isolation Forest | Rules catch the obvious, the forest catches the odd | A bouncer checking IDs plus a guard who notices odd behaviour |
+| 2% flag budget for the forest | Over-flagging removes good products | Tuning a smoke alarm so toast doesn't set it off |
+| Item-kNN beats popularity | Personal, not just the bestseller list | A friend's tips vs the top-10 chart |
+| Random Forest re-ranker ("best match %") | Adds price, timing, taste; +81% on real data | A shortlist from friends, then a sharp advisor picks the best 5 |
+| Calibration + predicted/actual ratio | A "70%" must really mean 7 in 10 | A weather app whose "30% rain" is actually right |
+| Negative Binomial seasonal check | Holiday spikes are normal; others may not be | Comparing this December's crowd to past Decembers |
+| Noise floor for surges | 0 -> 1 review is not a trend | One extra customer isn't a rush |
+| Chi-squared with effect sizes | With millions of rows, everything is "significant" | A scale so precise it notices a feather: real, but does it matter? |
+| Drift monitor (PSI + volume) | Data shifts silently; models rot | A heart-rate monitor with an alarm |
+| Log-log elasticity with controls | Pricier products are often better; controls separate price from quality | Judging wine price by taste, not just the label |
+| Spec-first thresholds in SPEC.yaml | One owner, no silent bar-moving | A referee's rulebook, not rules made up mid-game |
+| Tests first, suspicious of green | A pass should be earned, not lucky | Re-checking a test answer that came too easily |
+| Benchmark at 10x | Small tests prove logic, only volume proves scale | Load-testing a bridge beyond normal traffic |
+| Auto-run on merge + timeouts | Machines do the busywork; hangs fail fast | A dishwasher on a timer with an auto shut-off |
