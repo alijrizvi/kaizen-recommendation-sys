@@ -60,3 +60,13 @@ def test_every_chart_builds(built_lake):
     ]
     assert all(len(f.data) > 0 for f in figs)
     assert all(f.layout.title.text for f in figs)
+
+
+def test_charts_have_a_bounded_height(built_lake):
+    """Readable but never overflowing: every chart sets an explicit height within limits."""
+    pytest.importorskip("plotly")
+    from kaizen.viz import charts
+
+    snap = data.product_snapshot(LakePaths(built_lake).gold, AS_OF)
+    for fig in (charts.price_ridgeline(snap), charts.loglog_price_demand(snap), charts.product_space_3d(snap)):
+        assert 500 <= fig.layout.height <= 800
