@@ -123,7 +123,7 @@ How it runs (slice 3.4, `kaizen.anomaly`):
 
 ## Reliability practices (scale, drift, noise)
 
-Learned from the first real runs (see `docs/DESIGN_DECISIONS_LOG.md`).
+Learned from the first real runs on 2.5M Amazon reviews.
 
 **Scale**
 - Fixtures prove logic; only volume proves scale. Before merging model or evaluation code,
