@@ -23,9 +23,15 @@ CATEGORY_ORDER = ["Headphones & Audio", "Laptops & Accessories", "Smart Home & W
 CATEGORY_COLOR = dict(zip(CATEGORY_ORDER, SERIES))
 
 
-def _style(fig: go.Figure, title: str, subtitle: str = "") -> go.Figure:
+# Big enough to read details, bounded so nothing overflows its pane: a fixed height per chart
+# type, width follows the container (report page now, Streamlit column later).
+HEIGHT = {"single": 560, "panels": 760, "3d": 680}
+
+
+def _style(fig: go.Figure, title: str, subtitle: str = "", size: str = "single") -> go.Figure:
     text = f"{title}<br><sup style='color:{INK_2}'>{subtitle}</sup>" if subtitle else title
     fig.update_layout(
+        height=HEIGHT[size], autosize=True,
         title={"text": text, "x": 0, "xanchor": "left", "font": {"color": INK, "size": 18}},
         paper_bgcolor=SURFACE, plot_bgcolor=SURFACE, font={"color": INK_2, "size": 12},
         margin={"l": 60, "r": 30, "t": 80, "b": 50}, hoverlabel={"bgcolor": SURFACE, "font_color": INK},
@@ -101,7 +107,8 @@ def loglog_price_demand(snapshot: pd.DataFrame) -> go.Figure:
     fig.update_xaxes(title=None, tickprefix="$", dtick=1, tickformat=",")
     fig.update_yaxes(title=None, dtick=1, tickformat=",")
     return _style(fig, "Price vs demand (log-log)",
-                  "x = price · y = reviews in the last year · slope = naive elasticity, confounded by quality (INV-14)")
+                  "x = price · y = reviews in the last year · slope = naive elasticity, confounded by quality (INV-14)",
+                  size="panels")
 
 
 def opportunity_quadrants(snapshot: pd.DataFrame, min_reviews: int = 20) -> go.Figure:
@@ -127,7 +134,8 @@ def opportunity_quadrants(snapshot: pd.DataFrame, min_reviews: int = 20) -> go.F
     fig.update_xaxes(title=None)
     fig.update_yaxes(title=None)
     return _style(fig, "Opportunity map: quality vs momentum",
-                  "x = average rating · y = last 90 days vs the 90 before (log) · bubble = reviews in last year")
+                  "x = average rating · y = last 90 days vs the 90 before (log) · bubble = reviews in last year",
+                  size="panels")
 
 
 def anomaly_beeswarm(scores: pd.DataFrame) -> go.Figure:
@@ -198,7 +206,7 @@ def product_space_3d(snapshot: pd.DataFrame) -> go.Figure:
             customdata=np.c_[sub["price"], sub["reviews_365"]]))
     buttons = [{"label": c, "method": "update", "args": [{"visible": [j == i for j in range(len(cats))]}]}
                for i, c in enumerate(cats)]
-    fig = _style(fig, "Product space in 3D", "Pick a category (top right); drag to rotate")
+    fig = _style(fig, "Product space in 3D", "Pick a category (top right); drag to rotate", size="3d")
     fig.update_layout(updatemenus=[{"buttons": buttons, "x": 1, "y": 1.12, "xanchor": "right", "yanchor": "top"}],
                       scene={"xaxis_title": "log10 price", "yaxis_title": "avg rating", "zaxis_title": "log10 reviews/yr",
                              "aspectmode": "cube", "camera": {"eye": {"x": 1.6, "y": 1.6, "z": 0.9}}},
