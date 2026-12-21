@@ -115,6 +115,19 @@ invariants:
     on_violation: suppress_estimate
     note: "v1 elasticity is cross-sectional (no price history, ADR-009): an association across products, not the effect of changing one product's price. 3.8 (causal) addresses that."
 
+  - id: INV-15
+    name: rdd_reporting
+    rule: "A causal effect of the displayed star rating is reported only with its confidence interval, n, bandwidth and diagnostics; if placebo thresholds show a significant jump, or the bunching check flags manipulation, or either side has too few observations, the result is reported as inconclusive."
+    params:
+      thresholds: [3.75, 4.25, 4.75]       # half-star rounding boundaries (4.24 shows 4.0, 4.26 shows 4.5)
+      placebo_thresholds: [4.0, 4.5]       # display does not change here, so no jump is expected
+      bandwidth: 0.10                      # HYPOTHESIS: stars either side of a threshold
+      min_reviews_for_rating: 20           # a running average from fewer reviews is too noisy
+      min_obs_per_side: 200
+      alpha: 0.05
+    on_violation: report_as_inconclusive
+    note: "Our running mean approximates Amazon's displayed rating (Amazon weights reviews), so the design is a proxy; measurement error biases the jump towards zero."
+
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."
   - "A change would touch data/01_raw, .env, or any secret."
