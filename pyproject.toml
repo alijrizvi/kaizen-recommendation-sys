@@ -16,6 +16,12 @@ dependencies = [
 ]
 
 [dependency-groups]
+analysis = [
+    "ipykernel>=7.3.0",
+    "nbconvert>=7.17.1",
+    "nbformat>=5.10.4",
+    "plotly>=7.2.0",
+]
 # Linting + testing. `uv sync` installs these by default, so a fresh clone can
 # run the tests immediately. `uv sync --no-dev` leaves them out, which is what
 # you want when building a production image.

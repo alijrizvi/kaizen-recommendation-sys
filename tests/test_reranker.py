@@ -75,3 +75,20 @@ def test_evaluation_reports_the_reranker_next_to_the_baselines(built_lake):
     assert 0.0 <= rf["ndcg@5"] <= 1.0 and 0.0 <= rf["coverage"] <= 1.0
     assert {"ece", "brier", "show_percentage"} <= set(rf["calibration"])
     assert "ndcg_lift_rf_vs_knn" in report
+
+
+def test_feature_groups_cover_every_feature_exactly_once():
+    from kaizen.recsys._reranker import FEATURE_GROUPS
+
+    flat = [f for cols in FEATURE_GROUPS.values() for f in cols]
+    assert sorted(flat) == sorted(FEATURES) and len(flat) == len(set(flat))
+
+
+def test_ablation_reports_every_group(built_lake):
+    from kaizen.recsys import ablation_study
+    from kaizen.recsys._reranker import FEATURE_GROUPS
+
+    report = ablation_study(LakePaths(built_lake).gold, CUTOFF, k=5)
+    assert 0.0 <= report["full_ndcg"] <= 1.0
+    assert set(report["without_group"]) == set(FEATURE_GROUPS)
+    assert all(0.0 <= v["ndcg"] <= 1.0 for v in report["without_group"].values())

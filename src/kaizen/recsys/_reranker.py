@@ -37,6 +37,16 @@ FEATURES = [
 ]
 
 
+# Groups for ablation: each feature belongs to exactly one (checked by a test).
+FEATURE_GROUPS = {
+    "collaborative": ["knn_score", "knn_rank"],
+    "popularity_trend": ["item_log_n_365", "item_trend", "item_age_days"],
+    "quality": ["item_avg_rating"],
+    "price": ["log_price", "log_price_vs_user"],
+    "user_context": ["user_log_n", "user_days_since_last", "user_cat_share"],
+}
+
+
 def candidates(history: pd.DataFrame, users: list[str], n: int, batch: int = 2000) -> pd.DataFrame:
     """Top-``n`` unseen products per user by kNN score; popularity breaks ties and fills gaps."""
     m, sim, u_idx, items = item_similarity(history)
@@ -117,17 +127,17 @@ class Reranker:
         return self.model.predict_proba(x[FEATURES].to_numpy())[:, 1]
 
 
-def train_reranker(
+def training_data(
     reviews: pd.DataFrame,
     products: pd.DataFrame,
     fit_time: pd.Timestamp,
     max_users: int = 20_000,
     seed: int = 42,
-) -> Reranker | None:
-    """Fit on "features before fit_time -> reviewed within the horizon after it".
+) -> tuple[pd.DataFrame, np.ndarray] | None:
+    """Rows of "features before fit_time" with label "reviewed within the horizon after it".
 
     Only users who review something in that window are used, matching how the model is
-    evaluated and read ("if you buy, which product?"). Returns None if there is too little data.
+    evaluated and read ("if you buy, which product?"). None if there is too little data.
     """
     params = invariant_params("INV-10")
     horizon, n_cands = params["horizon_days"], params["candidates_per_user"]
@@ -143,15 +153,40 @@ def train_reranker(
     y = _labels(reviews, cands, fit_time, horizon)
     if y.sum() < 3 or y.all():
         return None
-    forest = RandomForestClassifier(
-        n_estimators=150, max_depth=12, min_samples_leaf=20, max_samples=0.5,
-        n_jobs=-1, random_state=seed,
+    return x, y
+
+
+def _forest(seed: int, n_estimators: int = 150) -> RandomForestClassifier:
+    return RandomForestClassifier(
+        n_estimators=n_estimators, max_depth=12, min_samples_leaf=20, max_samples=0.5, n_jobs=-1, random_state=seed,
     )
+
+
+def train_reranker(
+    reviews: pd.DataFrame,
+    products: pd.DataFrame,
+    fit_time: pd.Timestamp,
+    max_users: int = 20_000,
+    seed: int = 42,
+) -> Reranker | None:
+    """Calibrated forest trained on ``training_data``; None if there is too little data."""
+    data = training_data(reviews, products, fit_time, max_users, seed)
+    if data is None:
+        return None
+    x, y = data
     folds = list(GroupKFold(n_splits=3).split(x, y, groups=x["user_id"]))
     if any(len(set(y[train])) < 2 for train, _ in folds):
         return None
-    model = CalibratedClassifierCV(forest, method="isotonic", cv=folds).fit(x[FEATURES].to_numpy(), y)
+    model = CalibratedClassifierCV(_forest(seed), method="isotonic", cv=folds).fit(x[FEATURES].to_numpy(), y)
     return Reranker(model=model, fit_time=fit_time, n_train_rows=len(x), train_base_rate=float(y.mean()))
+
+
+def ranking_forest(
+    x: pd.DataFrame, y: np.ndarray, feature_names: list[str], seed: int = 42, n_estimators: int = 150
+) -> RandomForestClassifier:
+    """Uncalibrated forest on a feature subset, for ablation. Ranking only: calibration is a
+    monotone rescale per fold, so the ranking signal is the forest's, and one fit is ~3x cheaper."""
+    return _forest(seed, n_estimators).fit(x[feature_names].to_numpy(), y)
 
 
 def calibration_report(p: np.ndarray, y: np.ndarray, bins: int = 10) -> dict:
