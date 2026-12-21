@@ -80,7 +80,10 @@ story, the numbers and the mistakes worth telling. Newest at the bottom.
   predicted 2.4x more purchases than happened. With 0.35% positives, absolute error looks
   tiny. Cause: calibration was checked on a different population (any shopper in 9 months)
   than the % is defined for (shoppers in the next 90 days). Fixed: ratio 1.08. We now report
-  predicted/actual next to ECE. *Proposal:* make INV-10 use the ratio too.
+  predicted/actual next to ECE (now part of INV-10).
+- **Real data (2026-12-20):** NDCG@5 0.059 vs kNN 0.033 (**+81%**) and popularity 0.029
+  (+104%); coverage 49%; calibration ratio 0.89, ECE 0.0006, so the % is shown. A jump
+  this big gets an ablation (drop one feature at a time) before we celebrate it.
 
 ## Reliability guards (scale, drift, noise)
 - **Noise floor for surges:** real Cyber Week "surges" were 0 -> 1 review. INV-09 now needs
@@ -91,3 +94,74 @@ story, the numbers and the mistakes worth telling. Newest at the bottom.
   year, warnings on the run page. First design hid the coverage fade: its "too few rows"
   rule silenced exactly the data loss it should raise. Fix: volume needs only a solid
   baseline. Lesson: a noise filter can swallow the signal it exists to protect.
+
+## Slice 3.7: price elasticity (log-log OLS)
+- **log(demand) ~ log(price):** the price coefficient *is* the elasticity ("1% pricier ->
+  b% demand"), the standard reading in pricing teams.
+- **Cross-sectional, said plainly:** no price history in v1, so we compare products, not
+  price changes. INV-14 forbids reading a positive slope as "higher prices raise demand".
+- **Controls from before the window** (pre-window rating, product age): so demand in the
+  window cannot feed back into its own controls.
+- **Robust (HC3) standard errors + 95% CI + minimum n (30 products):** product data has
+  uneven noise; a number without uncertainty is a guess; tiny categories are suppressed.
+- **Validated on a planted answer (-1.5) with a built-in confounder** (better products cost
+  more and sell more): naive estimate -0.04, "indistinguishable from zero"; with controls
+  about -1.35. **Honest limit:** the rating is a noisy proxy for quality, so some bias
+  remains; the 95% CI covered the truth only 3/10 seeds, because it measures sampling noise
+  and not leftover confounding. The first test passed on a lucky seed; we rewrote it to
+  claim only what holds across seeds. This is the motivation for 3.8 (causal).
+
+---
+
+# Practices & why (the article's backbone)
+
+Each practice we used, why it matters, and where it showed up. Industry names in bold.
+
+## Software engineering
+| Practice | Why | In Kaizen |
+|---|---|---|
+| **Spec-driven development** (`SPEC.yaml` invariants) | Business rules live in one file a human owns; code and tests read them, so nobody quietly moves a bar | Every threshold (lift, calibration, drift, flag budget) |
+| **Architecture Decision Records** | Future-you and AI agents see *why*, not just *what*; stops decisions being silently undone | ADR-001..012 + amendments |
+| **Test-driven development** (red -> green -> refactor) | The test states the claim before the code exists; it caught 3 real design bugs | Every slice |
+| **"Suspicious of green"** | A first-try pass is a reason to look harder: two "passes" were luck or too-easy tests | Anomaly recall 100%; elasticity CI seed |
+| **Vertical slices, small PRs** | Each PR is reviewable in minutes and safe to revert | ~15 PRs, one concern each |
+| **Deep modules** (small public interface, private internals) | Callers depend on 2-3 functions, internals can change freely | `kaizen.pipeline`, `recsys`, `anomaly`, `demand`, `quality` |
+| **CI on every PR + auto-run pipeline on merge, concurrency group** | Machines do the busywork; newer runs cancel older duplicates | GitHub Actions |
+| **Step timeouts** | A hang fails in minutes, not 3 hours | Every workflow step |
+| **Idempotent, stateless replay** | Re-running gives the same result, so automatic reruns are safe | Bronze content hashes, watermarks |
+| **Benchmark at 10x real size before merging** | Fixtures prove logic; only volume proves scale | Found the 3-hour hang and the OOM |
+| **Batching / chunking, never all-users x all-items** | Memory stays flat as data grows | kNN scoring, re-ranker evaluation |
+| **Secrets and data never in git** | Licence, privacy (INV-05) and repo size | `.gitignore`, deny rules for agents |
+| **Fallbacks for external dependencies** | Hosts move (our 404) | Official host -> Hugging Face mirror |
+
+## Data engineering
+| Practice | Why | In Kaizen |
+|---|---|---|
+| **Medallion architecture** (Bronze/Silver/Gold) | Raw stays replayable; cleaning is auditable; analytics get a stable star schema | `01_raw` / `02_interim` / `03_processed` |
+| **Quarantine, never silently drop** | Bad rows are evidence, and counting them is a quality metric | `quarantine.parquet` with reasons |
+| **Dedup with QUALIFY ROW_NUMBER, keep latest** | Retries and edits must not double-count | Silver SQL |
+| **Hash user IDs** | Privacy by design | INV-05 |
+| **Star schema with the grain written down** | Every metric knows what one row means | `fact_review`: one row per review |
+| **Three quality gates (row, batch, model)** | Each level fails differently; separate gates make failures traceable | ADR-011 |
+| **Drift monitoring with PSI + volume ratio** | Models silently rot when inputs shift; volume catches data loss | INV-13 (caught the 2023 fade) |
+| **Synthetic data only in isolated scenarios, flagged** | Known answers for testing without polluting real metrics | `is_synthetic`, INV-08 |
+
+## Data science & statistics
+| Practice | Why | In Kaizen |
+|---|---|---|
+| **Baseline first** (popularity) | A model is only good relative to the simplest thing | Lift bars vs popularity |
+| **Temporal split, no future leakage** | Random splits let models peek at the future | All recsys evaluation, INV-06 |
+| **Two-stage retrieval + ranking** | Standard at scale: cheap shortlist, expensive re-rank | kNN -> Random Forest |
+| **Probability calibration (isotonic, grouped folds)** | A "72%" must mean 72 in 100 | INV-10 |
+| **Judge rare-event metrics against the base rate** | Absolute error hides 2x relative error | Predicted/actual ratio |
+| **Match the evaluation population to the claim** | Wrong population = right number, wrong answer | Calibration on horizon shoppers |
+| **Right model for the data type** | Counts are skewed and overdispersed, so Negative Binomial over OLS/ANOVA | Seasonal check |
+| **Effect sizes with every test** | With millions of rows everything is "significant" | Cramér's V, Cohen's w (INV-11) |
+| **Minimum sample rules / noise floors** | Don't report what noise can produce | INV-09, INV-11, INV-13, INV-14 |
+| **Confidence intervals, robust SEs** | Uncertainty is part of the answer | Elasticity (HC3) |
+| **Controls for confounding, measured before the outcome** | Correlation across products is not causation | Elasticity, -0.04 vs -1.35 |
+| **Validate methods on planted answers** | The only way to know an estimator works | Attacks, surges, elasticity |
+| **Check coverage before believing a "significant" change** | Collection artifacts look like real shifts | The 2023 fade |
+| **Ablation before celebrating** | A big win needs an explanation | Planned for the +81% re-ranker |
+| **Fairness / budget on anomaly flags** | Over-flagging removes good products and hurts users | 2% forest flag budget |
+

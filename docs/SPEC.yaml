@@ -106,6 +106,15 @@ invariants:
     on_violation: mark_run_for_review
     note: "The volume check would have flagged the 2023 coverage fade (Jan 44k -> Sep 250 reviews) automatically."
 
+  - id: INV-14
+    name: elasticity_reporting
+    rule: "A price elasticity is shown only with its confidence interval and n, from at least the minimum number of products; a non-negative estimate is labelled as confounded (quality or brand), never as 'higher prices raise demand'."
+    params:
+      min_products_per_category: 30   # HYPOTHESIS
+      confidence: 0.95
+    on_violation: suppress_estimate
+    note: "v1 elasticity is cross-sectional (no price history, ADR-009): an association across products, not the effect of changing one product's price. 3.8 (causal) addresses that."
+
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."
   - "A change would touch data/01_raw, .env, or any secret."
