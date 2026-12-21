@@ -69,6 +69,10 @@ jobs:
         timeout-minutes: 30
         run: uv run python scripts/run_pipeline.py --replay-until $REPLAY_UNTIL
 
+      - name: Drift check (alerts only, never fails the run)
+        timeout-minutes: 10
+        run: uv run python scripts/check_drift.py --as-of $REPLAY_UNTIL --out reports/drift.json
+
       - name: Evaluate recommenders
         timeout-minutes: 30
         run: uv run python scripts/evaluate_recs.py --cutoff $EVAL_CUTOFF --out reports/recs_eval.json

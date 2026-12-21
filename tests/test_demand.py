@@ -83,6 +83,7 @@ def gold(tmp_path_factory) -> Path:
         "FLAGGED": {"category": "Flat", "weekly": _flat_then(60, 0), "flag": True},
         "NEWBIE": {"category": "Flat", "weekly": _flat_then(60, 0), "start": date(2022, 3, 7)},
         "SHIFTED": {"category": "Shifted", "weekly": _shifted_peak},
+        "BLIP": {"category": "Flat", "weekly": lambda w, rng: (1 if w == TARGET_WEEK else int(rng.random() < 0.02), 0)},
         "QUIET": {"category": "Quiet", "weekly": lambda w, rng: (int(rng.poisson(1)), 0)},
         "TINY": {"category": "Tiny", "weekly": lambda w, rng: (int(w.month == 6 and w.day <= 7), 0)},
     })
@@ -109,6 +110,12 @@ def test_a_surge_with_flagged_reviews_is_spurious(labels):
 
 def test_a_product_level_flag_makes_a_surge_spurious(labels):
     assert labels["FLAGGED"] == "spurious"
+
+
+def test_a_blip_below_the_volume_floor_is_never_a_surge(gold):
+    """INV-09 min_observed_reviews: going from ~0 to 1 review is noise, not a surge."""
+    row = assess_surges(gold, TARGET_WEEK).set_index("product_id").loc["BLIP"]
+    assert row["label"] == "normal" and row["reason"] == "below_min_volume"
 
 
 def test_low_volume_products_still_get_a_label(labels):
