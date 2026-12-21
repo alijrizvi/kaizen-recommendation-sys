@@ -1,7 +1,8 @@
 """Recommender baselines + offline evaluation (Phase 3, slice 1).
 
 Public interface: ``temporal_split``, ``evaluate_models``, ``ndcg_at_k``.
-Models: popularity (the bar to beat) and item-kNN collaborative filtering.
+Models: popularity (the bar to beat), item-kNN collaborative filtering, and a calibrated
+Random Forest re-ranker over the kNN shortlist (the "best match %", SPEC INV-10).
 Evaluation: train on reviews before a cutoff date, test on reviews after it (no leakage,
 INV-06); relevant items = products the user rated >= 4 after the cutoff.
 """

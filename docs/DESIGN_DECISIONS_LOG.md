@@ -64,3 +64,25 @@ story, the numbers and the mistakes worth telling. Newest at the bottom.
 - **Surge check on real data:** 222 of 2,800 products still can't be fitted (mostly sparse
   or discontinued listings); they get "not enough history" rather than a guess.
 
+## Slice 3.6: calibrated Random Forest re-ranker ("best match %")
+- **Two stages:** item-kNN shortlists 50 unseen products per user; a Random Forest
+  *classifier* re-ranks them on 11 features (kNN score/rank, popularity and trend, rating,
+  product age, price, user history, recency, category affinity, price vs the user's usual).
+- **No leakage by construction:** trained on "features before T-90d -> reviewed in the next
+  90 days", evaluated at T. Calibration uses isotonic regression with user-grouped folds.
+- **Benchmark (structured synthetic, 168k eval users = 14x real):** NDCG@5 +12.6% over kNN,
+  +48.7% over popularity; 7.4 min, 2.7 GB. Trade-off: catalog coverage fell from 85% to 29%,
+  since the forest leans towards proven products. Worth showing as a dial, not hiding.
+- **Two hidden scaling bugs found by a 14x benchmark** (real data was fine): kNN eval kept
+  lists as long as the heaviest user's history (835) for every user; re-ranker eval built
+  8.4M feature rows at once. Fixes: mask seen items before taking the top; chunk users.
+- **The calibration trap:** ECE was 0.005 (bar 0.05, an "easy pass") while the model
+  predicted 2.4x more purchases than happened. With 0.35% positives, absolute error looks
+  tiny. Cause: calibration was checked on a different population (any shopper in 9 months)
+  than the % is defined for (shoppers in the next 90 days). Fixed: ratio 1.08. We now report
+  predicted/actual next to ECE. *Proposal:* make INV-10 use the ratio too.
+
+## Follow-ups noted
+- **Surge check needs a minimum volume:** on real Cyber Week data the top "unusual" products
+  went from 0 to 1 review. Proposed SPEC param: minimum observed reviews before labelling.
+
