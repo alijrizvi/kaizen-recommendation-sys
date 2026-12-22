@@ -93,6 +93,10 @@ jobs:
         timeout-minutes: 30
         run: uv run python scripts/evaluate_anomaly.py --seeds 3 --out reports/anomaly_eval.json
 
+      - name: Semantic layer on real Gold (every governed metric, top 5)
+        timeout-minutes: 10
+        run: uv run python scripts/semantic_demo.py --out reports/semantic_demo.json
+
       - name: Ablation (what drives the re-ranker)
         timeout-minutes: 20
         run: uv run python scripts/ablation.py --cutoff $EVAL_CUTOFF --out reports/ablation.json
