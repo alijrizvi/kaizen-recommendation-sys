@@ -14,6 +14,7 @@ elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Riz
 
 ## Commands
 - `uv sync` · `uv run pytest` · `uv run ruff check .`
+- Agent tools (read-only MCP server): `KAIZEN_GOLD=data/03_processed uv run kaizen-mcp`
 
 ## Rules
 1. **Spec first.** Never invent schemas, metrics or business rules. If missing, stop and ask.

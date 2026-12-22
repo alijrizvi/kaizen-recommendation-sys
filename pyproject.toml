@@ -13,7 +13,11 @@ dependencies = [
     "duckdb>=2.0.1",
     "scipy>=1.18.0",
     "statsmodels>=0.15.0",
+    "mcp>=2.4.0",
 ]
+
+[project.scripts]
+kaizen-mcp = "kaizen.mcp_server:main"
 
 [dependency-groups]
 analysis = [

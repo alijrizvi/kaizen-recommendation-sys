@@ -1,0 +1,69 @@
+"""Kaizen's read-only MCP server: the agent's tools (Phase 4.2).
+
+Run:  KAIZEN_GOLD=data/03_processed uv run kaizen-mcp      (stdio transport)
+Any MCP client (our agent, Claude, Cursor) can connect. Every tool is annotated
+read-only, non-destructive and idempotent; the data layer enforces it (read-only views).
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any, Literal
+
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+
+from kaizen import tools
+
+READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+INSTRUCTIONS = (
+    "Kaizen tools are read-only. Numbers must come from query_metric (governed definitions); "
+    "call list_metrics first to see the menu. If a tool returns ok=false, ask the user to clarify "
+    "instead of guessing. 'coming_soon' means the data doesn't exist yet: say so, never estimate."
+)
+
+
+def build_server(gold_dir: Path) -> MCPServer:
+    server = MCPServer(name="kaizen", instructions=INSTRUCTIONS, version="0.1")
+
+    @server.tool(annotations=READ_ONLY)
+    def list_metrics() -> dict[str, Any]:
+        """List governed metrics (name, description, unit, synonyms, status) and allowed filters."""
+        return tools.list_metrics()
+
+    @server.tool(annotations=READ_ONLY)
+    def query_metric(
+        metric: str,
+        filters: dict[str, str | float | int] | None = None,
+        top_n: int = 10,
+        order: Literal["asc", "desc"] = "desc",
+        as_of: str | None = None,
+    ) -> dict[str, Any]:
+        """Compute a governed metric (top_n rows, 1-50) with a receipt. Filters: see list_metrics."""
+        payload = {"metric": metric, "filters": filters or {}, "top_n": top_n, "order": order}
+        if as_of:
+            payload["as_of"] = as_of
+        return tools.query_metric(gold_dir, payload)
+
+    @server.tool(annotations=READ_ONLY)
+    def find_products(query: str, category: str | None = None, limit: int = 10) -> dict[str, Any]:
+        """Find products by name (2-100 characters); returns ids to use with other tools."""
+        payload = {"query": query, "limit": limit} | ({"category": category} if category else {})
+        return tools.find_products(gold_dir, payload)
+
+    @server.tool(annotations=READ_ONLY)
+    def anomaly_status(product_id: str) -> dict[str, Any]:
+        """Is a product flagged by the anomaly gate, and why (reasons, scores, plain-English meaning)."""
+        return tools.anomaly_status(gold_dir, {"product_id": product_id})
+
+    return server
+
+
+def main() -> None:
+    build_server(Path(os.environ.get("KAIZEN_GOLD", "data/03_processed"))).run()
+
+
+if __name__ == "__main__":
+    main()

@@ -10,8 +10,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
-import duckdb
-
+from kaizen._duck import gold_connection
 from kaizen.semantic._model import Metric, SemanticModel
 
 
@@ -87,16 +86,6 @@ def compile_metric(
     return query, suppressed, params, metric
 
 
-def _connect(gold_dir: Path) -> duckdb.DuckDBPyConnection:
-    """In-memory connection with read-only views over the Gold Parquet files (nothing can be written back)."""
-    con = duckdb.connect()
-    con.execute("CREATE SCHEMA gold")
-    for table in ("dim_product", "fact_review"):
-        path = str(Path(gold_dir) / f"{table}.parquet").replace("'", "''")
-        con.execute(f"CREATE VIEW gold.{table} AS SELECT * FROM read_parquet('{path}')")
-    return con
-
-
 def _bound(sql: str, params: dict) -> dict:
     used = set(re.findall(r"\$(\w+)", sql))
     return {k: v for k, v in params.items() if k in used}
@@ -113,7 +102,7 @@ def _clean(value):
 def run_metric(model: SemanticModel, gold_dir: Path, name: str, filters: dict | None, as_of: date,
                top_n: int = 10, order: str = "desc") -> MetricResult:
     query, suppressed_sql, params, metric = compile_metric(model, name, filters, as_of, top_n, order)
-    con = _connect(gold_dir)
+    con = gold_connection(gold_dir, ("dim_product", "fact_review"))
     cur = con.execute(query, _bound(query, params))
     cols = [c[0] for c in cur.description]
     rows = [{c: _clean(v) for c, v in zip(cols, rec)} for rec in cur.fetchall()]
