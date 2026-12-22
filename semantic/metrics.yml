@@ -33,13 +33,25 @@ semantic_model:
   metrics:
     - name: momentum
       decision: "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow."
-      description: "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69)."
+      description: "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches."
       formula: "ln(1 + reviews_last_90d) - ln(1 + reviews_prev_90d); shown as % growth = exp(value) - 1"
+      params: {min_previous: 10}  # HYPOTHESIS. Real data: a launch going 0 -> 223 reviews showed +22,300% (slice 4.2)
       grain: product
       unit: log_ratio
       min_n: 10                   # recent + previous reviews
-      caveat: "Reviews are a proxy for sales."
+      caveat: "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days."
       synonyms: [trend, trending, rising, hot, cooling, fading, popular lately]
+      status: active
+
+    - name: new_launches
+      decision: "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product."
+      description: "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far."
+      formula: "reviews_last_90d where first_review_date >= as_of - 90 days"
+      grain: product
+      unit: reviews
+      min_n: 3
+      caveat: "Young products have few reviews and unsettled ratings."
+      synonyms: [new, new release, just launched, latest, newest]
       status: active
 
     - name: review_velocity

@@ -69,6 +69,10 @@ jobs:
         timeout-minutes: 30
         run: uv run python scripts/run_pipeline.py --replay-until $REPLAY_UNTIL
 
+      - name: Category audit (taxonomy leak check, alerts only)
+        timeout-minutes: 5
+        run: uv run python scripts/category_audit.py --out reports/category_audit.json
+
       - name: Drift check (alerts only, never fails the run)
         timeout-minutes: 10
         run: uv run python scripts/check_drift.py --as-of $REPLAY_UNTIL --out reports/drift.json

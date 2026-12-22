@@ -36,6 +36,7 @@ _DISPLAY = {
     "stars_change": lambda v: f"{v:+.2f} stars",
     "share": lambda v: f"{v * 100:.0f}%",
     "percentile": lambda v: f"{v:.0f} / 100",
+    "reviews": lambda v: f"{v:.0f} reviews",
 }
 
 

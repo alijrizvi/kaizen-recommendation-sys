@@ -14,6 +14,19 @@ DEFAULT_TAXONOMY: dict[str, tuple[str, ...]] = {
 }
 UNKNOWN = "UNKNOWN"
 
+# Listings that are not electronics even when a keyword matches (e.g. "Kindle Store" contains
+# "kindle"). Matched against WHOLE category levels, never substrings: "books" must not remove
+# "Chromebooks" or notebook computers. Found on real data: Kindle novels leaked into
+# Tablets & E-readers (slice 4.2).
+EXCLUDED_LEVELS = frozenset({
+    "books", "kindle store", "kindle ebooks", "audible books & originals", "magazine subscriptions",
+    "movies & tv", "cds & vinyl", "digital music", "prime video",
+})
+EXCLUDED_MAIN_CATEGORIES = frozenset({
+    "Books", "Kindle Store", "Audible Audiobooks", "Magazine Subscriptions", "Movies & TV",
+    "CDs & Vinyl", "Digital Music", "Prime Video",
+})
+
 
 @dataclass(frozen=True)
 class PipelineConfig:
@@ -67,7 +80,16 @@ class RunReport:
 def map_category(path: list[str] | None, taxonomy: dict[str, tuple[str, ...]]) -> str:
     """Map an Amazon category path to one Kaizen category (or UNKNOWN)."""
     levels = [str(p).strip().lower() for p in (path or [])]
+    if any(level in EXCLUDED_LEVELS for level in levels):
+        return UNKNOWN
     for name, keywords in taxonomy.items():
         if any(k in level for k in keywords for level in levels):
             return name
     return UNKNOWN
+
+
+def listing_category(rec: dict, taxonomy: dict[str, tuple[str, ...]]) -> str:
+    """Kaizen category for a raw Amazon meta record, or UNKNOWN if it isn't an electronics listing."""
+    if str(rec.get("main_category") or "").strip() in EXCLUDED_MAIN_CATEGORIES:
+        return UNKNOWN
+    return map_category(rec.get("categories"), taxonomy)

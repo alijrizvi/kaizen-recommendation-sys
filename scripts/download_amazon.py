@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from kaizen.pipeline import PipelineConfig
-from kaizen.pipeline._config import UNKNOWN, map_category
+from kaizen.pipeline._config import UNKNOWN, listing_category
 
 # Official host (moved in 2026; the old datarepo.eng.ucsd.edu path now returns 404),
 # then the Hugging Face mirror (uncompressed .jsonl) as a fallback.
@@ -62,7 +62,7 @@ def main() -> None:
     best: dict[str, list[tuple[int, str, str]]] = {c: [] for c in cfg.taxonomy}
     for line in _stream(META_URLS):
         rec = json.loads(line)
-        cat = map_category(rec.get("categories"), cfg.taxonomy)
+        cat = listing_category(rec, cfg.taxonomy)
         if cat != UNKNOWN and rec.get("parent_asin"):
             best[cat].append((int(rec.get("rating_number") or 0), rec["parent_asin"], line.strip()))
     keep: dict[str, str] = {}
