@@ -1,47 +1,132 @@
 # Kaizen: semantic model (governed definitions for BI, notebooks, ML evals and the AI agent)
-# Shaped to be portable toward the Open Semantic Interchange (OSI) spec.
-# Status: SKELETON v0.1. Table and column names are finalized after ADR-003 (data source)
-# and the Gold star schema design (Phase 2). Anything marked TBD is not yet locked.
+# The ONLY source of metric definitions (CLAUDE.md). Each metric has a SQL template in
+# semantic/sql/<name>.sql; src/kaizen/semantic compiles it with validated, bound filters.
+# Status: v0.2 (Phase 4.1). Shaped to stay portable toward the Open Semantic Interchange spec.
 
 semantic_model:
   name: kaizen
-  as_of_rule: "Prices are as of the latest daily snapshot at 00:01 local time (SPEC INV-04)."
+  version: "0.2"
+  default_as_of: "2022-12-31"     # inside full data coverage (the dataset fades out in 2023, ADR-009)
+  max_rows: 50                    # hard row limit on every query (read-only, bounded payloads)
+  always_on: "Real reviews only (no synthetic rows, INV-08); flagged products excluded unless the card says otherwise."
 
-  entities:            # join keys to Gold tables
+  entities:
     - {name: product, key: product_id, table: gold.dim_product}
     - {name: user, key: user_id, table: gold.dim_user}            # hashed id only (INV-05)
     - {name: date, key: date_id, table: gold.dim_date}
 
-  dimensions:
-    - {name: product_name, table: gold.dim_product, description: "Standardized product name (conformed in Silver, exposed in Gold)."}
-    - {name: brand, table: gold.dim_product}
-    - {name: category, table: gold.dim_product}
-    - {name: price_tier, table: gold.dim_product, description: "Budget / mid / premium bands within a category. TBD bands."}
-    - {name: product_last_price_update, table: gold.fact_price_snapshot, type: timestamp}
-    - {name: snapshot_date, table: gold.dim_date, time_grains: [day, iso_week, month]}
+  dimensions:                     # the only filters a caller may use (values are bound, never pasted)
+    - {name: category, column: p.category, type: enum,
+       values: ["Headphones & Audio", "Laptops & Accessories", "Smart Home & Wearables", "Tablets & E-readers"]}
+    - {name: brand, column: p.brand, type: string}
+    - {name: price_tier, column: p.price_tier, type: enum, values: [budget, mid, premium]}
+    - {name: price_min, column: p.price, type: number, op: ">="}
+    - {name: price_max, column: p.price, type: number, op: "<="}
+    - {name: product_id, column: p.product_id, type: string}
 
-  measures:            # raw aggregations, before business logic
+  measures:                       # raw building blocks the templates aggregate
     - {name: review_count, agg: count, expr: review_id, table: gold.fact_review}
-    - {name: avg_rating, agg: avg, expr: rating, table: gold.fact_review}
-    - {name: price_observations, agg: count, expr: price, table: gold.fact_price_snapshot}
-    - {name: min_price_30d, agg: min, expr: price, table: gold.fact_price_snapshot, window: 30d}
+    - {name: rating_sum, agg: sum, expr: rating, table: gold.fact_review}
+    - {name: verified_count, agg: count_if, expr: verified, table: gold.fact_review}
+    - {name: product_count, agg: count, expr: product_id, table: gold.dim_product}
 
-  metrics:             # governed KPIs exposed to BI tools and AI agents
-    - name: current_price
-      description: "Latest snapshot price, with its as-of timestamp."
-      synonyms: [price, cost, how much]
-    - name: discount_pct
-      description: "(regular_price - current_price) / regular_price."
-      synonyms: [deal, sale, markdown]
-    - name: price_vs_30d_low
-      description: "current_price / min_price_30d. Near 1.0 means the price is at its recent low."
+  metrics:
+    - name: momentum
+      decision: "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow."
+      description: "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69)."
+      formula: "ln(1 + reviews_last_90d) - ln(1 + reviews_prev_90d); shown as % growth = exp(value) - 1"
+      grain: product
+      unit: log_ratio
+      min_n: 10                   # recent + previous reviews
+      caveat: "Reviews are a proxy for sales."
+      synonyms: [trend, trending, rising, hot, cooling, fading, popular lately]
+      status: active
+
     - name: review_velocity
-      description: "Reviews per ISO week; a demand proxy (label as proxy)."
-      synonyms: [demand, popularity, momentum]
-    - name: anomaly_flag_rate
-      description: "Flagged listings / all listings, by category and week."
-    - name: price_elasticity
-      description: "% change in demand proxy / % change in price, by category and season. Method TBD (Phase 3)."
-      status: TBD
+      decision: "High velocity means many recent buyers: a well-tested pick."
+      description: "Average reviews per week over the last 12 weeks."
+      formula: "reviews_last_84d / 12"
+      grain: product
+      unit: reviews_per_week
+      min_n: 1
+      caveat: "Reviews are a proxy for sales."
+      synonyms: [demand, sales, how popular, how many people buy]
+      status: active
 
-# GLOSSARY.md can be generated from the description + synonyms fields above.
+    - name: avg_rating
+      decision: "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews."
+      description: "Mean star rating of clean reviews before the as-of date."
+      formula: "rating_sum / review_count"
+      grain: product
+      unit: stars
+      min_n: 5
+      caveat: "Exact average, never Amazon's rounded half-star display (slice 3.8)."
+      synonyms: [rating, stars, average rating, score]
+      status: active
+
+    - name: bayesian_rating
+      decision: "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000."
+      description: "Rating shrunk towards the category average in proportion to how few reviews a product has."
+      formula: "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)"
+      params: {prior_weight: 20}  # HYPOTHESIS: 20 reviews' worth of trust in the category average
+      grain: product
+      unit: stars
+      min_n: 1                    # small n is handled by the shrinkage itself
+      caveat: "Rounding-aware by construction (PRD backlog)."
+      synonyms: [best rated, top rated, fair rating, trustworthy rating, quality]
+      status: active
+
+    - name: rating_trend
+      decision: "A falling rating can mean a worse hardware revision: wait or skip."
+      description: "Average rating in the last 90 days minus the average before that."
+      formula: "avg_rating_last_90d - avg_rating_before"
+      grain: product
+      unit: stars_change
+      min_n: 5                    # recent reviews (and at least 10 earlier ones, in the template)
+      caveat: "Small recent samples swing; read with n."
+      synonyms: [getting worse, getting better, quality change, rating drop]
+      status: active
+
+    - name: verified_share
+      decision: "A low verified share is a trust warning; pair with anomaly_flag_rate."
+      description: "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned)."
+      formula: "verified_count / review_count"
+      grain: product
+      unit: share
+      min_n: 10
+      caveat: "Unclean reviews are kept on purpose: the share itself is the trust signal."
+      synonyms: [verified, trust, genuine reviews, fake reviews]
+      status: active
+
+    - name: anomaly_flag_rate
+      decision: "Higher rates mean the category needs more caution with listings."
+      description: "Flagged products / all products, per category."
+      formula: "count(is_flagged) / product_count"
+      grain: category
+      unit: share
+      min_n: 10                   # products in the category
+      caveat: "Flags are the current gate state, not as-of history."
+      synonyms: [scams, suspicious listings, flagged, risky]
+      status: active
+
+    - name: price_percentile_in_category
+      decision: "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks."
+      description: "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest)."
+      formula: "percent_rank() over (partition by category order by price) * 100"
+      grain: product
+      unit: percentile
+      min_n: 1
+      caveat: "Ranked over the whole category first, then filtered, so filters never shift the percentile."
+      synonyms: [cheap, expensive, value, price level, affordable]
+      status: active
+
+    - name: price_changes
+      decision: "Smart spending: show real drops and rises, never urgency or FOMO."
+      description: "Change in price over the last month, with markers for the biggest drops and rises."
+      formula: "(price_now - price_30d_ago) / price_30d_ago"
+      grain: product
+      unit: share
+      min_n: 2
+      caveat: "Needs daily price history."
+      synonyms: [price drop, price change, deal, discount, sale]
+      status: coming_soon          # price-history DLC; the agent must say so, never estimate
