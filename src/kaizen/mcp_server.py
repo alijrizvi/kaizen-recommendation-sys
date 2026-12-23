@@ -25,8 +25,12 @@ INSTRUCTIONS = (
 )
 
 
-def build_server(gold_dir: Path) -> MCPServer:
+def build_server(gold_dir: Path, retriever=None) -> MCPServer:
     server = MCPServer(name="kaizen", instructions=INSTRUCTIONS, version="0.1")
+    if retriever is None:
+        from kaizen.rag import default_retriever
+
+        retriever = default_retriever(Path(gold_dir))         # models load on first search only
 
     @server.tool(annotations=READ_ONLY)
     def list_metrics() -> dict[str, Any]:
@@ -52,6 +56,14 @@ def build_server(gold_dir: Path) -> MCPServer:
         """Find products by name (2-100 characters); returns ids to use with other tools."""
         payload = {"query": query, "limit": limit} | ({"category": category} if category else {})
         return tools.find_products(gold_dir, payload)
+
+    @server.tool(annotations=READ_ONLY)
+    def search_reviews(query: str, product_id: str | None = None, category: str | None = None,
+                       k: int = 5) -> dict[str, Any]:
+        """What reviewers say (hybrid search over review text, 1-8 chunks). Quote as opinion, cite chunk_id."""
+        payload = {"query": query, "k": k} | ({"product_id": product_id} if product_id else {}) \
+            | ({"category": category} if category else {})
+        return tools.search_reviews(retriever, payload)
 
     @server.tool(annotations=READ_ONLY)
     def anomaly_status(product_id: str) -> dict[str, Any]:

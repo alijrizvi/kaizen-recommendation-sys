@@ -108,13 +108,21 @@ How it runs (slice 3.4, `kaizen.anomaly`):
 
 ## 5. RAG ingestion
 
-- **Source:** cleaned Silver text only (never raw Bronze).
-- **Chunking:** one review per chunk when short; long descriptions split at ~300 tokens
-  with ~50 overlap. Every chunk carries metadata: `product_id`, `category`, `review_ts`,
-  `rating`, `is_synthetic`, `chunk_id`.
-- **Embeddings + index + reranking:** per ADR-010. Re-embed only new/changed chunks
-  (keyed by `content_hash`).
-- **Filters:** synthetic chunks are excluded from user-facing retrieval (INV-08).
+- **Source:** cleaned Silver text only (never raw Bronze), catalog products only (joined to
+  `dim_product`, so the category guard applies to text too).
+- **Scope:** the 30 most helpful reviews per product (newest breaks ties), ~84k chunks max;
+  `config/rag.yaml`. Embedding all 2.47M reviews would take hours on 2 CPU cores for little gain.
+- **Chunking:** one review per chunk when short; long reviews split on word boundaries at
+  ~300 tokens (1,200 chars) with ~50 tokens overlap. Every chunk carries metadata:
+  `chunk_id`, `review_id`, `product_id`, `category`, `review_date`, `rating`, `verified`,
+  `helpful_vote`, `is_synthetic`. No user ids.
+- **Privacy:** PII is masked before indexing with the same rule the agent uses (INV-05).
+- **Embeddings + index + reranking:** per ADR-010. While the lake is rebuilt every run
+  (stateless replay), the index is rebuilt too; once the lake persists (Phase 5), re-embed
+  only new or changed chunks (keyed by `chunk_id`, a hash of review id + part).
+- **Filters:** synthetic chunks are never indexed and are filtered again at query time (INV-08).
+- **Checks every run:** known-answer self-retrieval hit rate@5 on 200 chunks, timings and
+  throughput in `reports/review_index.json`.
 
 ## 6. Every pipeline run
 

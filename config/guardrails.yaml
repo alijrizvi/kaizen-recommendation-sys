@@ -39,8 +39,8 @@ output:
     on_fail: retry_then_block
 
   - name: rag_groundedness
-    check: "Every factual claim from product text is supported by a retrieved chunk; otherwise flagged as out of bounds."
-    source: retrieved chunks
+    check: "Review claims cite retrieved chunks as [r:<chunk_id>]; unknown citations or uncited review evidence fail."
+    source: retrieved chunks (deterministic citation check now; LLM judge validated on human labels in 4.6)
     severity: soft
     on_fail: retry_then_answer_with_caveat
 

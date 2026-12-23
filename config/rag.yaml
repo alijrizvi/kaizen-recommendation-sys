@@ -1,0 +1,8 @@
+# Review RAG (Phase 4.5, ADR-010). Models are open-source and run on CPU (ONNX via fastembed).
+embed_model: BAAI/bge-small-en-v1.5     # 384-dim, ~130 MB
+rerank_model: BAAI/bge-reranker-base    # cross-encoder, only on the top `candidates`
+per_product: 30                         # most helpful reviews per product (owner, 2026-12-23)
+chunk_chars: 1200                       # ~300 tokens (DATA_ENGINEERING_STANDARDS §5)
+overlap: 200                            # ~50 tokens
+candidates: 20                          # hybrid hits passed to the reranker
+k: 5                                    # chunks returned per search
