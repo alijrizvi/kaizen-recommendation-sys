@@ -116,7 +116,7 @@ jobs:
         continue-on-error: true          # a provider blip must not fail the data pipeline
         timeout-minutes: 5
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: uv run python scripts/ask.py "Which headphones have the best ratings right now?" --out reports/agent_smoke.json
 
       - name: Ablation (what drives the re-ranker)
