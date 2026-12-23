@@ -11,9 +11,13 @@
 - **Key handling:** `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`) lives only in the shell
   environment or a GitHub Actions secret; never in code, chat, commits, logs or notebook
   outputs. A monthly spend limit on the provider account caps cost.
-- **Cost control:** CI tests use a scripted stand-in LLM (free, deterministic). Real calls run
-  only in the one-question smoke test (skipped when the secret is absent) and, from 4.6, the
-  golden eval runs.
+- **Cost control (owner budget: ~$5 of credits):** CI tests and golden evals use a scripted
+  stand-in LLM (free, deterministic). The only real call in CI is a one-question smoke test,
+  run **by hand only** (`agent_smoke` input, default off); merges never spend credits. First
+  real run (2026-12-23): 9.1k tokens, $0.0046, audit passed.
+- **In the app (Phase 6):** users bring their own API key for live answers; Kaizen keeps it
+  in the session only and never stores or logs it. Without a key the app still shows the
+  deterministic parts (metrics, receipts, batch recommendations).
 - **Trade-offs:** API calls cost money (well under a cent per question on the small tiers);
   local models are free but weaker at tool calling.
 - **Constraint:** Model choice is config (`config/agent.yaml`), never hard-coded.

@@ -228,3 +228,41 @@ def test_smoke_step_passes_the_providers_key_under_its_own_name():
     check = next(s for s in steps if s.get("id") == "api_key")
     assert smoke["env"] == {var: "${{ secrets.%s }}" % var}
     assert check["env"]["KEY"] == "${{ secrets.%s }}" % var
+
+
+# --- Polish after the first real run (2026-12-23) ---------------------------------------
+def test_verbatim_numbers_count_as_checked():
+    """Real run: '4.88 stars' copied from a display string reported checked=0 (looked hollow)."""
+    result = audit("ZIUTY leads at 4.46 stars as of 2022-12-31.", EVIDENCE)
+    assert result.passed and result.checked >= 2
+
+
+def test_provider_errors_never_echo_key_fragments():
+    from kaizen.agent._llm import LLMError, safe_error
+
+    class FakeAuthError(Exception):
+        status_code = 401
+
+    err = safe_error("openai", FakeAuthError("Incorrect API key provided: AIzaSyBD****dGmM."))
+    assert isinstance(err, LLMError)
+    assert "AIza" not in str(err) and "dGmM" not in str(err)
+    assert "401" in str(err) and "openai" in str(err).lower()
+
+
+def test_composer_treats_as_of_as_now():
+    from kaizen.agent import COMPOSER_SYSTEM
+
+    assert "snapshot" in COMPOSER_SYSTEM and "outdated" in COMPOSER_SYSTEM
+
+
+def test_real_api_smoke_is_manual_only():
+    """Budget guard: merges must not spend API credits; the smoke runs only when asked."""
+    from pathlib import Path
+
+    import yaml
+
+    wf = yaml.safe_load((Path(__file__).resolve().parents[1] / ".github/workflows/pipeline.yml").read_text())
+    trigger = wf.get("on", wf.get(True))
+    assert trigger["workflow_dispatch"]["inputs"]["agent_smoke"]["default"] is False
+    smoke = next(s for j in wf["jobs"].values() for s in j["steps"] if "scripts/ask.py" in s.get("run", ""))
+    assert "inputs.agent_smoke" in smoke["if"] and "workflow_dispatch" in smoke["if"]

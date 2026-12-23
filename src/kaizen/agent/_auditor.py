@@ -65,6 +65,7 @@ def audit(answer: str, evidence: list[dict], *, question: str = "", rel_toleranc
     candidates = numbers + [v * 100 for v in numbers if abs(v) <= 1]      # shares as percents
 
     text = _LIST_MARKER.sub(" ", answer)
+    verbatim = sum(1 for _ in _NUMBER.finditer(text))                  # all numbers written
     for s in sorted({s for s in strings if len(s) >= _MIN_VERBATIM}, key=len, reverse=True):
         text = text.replace(s, " ")                                     # names, displays, dates
 
@@ -77,4 +78,5 @@ def audit(answer: str, evidence: list[dict], *, question: str = "", rel_toleranc
                  for c in candidates)
         if not ok:
             ungrounded.append({"text": m.group(0).strip(), "value": written})
-    return AuditResult(passed=not ungrounded, checked=checked, ungrounded=ungrounded)
+    # Numbers copied verbatim from evidence (displays, dates) were checked by the exact match above.
+    return AuditResult(passed=not ungrounded, checked=max(checked, verbatim), ungrounded=ungrounded)

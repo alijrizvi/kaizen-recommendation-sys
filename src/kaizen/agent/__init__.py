@@ -21,7 +21,7 @@ from kaizen.agent._auditor import AuditResult, audit
 from kaizen.agent._llm import LLM, make_llm
 from kaizen.agent._menu import as_json, for_llm, run_tool, tool_specs
 
-__all__ = ["AgentResult", "ask", "mask_pii"]
+__all__ = ["COMPOSER_SYSTEM", "AgentResult", "ask", "mask_pii"]
 
 _ROOT = Path(__file__).resolve().parents[3]
 
@@ -35,7 +35,8 @@ COMPOSER_SYSTEM = (
     "You are Kaizen, a tech-buying copilot. Answer in 2-5 short sentences using ONLY the evidence given. "
     "Copy numbers exactly as their 'display' strings show them; never calculate, convert or estimate. "
     "If evidence says coming_soon, say the feature is coming soon. If evidence is missing or an error, "
-    "say what you couldn't find and ask one clarifying question. Mention the as_of date when you give numbers."
+    "say what you couldn't find and ask one clarifying question. Kaizen's data is a snapshot and its as_of "
+    "date is 'now': mention that date with numbers, but never call the data outdated or ask to use it."
 )
 
 _PII = [

@@ -28,6 +28,10 @@ on:
         description: "Monday to assess for demand surges (inside full data coverage)"
         required: true
         default: "2022-11-28"
+      agent_smoke:
+        description: "Ask the agent one real question (spends API credits, under 1 cent)"
+        type: boolean
+        default: false
       shape_year:
         description: "Year for the seasonal shape test (a full year of coverage)"
         required: true
@@ -111,8 +115,8 @@ jobs:
           KEY: ${{ secrets.OPENAI_API_KEY }}
         run: echo "present=$([ -n "$KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      - name: Agent smoke test (one real question, ~1 cent; skipped without the secret)
-        if: steps.api_key.outputs.present == 'true'
+      - name: Agent smoke test (manual only, one real question, under 1 cent)
+        if: github.event_name == 'workflow_dispatch' && inputs.agent_smoke && steps.api_key.outputs.present == 'true'
         continue-on-error: true          # a provider blip must not fail the data pipeline
         timeout-minutes: 5
         env:

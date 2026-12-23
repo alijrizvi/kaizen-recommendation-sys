@@ -40,6 +40,17 @@ class LLM(Protocol):
                  tools: list[dict] | None = None, context: dict | None = None) -> LLMReply: ...
 
 
+class LLMError(RuntimeError):
+    """A provider call failed. The message never includes the provider's own text,
+    which can echo parts of the API key (seen in a real 401, 2026-12-22)."""
+
+
+def safe_error(provider: str, exc: Exception) -> LLMError:
+    status = getattr(exc, "status_code", None)
+    hint = " Check that the key is valid for this provider." if status in (401, 403) else ""
+    return LLMError(f"{provider} API call failed ({type(exc).__name__}, status {status}).{hint}")
+
+
 def _require_key(var: str) -> None:
     if not os.environ.get(var):
         raise RuntimeError(f"{var} is not set. Export it in your shell or add it as a GitHub Actions "
@@ -108,7 +119,10 @@ class OpenAILLM:
                                   "input": to_openai_input(messages), "max_output_tokens": max_tokens}
         if tools:
             kwargs["tools"] = to_openai_tools(tools)
-        resp = self._client.responses.create(**kwargs)
+        try:
+            resp = self._client.responses.create(**kwargs)
+        except Exception as exc:                  # provider text may echo key fragments
+            raise safe_error("openai", exc) from None
         calls = [ToolCall(i.call_id, i.name, json.loads(i.arguments or "{}"))
                  for i in resp.output if i.type == "function_call"]
         usage = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}
@@ -157,7 +171,10 @@ class AnthropicLLM:
                                   "messages": to_anthropic_messages(messages), "max_tokens": max_tokens}
         if tools:
             kwargs["tools"] = tools
-        resp = self._client.messages.create(**kwargs)
+        try:
+            resp = self._client.messages.create(**kwargs)
+        except Exception as exc:
+            raise safe_error("anthropic", exc) from None
         text = "".join(b.text for b in resp.content if b.type == "text") or None
         calls = [ToolCall(b.id, b.name, dict(b.input)) for b in resp.content if b.type == "tool_use"]
         usage = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}
