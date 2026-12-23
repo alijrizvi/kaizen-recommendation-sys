@@ -1,4 +1,5 @@
-"""Ask Kaizen's agent one question with the real Claude API (needs ANTHROPIC_API_KEY).
+"""Ask Kaizen's agent one question with the real LLM API (provider in config/agent.yaml;
+needs OPENAI_API_KEY, or ANTHROPIC_API_KEY when provider is anthropic).
 
 Usage:  uv run python scripts/ask.py "Which headphones have the best ratings?" --out reports/agent_smoke.json
 Prints the answer, the tools used, the audit result and the cost. The key is read from the

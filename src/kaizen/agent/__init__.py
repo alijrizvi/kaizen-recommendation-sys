@@ -18,7 +18,7 @@ from pathlib import Path
 import yaml
 
 from kaizen.agent._auditor import AuditResult, audit
-from kaizen.agent._llm import LLM, AnthropicLLM
+from kaizen.agent._llm import LLM, make_llm
 from kaizen.agent._menu import as_json, for_llm, run_tool, tool_specs
 
 __all__ = ["AgentResult", "ask", "mask_pii"]
@@ -87,8 +87,8 @@ def _fallback(evidence: list[dict], rows: int) -> str:
 def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: LLM | None = None,
         user_id: str | None = None) -> AgentResult:
     cfg = _load_config()
-    router = router or AnthropicLLM(cfg["router"]["model"])
-    composer = composer or AnthropicLLM(cfg["composer"]["model"])
+    router = router or make_llm(cfg["provider"], cfg["router"]["model"])
+    composer = composer or make_llm(cfg["provider"], cfg["composer"]["model"])
     question = mask_pii(question)
     spent = {"router": [0, 0], "composer": [0, 0]}
 
@@ -106,18 +106,15 @@ def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: L
         if not reply.tool_calls:
             break
         wanted = reply.tool_calls[: cfg["max_tool_calls"] - len(calls)]
-        kept = {c.id for c in wanted}               # keep thinking/text; drop tool calls over the cap
-        echo = [b for b in reply.raw_content if b["type"] != "tool_use" or b["id"] in kept] if reply.raw_content else [
-            {"type": "tool_use", "id": c.id, "name": c.name, "input": c.args} for c in wanted]
-        messages.append({"role": "assistant", "content": echo})
+        messages.append({"role": "assistant", "tool_calls": wanted, "raw": reply.raw})
         results = []
         for c in wanted:
             out = run_tool(c.name, c.args, Path(gold_dir), user_id)
             evidence.append(out)
             calls.append({"name": c.name, "args": c.args,
                           "result_kind": "ok" if out.get("ok") else out["error"]["kind"]})
-            results.append({"type": "tool_result", "tool_use_id": c.id, "content": as_json(out)})
-        messages.append({"role": "user", "content": results})
+            results.append({"id": c.id, "content": as_json(out)})
+        messages.append({"role": "tool", "results": results})
 
     # 2) Composer writes from evidence only; 3) the auditor checks every number.
     shown = [for_llm(e) for e in evidence]
@@ -132,6 +129,8 @@ def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: L
         track("composer", reply)
         answer = reply.text or ""
         result = audit(answer, shown, question=question, rel_tolerance=cfg["rel_tolerance"])
+        if not answer.strip():                   # an empty draft has no bad numbers, but it's no answer
+            result = AuditResult(passed=False, checked=0, ungrounded=[{"text": "(empty answer)", "value": None}])
         if result.passed:
             break
         feedback, retries = result.feedback(), attempt + 1

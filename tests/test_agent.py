@@ -107,9 +107,53 @@ def test_tool_call_cap_is_enforced(gold):
 
 
 def test_real_llm_needs_a_key(gold, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
-        ask("Best rated?", gold)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="OPENAI_API_KEY"):
+        ask("Best rated?", gold)                                         # default provider: openai
+
+
+def test_empty_draft_is_not_an_answer(gold):
+    router = ScriptedLLM([_call("query_metric", metric="bayesian_rating", top_n=1, as_of=AS_OF), _say("done")])
+    composer = ScriptedLLM([_say(""), lambda ev: _say(f"Top pick is rated {ev[0]['rows'][0]['display']}.")])
+    result = ask("Best rated?", gold, router=router, composer=composer)
+    assert result.retries == 1 and result.answer.strip()
+
+
+# --- Provider adapters: same neutral transcript, each provider's wire format ------------
+def _transcript():
+    calls = [ToolCall("c1", "list_metrics", {}), ToolCall("c2", "query_metric", {"metric": "avg_rating"})]
+    return [{"role": "user", "content": "q"},
+            {"role": "assistant", "tool_calls": calls[:1], "raw": None},          # c2 dropped by the cap
+            {"role": "tool", "results": [{"id": "c1", "content": "{}"}]}]
+
+
+def test_openai_wire_format():
+    from kaizen.agent._llm import to_openai_input, to_openai_tools
+
+    items = to_openai_input(_transcript())
+    assert items[0] == {"role": "user", "content": "q"}
+    assert [i["type"] for i in items[1:]] == ["function_call", "function_call_output"]
+    assert items[1]["call_id"] == items[2]["call_id"] == "c1" and items[1]["arguments"] == "{}"
+    tool = to_openai_tools([{"name": "t", "description": "d", "input_schema": {"type": "object"}}])[0]
+    assert tool == {"type": "function", "name": "t", "description": "d", "parameters": {"type": "object"}, "strict": False}
+
+
+def test_anthropic_wire_format():
+    from kaizen.agent._llm import to_anthropic_messages
+
+    msgs = to_anthropic_messages(_transcript())
+    assert msgs[1] == {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "list_metrics", "input": {}}]}
+    assert msgs[2]["content"][0] == {"type": "tool_result", "tool_use_id": "c1", "content": "{}"}
+
+
+def test_capped_calls_are_dropped_from_echoed_raw():
+    from kaizen.agent._llm import to_openai_input
+
+    raw = [{"type": "reasoning", "id": "r1", "summary": []},
+           {"type": "function_call", "call_id": "c1", "name": "list_metrics", "arguments": "{}"},
+           {"type": "function_call", "call_id": "c2", "name": "list_metrics", "arguments": "{}"}]
+    msgs = [{"role": "assistant", "tool_calls": [ToolCall("c1", "list_metrics", {})], "raw": raw}]
+    assert [i.get("call_id", i["type"]) for i in to_openai_input(msgs)] == ["reasoning", "c1"]
 
 
 # --- Adversarial / safety ---------------------------------------------------------------
@@ -123,7 +167,7 @@ def test_pii_is_masked_before_any_model_sees_it(gold):
     router = ScriptedLLM([_say("done")])
     composer = ScriptedLLM([_say("Which product do you mean?")])
     ask(raw, gold, router=router, composer=composer)
-    seen = json.dumps(router.calls + composer.calls)
+    seen = json.dumps(router.calls + composer.calls, default=str)
     assert "ali@example.com" not in seen and "[email]" in seen
 
 
@@ -142,7 +186,7 @@ def test_unknown_tool_and_sql_stay_out_of_model_context(gold):
     result = ask("Best average rating?", gold, router=router, composer=composer)
     assert result.tool_calls[0]["result_kind"] == "unknown_tool"
     assert "sql" in result.receipts[0]                                   # kept for audit trails
-    assert "SELECT" not in json.dumps(router.calls + composer.calls)     # never sent to the model
+    assert "SELECT" not in json.dumps(router.calls + composer.calls, default=str)     # never sent to the model
 
 
 def test_auditor_is_not_vacuous(gold):

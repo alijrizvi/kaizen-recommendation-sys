@@ -4,9 +4,11 @@
 - **Context:** Phase 4 needs answers in plain English whose numbers can be trusted. LLMs
   are good at choosing tools and writing, bad at arithmetic and prone to inventing numbers.
 - **Decision:**
-  - **Two tiers, one agent.** A cheap, fast router (Haiku) calls read-only tools from a
-    strict menu (`kaizen.agent._menu`); a stronger composer (Sonnet) writes 2-5 sentences
-    from the evidence only. No specialist subagents until evals show a need.
+  - **Two tiers, one agent.** A cheap, fast router (default `gpt-6-luna`) calls read-only
+    tools from a strict menu (`kaizen.agent._menu`); a stronger composer (default
+    `gpt-6.1-terra`) writes 2-5 sentences from the evidence only. Models and provider are
+    config (ADR-005). No specialist subagents until evals show a need.
+  - **Empty drafts fail.** An empty answer has no wrong numbers but is no answer; it is retried.
   - **Strict menu.** Tool schemas come from the tools' own Pydantic models; metric names are
     an enum from the semantic catalog; unknown tools and bad arguments return structured
     errors, so the agent asks instead of guessing.

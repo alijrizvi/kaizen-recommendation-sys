@@ -1,16 +1,22 @@
 # Kaizen agent runtime (Phase 4.4). Model choice is config, never hard-coded (ADR-005).
 # Two tiers: a cheap, fast router picks tools; a stronger composer writes the answer.
+# Switch provider by changing `provider` and the two model ids (adapters in kaizen.agent._llm).
 # Auditor thresholds live in guardrails.yaml (numeric_claims_match_receipts), not here.
 
+provider: openai                   # openai (OPENAI_API_KEY) | anthropic (ANTHROPIC_API_KEY)
+
 router:
-  model: claude-haiku-5-5          # routing/classification tier
-  max_tokens: 1024
-  price_per_mtok: {input: 0.10, output: 0.50}   # USD, prompts <= 100K tokens (checked 2026-12-22)
+  model: gpt-6-luna                # small, cheap tier for tool routing
+  max_tokens: 2048                 # OpenAI counts reasoning tokens here too
+  price_per_mtok: {input: 0.10, output: 0.50}   # USD, standard, short context (checked 2026-12-22)
 
 composer:
-  model: claude-sonnet-5-6         # writing tier; same price as Sonnet 5.5
-  max_tokens: 800
-  price_per_mtok: {input: 2.00, output: 10.00}
+  model: gpt-6.1-terra             # mid tier for writing
+  max_tokens: 2048
+  price_per_mtok: {input: 1.00, output: 5.00}
+
+# Claude equivalents (provider: anthropic): router claude-haiku-5-5 ($0.10/$0.50),
+# composer claude-sonnet-5-6 ($2/$10).
 
 max_tool_calls: 6                  # loop cap: stops runaway tool loops (and runaway bills)
 fallback_rows: 5                   # rows shown when an answer is blocked
