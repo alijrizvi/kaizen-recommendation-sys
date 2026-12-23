@@ -8,7 +8,7 @@ One file per decision. Format: **Status · Context · Decision · Why · Trade-o
 | [ADR-002](ADR-002-architecture-pattern-medallion-semantic-layer-single.md) | Architecture pattern: Medallion + Semantic Layer + single-agent harness | Accepted (amended) |
 | [ADR-003](ADR-003-primary-data-source.md) | Primary data source | Accepted |
 | [ADR-004](ADR-004-local-first-stack-microsoft-fabric-optional.md) | Local-first stack; Microsoft Fabric optional | Proposed |
-| [ADR-005](ADR-005-llm-access-subscription-for-development-api.md) | LLM access: subscription for development, API or local model for runtime | Proposed |
+| [ADR-005](ADR-005-llm-access-subscription-for-development-api.md) | LLM access: subscription for development, API for runtime | Accepted (2026-12-22) |
 | [ADR-006](ADR-006-keep-the-vourakis-template-conventions.md) | Keep the Vourakis template conventions | Accepted |
 | [ADR-007](ADR-007-spec-vs-guardrails-separate-files-one.md) | SPEC vs guardrails: separate files, one source of truth each | Accepted |
 | [ADR-008](ADR-008-retrieval-vs-sql.md) | Retrieval vs SQL: deterministic SQL for numbers, vector RAG for text | Accepted (2026-12-19) |
@@ -16,3 +16,4 @@ One file per decision. Format: **Status · Context · Decision · Why · Trade-o
 | [ADR-010](ADR-010-rag-stack.md) | RAG stack: LanceDB hybrid search + open-source embeddings and reranker | Accepted (2026-12-19) |
 | [ADR-011](ADR-011-three-level-quality-gates.md) | Three quality gates at three levels: row, batch, model | Accepted (2026-12-19) |
 | [ADR-012](ADR-012-model-lineup.md) | Model lineup: one job per model, common industry methods only | Accepted (2026-12-19) |
+| [ADR-013](ADR-013-agent-router-composer-receipt-auditor.md) | Agent: one router + composer, checked by a deterministic Receipt Auditor | Accepted (2026-12-22) |

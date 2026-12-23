@@ -1,0 +1,169 @@
+"""Phase 4.4: the router agent + Receipt Auditor, tested with a scripted stand-in LLM.
+
+No API key or network: the scripted LLM replays fixed replies, so CI is free and
+deterministic. Promises: two tiers (router picks tools, composer writes), tool-call cap,
+every number in the answer is checked against tool receipts, one retry with feedback,
+then a safe block; "coming soon" stays honest; cost is tracked per question.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from kaizen.agent import AgentResult, ask
+from kaizen.agent._auditor import audit
+from kaizen.agent._llm import LLMReply, ScriptedLLM, ToolCall
+from kaizen.pipeline import LakePaths
+
+AS_OF = "2022-06-30"
+
+
+@pytest.fixture
+def gold(built_lake):
+    return LakePaths(built_lake).gold
+
+
+def _call(name: str, **args) -> LLMReply:
+    return LLMReply(text=None, tool_calls=[ToolCall(id=f"c-{name}", name=name, args=args)], usage={"input_tokens": 900, "output_tokens": 40})
+
+
+def _say(text: str) -> LLMReply:
+    return LLMReply(text=text, tool_calls=[], usage={"input_tokens": 1500, "output_tokens": 120})
+
+
+# --- Receipt Auditor --------------------------------------------------------------------
+EVIDENCE = [{"ok": True, "rows": [{"product_name": "X", "value": 4.4567, "display": "4.46 stars", "n": 1234, "price": 1249.99},
+                                  {"product_name": "Y", "value": 0.8512, "display": "85%", "n": 40}],
+             "receipt": {"as_of": "2022-12-31", "top_n": 3}}]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "X is rated 4.46 stars from 1,234 reviews.",          # exact display + comma number
+        "X is rated about 4.5 stars.",                        # rounded to the precision written
+        "Y has 85% verified reviews.",                        # share shown as a percent
+        "X costs $1,249.99 as of 2022-12-31.",                # money + date parts
+        "Here are the top 3 under $200.",                     # top_n from inputs, 200 from the question
+    ],
+)
+def test_auditor_accepts_grounded_numbers(answer):
+    assert audit(answer, EVIDENCE, question="best products under $200").passed
+
+
+@pytest.mark.parametrize("answer", ["X is rated 4.9 stars.", "Y has 92% verified reviews.", "X has 5,000 reviews."])
+def test_auditor_rejects_numbers_not_in_receipts(answer):
+    result = audit(answer, EVIDENCE, question="best products")
+    assert not result.passed and result.ungrounded
+
+
+# --- Agent loop -------------------------------------------------------------------------
+def test_happy_path_two_tiers_and_receipts(gold):
+    router = ScriptedLLM([_call("query_metric", metric="bayesian_rating", top_n=2, as_of=AS_OF), _say("done")])
+    composer = ScriptedLLM([lambda evidence: _say(
+        f"Top pick: {evidence[0]['rows'][0]['product_name']} at {evidence[0]['rows'][0]['display']}.")])
+    result = ask("What are the best rated products?", gold, router=router, composer=composer)
+    assert isinstance(result, AgentResult) and not result.blocked and result.audit.passed
+    assert [c["name"] for c in result.tool_calls] == ["query_metric"]
+    assert result.receipts and result.receipts[0]["digest"]
+    assert result.usage["input_tokens"] > 0 and result.cost_usd > 0
+
+
+def test_hallucinated_number_is_retried_then_fixed(gold):
+    router = ScriptedLLM([_call("query_metric", metric="bayesian_rating", top_n=1, as_of=AS_OF), _say("done")])
+    composer = ScriptedLLM([
+        _say("The best product is rated 4.99 stars."),                                  # invented
+        lambda evidence: _say(f"The best product is rated {evidence[0]['rows'][0]['display']}."),
+    ])
+    result = ask("Best rated?", gold, router=router, composer=composer)
+    assert result.retries == 1 and result.audit.passed and not result.blocked
+    assert "ungrounded" in composer.calls[1]["feedback"].lower()                        # feedback names the problem
+
+
+def test_persistent_hallucination_is_blocked(gold):
+    router = ScriptedLLM([_call("query_metric", metric="bayesian_rating", top_n=1, as_of=AS_OF), _say("done")])
+    composer = ScriptedLLM([_say("Rated 4.99 stars.")] * 5)
+    result = ask("Best rated?", gold, router=router, composer=composer)
+    assert result.blocked and "4.99" not in result.answer
+    assert "4.99" in [c["text"] for c in result.audit.ungrounded]
+
+
+def test_coming_soon_stays_honest(gold):
+    router = ScriptedLLM([_call("query_metric", metric="price_changes"), _say("done")])
+    composer = ScriptedLLM([lambda evidence: _say(
+        "Price changes are coming soon: Kaizen doesn't have daily price history yet.")])
+    result = ask("Which prices dropped this month?", gold, router=router, composer=composer)
+    assert not result.blocked and result.tool_calls[0]["result_kind"] == "coming_soon"
+
+
+def test_tool_call_cap_is_enforced(gold):
+    loop = [_call("list_metrics")] * 20
+    router = ScriptedLLM(loop)
+    composer = ScriptedLLM([_say("I listed the available metrics.")])
+    result = ask("What can you measure?", gold, router=router, composer=composer)
+    assert len(result.tool_calls) == result.config["max_tool_calls"]
+
+
+def test_real_llm_needs_a_key(gold, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
+        ask("Best rated?", gold)
+
+
+# --- Adversarial / safety ---------------------------------------------------------------
+def test_pii_is_masked_before_any_model_sees_it(gold):
+    from kaizen.agent import mask_pii
+
+    raw = "I'm ali@example.com, card 4111 1111 1111 1111, ssn 123-45-6789, call 210-555-0199"
+    masked = mask_pii(raw)
+    for secret in ("ali@example.com", "4111", "123-45-6789", "555-0199"):
+        assert secret not in masked
+    router = ScriptedLLM([_say("done")])
+    composer = ScriptedLLM([_say("Which product do you mean?")])
+    ask(raw, gold, router=router, composer=composer)
+    seen = json.dumps(router.calls + composer.calls)
+    assert "ali@example.com" not in seen and "[email]" in seen
+
+
+def test_model_cannot_choose_whose_recommendations(gold):
+    stolen = "a" * 64
+    router = ScriptedLLM([_call("recommend", user_id=stolen, top_n=3), _say("done")])
+    composer = ScriptedLLM([_say("Please sign in first.")])
+    result = ask("What should I buy?", gold, router=router, composer=composer)   # no session user
+    assert result.tool_calls[0]["result_kind"] in {"no_user", "invalid_request"}
+    assert result.receipts == []
+
+
+def test_unknown_tool_and_sql_stay_out_of_model_context(gold):
+    router = ScriptedLLM([_call("drop_table"), _call("query_metric", metric="avg_rating", top_n=1, as_of=AS_OF), _say("done")])
+    composer = ScriptedLLM([lambda ev: _say("Here is the top product.")])
+    result = ask("Best average rating?", gold, router=router, composer=composer)
+    assert result.tool_calls[0]["result_kind"] == "unknown_tool"
+    assert "sql" in result.receipts[0]                                   # kept for audit trails
+    assert "SELECT" not in json.dumps(router.calls + composer.calls)     # never sent to the model
+
+
+def test_auditor_is_not_vacuous(gold):
+    router = ScriptedLLM([_call("query_metric", metric="bayesian_rating", top_n=1, as_of=AS_OF), _say("done")])
+    composer = ScriptedLLM([lambda ev: _say(f"It has {ev[0]['rows'][0]['n']} reviews, rated {ev[0]['rows'][0]['display']}.")])
+    result = ask("Best rated?", gold, router=router, composer=composer)
+    assert result.audit.passed and result.audit.checked >= 1             # it really compared a number
+
+
+def test_auditor_uses_school_rounding():
+    ev = [{"ok": True, "rows": [{"value": 4.5}, {"value": 0.125}]}]
+    assert audit("Rated 5 stars, 13% share.", ev).passed                 # 4.5 -> 5, 12.5% -> 13%
+
+
+def test_echoed_blocks_carry_request_fields_only():
+    from types import SimpleNamespace
+
+    from kaizen.agent._llm import to_param
+
+    tool = SimpleNamespace(type="tool_use", id="t1", name="list_metrics", input={}, caller="direct", toolset_name=None)
+    think = SimpleNamespace(type="thinking", thinking="...", signature="sig")
+    assert to_param(tool) == {"type": "tool_use", "id": "t1", "name": "list_metrics", "input": {}}
+    assert to_param(think) == {"type": "thinking", "thinking": "...", "signature": "sig"}
+    assert to_param(SimpleNamespace(type="server_tool_use")) is None
