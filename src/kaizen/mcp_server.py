@@ -58,6 +58,11 @@ def build_server(gold_dir: Path) -> MCPServer:
         """Is a product flagged by the anomaly gate, and why (reasons, scores, plain-English meaning)."""
         return tools.anomaly_status(gold_dir, {"product_id": product_id})
 
+    @server.tool(annotations=READ_ONLY)
+    def recommend(user_id: str, top_n: int = 5) -> dict[str, Any]:
+        """Pre-computed recommendations for a hashed user id (64 hex chars); % only if calibrated."""
+        return tools.recommend(gold_dir, {"user_id": user_id, "top_n": top_n})
+
     return server
 
 

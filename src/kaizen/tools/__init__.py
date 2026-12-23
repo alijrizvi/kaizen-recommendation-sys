@@ -7,7 +7,7 @@ Every tool:
 - reads Gold through read-only views, with row limits; never returns user ids or reviews text.
 
 Tools: list_metrics, query_metric (governed numbers via kaizen.semantic), find_products,
-anomaly_status. Recommendations come in 4.3 (batch-scored table).
+anomaly_status, recommend (reads the batch-scored gold/fact_recommendation table, 4.3).
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from kaizen import semantic
 from kaizen._duck import gold_connection
 
-__all__ = ["anomaly_status", "find_products", "list_metrics", "query_metric"]
+__all__ = ["anomaly_status", "find_products", "list_metrics", "query_metric", "recommend"]
 
 
 class _Strict(BaseModel):
@@ -42,6 +42,11 @@ class ProductSearch(_Strict):
     query: str = Field(min_length=2, max_length=100)
     category: str | None = None
     limit: int = Field(10, ge=1, le=25)
+
+
+class UserRef(_Strict):
+    user_id: str = Field(pattern=r"^[0-9a-f]{64}$")         # hashed ids only (INV-05)
+    top_n: int = Field(5, ge=1, le=10)
 
 
 class ProductRef(_Strict):
@@ -145,3 +150,37 @@ def anomaly_status(gold_dir: Path, payload: dict) -> dict:
     rows = product + flags
     return {"ok": True, "product": product[0], "flags": flags,
             "receipt": _receipt("anomaly_status", req.model_dump(), product_sql + ";\n" + flags_sql, rows)}
+
+
+_RECOMMEND_SQL = """
+SELECT r.rank, r.product_id, p.product_name, p.brand, p.category, CAST(p.price AS DOUBLE) AS price,
+       r.best_match_pct, r.model_version, r.as_of
+FROM gold.fact_recommendation AS r
+JOIN gold.dim_product AS p USING (product_id)
+WHERE r.user_id = $uid AND NOT p.is_flagged
+ORDER BY r.rank
+LIMIT $top_n
+"""
+
+
+def recommend(gold_dir: Path, payload: dict) -> dict:
+    """Pre-computed recommendations for a (hashed) user: instant, read-only, versioned.
+
+    best_match_pct is present only when that run's calibration passed (INV-10); otherwise
+    rows carry a rank only and the agent must not invent a percentage.
+    """
+    req, err = _validate(UserRef, payload)
+    if err:
+        return err
+    if not (Path(gold_dir) / "fact_recommendation.parquet").exists():
+        return _error("not_ready", "Recommendations haven't been scored yet for this data.")
+    con = gold_connection(gold_dir, ("dim_product", "fact_recommendation"))
+    rows = _rows(con.execute(_RECOMMEND_SQL, {"uid": req.user_id, "top_n": req.top_n}))
+    con.close()
+    if not rows:
+        return _error("unknown_user", "No recommendations for this user (no recent history). "
+                      "Offer popular picks instead: query_metric with bayesian_rating or momentum.")
+    receipt = _receipt("recommend", {"user_id": "<hashed>", "top_n": req.top_n}, _RECOMMEND_SQL, rows)
+    receipt["model_version"] = rows[0]["model_version"]
+    receipt["percentage_shown"] = rows[0]["best_match_pct"] is not None
+    return {"ok": True, "rows": rows, "receipt": receipt}
