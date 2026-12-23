@@ -211,3 +211,20 @@ def test_echoed_blocks_carry_request_fields_only():
     assert to_param(tool) == {"type": "tool_use", "id": "t1", "name": "list_metrics", "input": {}}
     assert to_param(think) == {"type": "thinking", "thinking": "...", "signature": "sig"}
     assert to_param(SimpleNamespace(type="server_tool_use")) is None
+
+
+def test_smoke_step_passes_the_providers_key_under_its_own_name():
+    """Regression (2026-12-22): the OpenAI secret was exported as ANTHROPIC_API_KEY."""
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    provider = yaml.safe_load((root / "config/agent.yaml").read_text())["provider"]
+    var = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}[provider]
+    steps = yaml.safe_load((root / ".github/workflows/pipeline.yml").read_text())["jobs"]
+    steps = [s for job in steps.values() for s in job["steps"]]
+    smoke = next(s for s in steps if "scripts/ask.py" in s.get("run", ""))
+    check = next(s for s in steps if s.get("id") == "api_key")
+    assert smoke["env"] == {var: "${{ secrets.%s }}" % var}
+    assert check["env"]["KEY"] == "${{ secrets.%s }}" % var
