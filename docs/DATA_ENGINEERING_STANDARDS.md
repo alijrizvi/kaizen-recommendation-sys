@@ -117,9 +117,11 @@ How it runs (slice 3.4, `kaizen.anomaly`):
   `chunk_id`, `review_id`, `product_id`, `category`, `review_date`, `rating`, `verified`,
   `helpful_vote`, `is_synthetic`. No user ids.
 - **Privacy:** PII is masked before indexing with the same rule the agent uses (INV-05).
-- **Embeddings + index + reranking:** per ADR-010. While the lake is rebuilt every run
-  (stateless replay), the index is rebuilt too; once the lake persists (Phase 5), re-embed
-  only new or changed chunks (keyed by `chunk_id`, a hash of review id + part).
+- **Embeddings + index + reranking:** per ADR-010. **Build once, reuse:** the index stores a
+  content fingerprint (chunk ids + text + model); a cached index is reused only if it
+  matches, otherwise rebuilt. Builds log progress per batch and stop after the first batch
+  if the measured speed can't finish within the time budget. Once the lake persists
+  (Phase 5), re-embed only new or changed chunks (keyed by `chunk_id`).
 - **Filters:** synthetic chunks are never indexed and are filtered again at query time (INV-08).
 - **Checks every run:** known-answer self-retrieval hit rate@5 on 200 chunks, timings and
   throughput in `reports/review_index.json`.

@@ -133,3 +133,39 @@ def test_index_script_runs_end_to_end(built_lake, tmp_path):
     report = mod.main(["--lake", str(built_lake), "--fake-models", "--investigate", "Kaizen", "--out", str(tmp_path / "r.json")])
     assert report["manifest"]["chunks"] > 0 and report["self_retrieval"]["n"] > 0
     assert report["investigate"]["product"] and all(d["hits"] for d in report["investigate"]["searches"])
+
+
+# --- Build once, reuse (2026-12-23: the first real build timed out at 40 min) -----------
+class CountingEmbedder(HashEmbedder):
+    def __init__(self, delay: float = 0.0):
+        super().__init__()
+        self.embedded, self.delay = 0, delay
+
+    def embed(self, texts):
+        import time
+
+        time.sleep(self.delay * len(texts))
+        self.embedded += len(texts)
+        return super().embed(texts)
+
+
+def test_unchanged_index_is_reused_not_rebuilt(chunks, tmp_path):
+    index = tmp_path / "idx"
+    first = CountingEmbedder()
+    built = build_index(chunks, index, first)
+    assert first.embedded == len(chunks) and built["reused"] is False
+    second = CountingEmbedder()
+    again = build_index(chunks, index, second)
+    assert second.embedded == 0 and again["reused"] is True and again["fingerprint"] == built["fingerprint"]
+    third = CountingEmbedder()
+    changed = build_index(chunks.iloc[:-1], index, third)                  # data changed: rebuild
+    assert third.embedded == len(chunks) - 1 and changed["reused"] is False
+
+
+def test_build_stops_early_when_it_cannot_finish_in_budget(chunks, tmp_path):
+    from kaizen.rag import IndexBudgetExceeded
+
+    slow = CountingEmbedder(delay=0.01)                                   # ~0.5 s for all 48 chunks
+    with pytest.raises(IndexBudgetExceeded, match="chunks/s"):
+        build_index(chunks, tmp_path / "idx", slow, batch=8, budget_seconds=0.1)
+    assert slow.embedded < len(chunks)                                    # stopped after the first batch
