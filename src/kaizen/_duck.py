@@ -10,7 +10,7 @@ from pathlib import Path
 
 import duckdb
 
-GOLD_TABLES = ("dim_product", "fact_review", "fact_anomaly_flag")
+GOLD_TABLES = ("dim_product", "fact_review", "fact_anomaly_flag", "fact_recommendation")
 
 
 def gold_connection(gold_dir: Path, tables: tuple[str, ...] = GOLD_TABLES) -> duckdb.DuckDBPyConnection:
