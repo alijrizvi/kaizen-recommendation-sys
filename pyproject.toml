@@ -16,6 +16,8 @@ dependencies = [
     "mcp>=2.4.0",
     "anthropic>=2.25.0",
     "openai>=3.76.0",
+    "lancedb>=0.42.1",
+    "fastembed>=0.10.0",
 ]
 
 [project.scripts]

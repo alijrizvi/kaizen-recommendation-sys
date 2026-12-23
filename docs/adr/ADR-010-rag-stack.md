@@ -22,3 +22,13 @@
   paid embedding APIs. Both are swappable behind the retrieval module's interface.
 - **Constraint:** Retrieval returns evidence only; numbers always come from SQL tools
   (ADR-008). Synthetic chunks are never retrievable by users (INV-08).
+- **Implementation notes (4.5, 2026-12-23):**
+  - Models run through **fastembed (ONNX on CPU)**, not PyTorch: same bge models, a fraction
+    of the install size, fast enough on CI's 2 cores. Model files are cached between runs.
+  - **Scope:** 30 most helpful reviews per product (owner decision), not all 2.47M.
+  - **Hybrid search** = LanceDB full-text index + vectors, fused, filtered first (product,
+    category, never synthetic); the cross-encoder reranks the top 20.
+  - **Citations:** the agent cites `[r:<chunk_id>]`; a deterministic check rejects unknown
+    ids and uncited review evidence (retry, then a caveat). Review text is marked untrusted
+    in the prompt (prompt-injection defence) and never instructs the agent.
+  - Tests use a hashing embedder (no download); real models are timed in the pipeline.

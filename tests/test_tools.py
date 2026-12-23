@@ -83,7 +83,7 @@ def _mcp(gold, coro):
 def test_mcp_server_lists_every_tool_as_read_only(gold):
     listed = _mcp(gold, lambda c: c.list_tools())
     names = {t.name for t in listed.tools}
-    assert names == {"list_metrics", "query_metric", "find_products", "anomaly_status", "recommend"}
+    assert names == {"list_metrics", "query_metric", "find_products", "anomaly_status", "recommend", "search_reviews"}
     for tool in listed.tools:
         assert tool.annotations.read_only_hint is True and tool.annotations.destructive_hint is False
 
