@@ -33,8 +33,8 @@ tool:
 
 output:
   - name: numeric_claims_match_receipts
-    check: "Every number in the answer matches a tool receipt within tolerance."
-    params: {abs_tolerance: 0.5, max_retries: 2}
+    check: "Every number in the answer matches a tool receipt at the precision written (4.46 -> 4.5 ok, 4.9 not)."
+    params: {rel_tolerance: 0.005, max_retries: 2}   # was abs 0.5: too loose, let 4.46 pass as 4.9
     severity: hard
     on_fail: retry_then_block
 

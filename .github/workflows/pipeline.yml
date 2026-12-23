@@ -105,6 +105,20 @@ jobs:
         timeout-minutes: 10
         run: uv run python scripts/semantic_demo.py --out reports/semantic_demo.json
 
+      - name: Check for LLM API key (secret)
+        id: api_key
+        env:
+          KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: echo "present=$([ -n "$KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Agent smoke test (one real question, ~1 cent; skipped without the secret)
+        if: steps.api_key.outputs.present == 'true'
+        continue-on-error: true          # a provider blip must not fail the data pipeline
+        timeout-minutes: 5
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: uv run python scripts/ask.py "Which headphones have the best ratings right now?" --out reports/agent_smoke.json
+
       - name: Ablation (what drives the re-ranker)
         timeout-minutes: 20
         run: uv run python scripts/ablation.py --cutoff $EVAL_CUTOFF --out reports/ablation.json
