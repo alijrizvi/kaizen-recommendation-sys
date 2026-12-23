@@ -6,8 +6,10 @@ Hybrid search: keywords catch exact terms ("charging", model names), vectors cat
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
+import sys
 import re
 import time
 from datetime import UTC, datetime
@@ -27,17 +29,46 @@ class IndexNotReady(FileNotFoundError):
     pass
 
 
+class IndexBudgetExceeded(RuntimeError):
+    """The first batch shows the build can't finish in time: fail fast with the measured speed."""
+
+
+def fingerprint(chunks: pd.DataFrame, embedder_name: str) -> str:
+    """Hash of exactly what the index holds: same chunks + same model = same index."""
+    h = hashlib.sha256(embedder_name.encode())
+    for cid, text in zip(chunks["chunk_id"], chunks["text"]):
+        h.update(f"{cid}\x1f{text}\x1e".encode())
+    return h.hexdigest()[:16]
+
+
 def build_index(chunks: pd.DataFrame, index_dir: Path, embedder: Embedder, *, batch: int = 2048,
-                per_product: int | None = None) -> dict:
+                per_product: int | None = None, budget_seconds: float | None = None) -> dict:
+    """Embed and index chunks, or reuse the existing index if its fingerprint matches.
+    Logs progress per batch; with a budget, stops after the first batch if the ETA exceeds it."""
     import lancedb
 
     start = time.perf_counter()
     index_dir = Path(index_dir)
+    fp = fingerprint(chunks, embedder.name)
+    manifest_path = index_dir / "manifest.json"
+    if manifest_path.exists():
+        old = json.loads(manifest_path.read_text())
+        if old.get("fingerprint") == fp:
+            print(f"review index unchanged ({fp}); reusing {old['chunks']} chunks", file=sys.stderr)
+            return {**old, "reused": True}
     index_dir.mkdir(parents=True, exist_ok=True)
     texts = chunks["text"].tolist()
-    vectors = []
+    vectors: list = []
     for i in range(0, len(texts), batch):                       # flat memory as data grows
         vectors.extend(embedder.embed(texts[i:i + batch]))
+        elapsed = time.perf_counter() - start
+        rate = len(vectors) / max(elapsed, 1e-9)
+        eta = (len(texts) - len(vectors)) / rate
+        print(f"embedded {len(vectors):,}/{len(texts):,} ({rate:.0f} chunks/s, ETA {eta / 60:.1f} min)",
+              file=sys.stderr, flush=True)
+        if budget_seconds is not None and elapsed + eta > budget_seconds and len(vectors) < len(texts):
+            raise IndexBudgetExceeded(f"{rate:.0f} chunks/s: {len(texts):,} chunks need ~{(elapsed + eta) / 60:.0f} "
+                                      f"min, budget {budget_seconds / 60:.0f} min. Reduce per_product or chunk size.")
     embed_seconds = time.perf_counter() - start
     dim = len(vectors[0]) if vectors else 0
     table = pa.Table.from_pandas(chunks, preserve_index=False).append_column(
@@ -47,12 +78,12 @@ def build_index(chunks: pd.DataFrame, index_dir: Path, embedder: Embedder, *, ba
     from lancedb.index import FTS
 
     tbl.create_index("text", config=FTS(), replace=True)   # keyword index
-    manifest = {"embed_model": embedder.name, "dim": dim, "chunks": len(chunks),
+    manifest = {"embed_model": embedder.name, "dim": dim, "chunks": len(chunks), "fingerprint": fp,
                 "products": int(chunks["product_id"].nunique()) if len(chunks) else 0,
                 "per_product": per_product, "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
                 "embed_seconds": round(embed_seconds, 1), "total_seconds": round(time.perf_counter() - start, 1)}
-    (index_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
-    return manifest
+    manifest_path.write_text(json.dumps(manifest, indent=2))
+    return {**manifest, "reused": False}
 
 
 class Retriever:

@@ -24,6 +24,8 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--lake", type=Path, default=Path("data"))
     parser.add_argument("--investigate", default="ZIUTY")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--budget-minutes", type=float, default=85,
+                        help="stop after the first batch if the build can't finish in time")
     parser.add_argument("--fake-models", action="store_true", help="hash embedder, no reranker (tests only)")
     args = parser.parse_args(argv)
     cfg, paths = load_config(), LakePaths(args.lake)
@@ -34,7 +36,8 @@ def main(argv: list[str] | None = None) -> dict:
                           chunk_chars=cfg["chunk_chars"], overlap=cfg["overlap"])
     chunk_seconds = time.perf_counter() - t
     embedder = HashEmbedder() if args.fake_models else FastEmbedder(cfg["embed_model"])
-    manifest = build_index(chunks, index_dir, embedder, per_product=cfg["per_product"])
+    manifest = build_index(chunks, index_dir, embedder, per_product=cfg["per_product"],
+                           budget_seconds=args.budget_minutes * 60)
 
     plain = Retriever(index_dir, embedder=embedder)                  # hit rate without reranker: fast
     t = time.perf_counter()
@@ -54,7 +57,7 @@ def main(argv: list[str] | None = None) -> dict:
                       "hits": [{k: h[k] for k in ("chunk_id", "rating", "review_date", "verified")}
                                | {"text": h["text"][:240]} for h in res.get("chunks", [])]})
     report = {"manifest": manifest, "chunk_seconds": round(chunk_seconds, 1),
-              "chunks_per_second": round(manifest["chunks"] / max(manifest["embed_seconds"], 1e-9)),
+              "chunks_per_second": None if manifest["reused"] else round(manifest["chunks"] / max(manifest["embed_seconds"], 1e-9)),
               "self_retrieval": hit, "investigate": {"product": product, "searches": demos},
               "models": {"embed": cfg["embed_model"], "rerank": cfg["rerank_model"]}}
     text = json.dumps(report, indent=2, default=str)

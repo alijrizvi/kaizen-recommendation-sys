@@ -15,9 +15,9 @@ import yaml
 
 from kaizen.rag._chunks import build_chunks
 from kaizen.rag._embed import FastEmbedder, FastReranker, HashEmbedder
-from kaizen.rag._index import IndexNotReady, Retriever, build_index, retrieval_hit_rate
+from kaizen.rag._index import IndexBudgetExceeded, IndexNotReady, Retriever, build_index, retrieval_hit_rate
 
-__all__ = ["FastEmbedder", "FastReranker", "HashEmbedder", "IndexNotReady", "Retriever", "build_chunks",
+__all__ = ["FastEmbedder", "FastReranker", "HashEmbedder", "IndexBudgetExceeded", "IndexNotReady", "Retriever", "build_chunks",
            "build_index", "default_retriever", "load_config", "retrieval_hit_rate"]
 
 _ROOT = Path(__file__).resolve().parents[3]

@@ -115,11 +115,29 @@ jobs:
           path: .cache/fastembed
           key: fastembed-${{ hashFiles('config/rag.yaml') }}
 
+      # Build once, then reuse: the index carries a content fingerprint, so a restored index
+      # is used only if it matches today's chunks and model; otherwise it is rebuilt.
+      - name: Restore review index
+        id: index_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/03_processed/review_index
+          key: review-index-${{ env.REPLAY_UNTIL }}-${{ hashFiles('config/rag.yaml', 'src/kaizen/rag/**', 'src/kaizen/_pii.py', 'src/kaizen/pipeline/**', 'scripts/download_amazon.py') }}
+          restore-keys: review-index-
+
       - name: Review RAG index (chunks, embeddings, hit rate, demo searches)
-        timeout-minutes: 40
+        timeout-minutes: 90             # first build only; later runs reuse the index (~1-2 min)
         env:
           FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
-        run: uv run python scripts/build_review_index.py --out reports/review_index.json
+        run: uv run python scripts/build_review_index.py --budget-minutes 85 --out reports/review_index.json
+
+      - name: Save review index (right away, even if a later step fails)
+        if: steps.index_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: data/03_processed/review_index
+          key: ${{ steps.index_cache.outputs.cache-primary-key }}
 
       - name: Check for LLM API key (secret)
         id: api_key
