@@ -64,21 +64,36 @@ def test_catalog_lists_metrics_filters_and_coming_soon():
     assert "category" in cat["filters"] and cat["filters"]["category"]["type"] == "enum"
 
 
-def test_momentum_matches_hand_computation(gold):
-    result = query_metric(gold, "momentum", as_of=AS_OF, top_n=50)
-    r = _reviews(gold)
-    r = r[r.is_clean & ~r.is_synthetic & ~r.is_flagged & (r.review_ts < pd.Timestamp(AS_OF))]
-    cut, start = pd.Timestamp(AS_OF) - pd.Timedelta(days=90), pd.Timestamp(AS_OF) - pd.Timedelta(days=180)
-    r = r[r.review_ts >= start]
-    recent = r[r.review_ts >= cut].groupby("product_id").size()
-    previous = r[r.review_ts < cut].groupby("product_id").size()
-    both = pd.concat([recent.rename("a"), previous.rename("b")], axis=1).fillna(0)
-    expected = (np.log1p(both.a) - np.log1p(both.b))[(both.a + both.b) >= 10]
-    got = {row["product_id"]: row["value"] for row in result.rows}
-    assert got, "vacuous: no rows compared"
-    assert set(got) == set(expected.index)
-    for pid, value in got.items():
-        assert value == pytest.approx(expected[pid])
+def _controlled_gold(path, counts):
+    """Gold with exact review counts per product: {pid: (reviews in prev 90d, in last 90d, first_review_days_ago)}."""
+    rows, products = [], []
+    as_of = pd.Timestamp(AS_OF)
+    for pid, (prev, recent, first_ago) in counts.items():
+        products.append({"product_id": pid, "product_name": f"Product {pid}", "brand": "B", "category": "Headphones & Audio",
+                         "price": 50.0, "price_tier": "mid", "is_flagged": False, "rating_number": prev + recent})
+        days = [first_ago] + [170 - i for i in range(max(prev - 1, 0))] + [80 - (i % 80) for i in range(recent)]
+        days = days[: prev + recent] if prev + recent else []
+        for i, d in enumerate(days):
+            rows.append({"review_id": f"{pid}-{i}", "product_id": pid, "user_id": f"u{i}", "rating": 4.0, "verified": True,
+                         "review_ts": as_of - pd.Timedelta(days=d, hours=1), "is_clean": True, "is_synthetic": False})
+    path.mkdir(parents=True)
+    con = duckdb.connect()
+    for name, df in (("fact_review", pd.DataFrame(rows)), ("dim_product", pd.DataFrame(products))):
+        con.register("t", df)
+        con.execute(f"COPY t TO '{path / name}.parquet' (FORMAT parquet)")
+        con.unregister("t")
+    return path
+
+
+def test_momentum_matches_hand_computation_and_skips_launches(tmp_path):
+    # pid: (previous 90d, last 90d, days since first review)
+    gold = _controlled_gold(tmp_path / "g", {"GROW": (12, 36, 170), "FLAT": (15, 15, 170), "LAUNCH": (0, 223, 60)})
+    rows = {r["product_id"]: r for r in query_metric(gold, "momentum", as_of=AS_OF, top_n=50).rows}
+    assert set(rows) == {"GROW", "FLAT"}, "launch must not appear as momentum"
+    assert rows["GROW"]["value"] == pytest.approx(np.log1p(36) - np.log1p(12))
+    assert rows["FLAT"]["value"] == pytest.approx(0.0)
+    launches = {r["product_id"] for r in query_metric(gold, "new_launches", as_of=AS_OF, top_n=50).rows}
+    assert launches == {"LAUNCH"}
 
 
 def test_bayesian_prior_does_not_move_when_filtering(gold):
@@ -151,8 +166,8 @@ def test_coming_soon_metric_is_honest(gold):
 
 
 def test_small_samples_are_suppressed_and_counted(gold):
-    result = query_metric(gold, "momentum", as_of=AS_OF, top_n=50)
-    assert all(r["n"] >= 10 for r in result.rows)
+    result = query_metric(gold, "rating_trend", as_of=AS_OF, top_n=50)
+    assert all(r["n"] >= 5 for r in result.rows)
     assert result.receipt["suppressed_below_min_n"] >= 0
 
 
@@ -165,6 +180,7 @@ def test_receipt_is_complete_and_stable(gold):
     assert a.receipt["params"]["prior_weight"] == 20
 
 
-def test_momentum_is_displayed_as_percent_growth(gold):
+def test_momentum_is_displayed_as_percent_growth(tmp_path):
+    gold = _controlled_gold(tmp_path / "g", {"GROW": (12, 36, 170)})
     row = query_metric(gold, "momentum", as_of=AS_OF, top_n=1).rows[0]
     assert row["display"] == f"{np.expm1(row['value']) * 100:+.0f}%"

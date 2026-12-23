@@ -12,7 +12,7 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from kaizen.pipeline._config import UNKNOWN, LakePaths, PipelineConfig, map_category
+from kaizen.pipeline._config import UNKNOWN, LakePaths, PipelineConfig, listing_category
 
 _CHUNK = 100_000
 
@@ -64,7 +64,7 @@ def _select_catalog(source_dir: Path, config: PipelineConfig) -> dict[str, tuple
     """Top-N products per Kaizen category by rating count -> {asin: (line_no, raw_line, category)}."""
     best: dict[str, list[tuple[int, str, int, str]]] = {c: [] for c in config.taxonomy}
     for line_no, line, rec in _lines(source_dir / config.meta_file):
-        category = map_category(rec.get("categories"), config.taxonomy)
+        category = listing_category(rec, config.taxonomy)
         if category == UNKNOWN or not rec.get("parent_asin"):
             continue
         best[category].append((int(rec.get("rating_number") or 0), rec["parent_asin"], line_no, line))

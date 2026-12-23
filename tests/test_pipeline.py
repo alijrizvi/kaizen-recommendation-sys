@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 
 import duckdb
+import pytest
 
 from kaizen.pipeline import LakePaths, run_pipeline
 
@@ -89,3 +90,28 @@ def test_fact_review_grain_is_one_row_per_review(built_lake):
     total, distinct = q(f"""SELECT count(*), count(DISTINCT review_id)
                             FROM read_parquet('{LakePaths(built_lake).gold}/fact_review.parquet')""")[0]
     assert total == distinct > 0
+
+
+# --- Category guard (slice 4.2 fix: Kindle novels leaked into Tablets & E-readers) ---------
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        (["Kindle Store", "Kindle eBooks", "Literature & Fiction"], "UNKNOWN"),
+        (["Books", "Literature & Fiction"], "UNKNOWN"),
+        (["Electronics", "eBook Readers & Accessories", "Kindle E-readers"], "Tablets & E-readers"),
+        (["Electronics", "Computers & Accessories", "Laptops", "Chromebooks"], "Laptops & Accessories"),
+        (["Electronics", "Computers & Accessories", "Laptops", "Traditional Laptops"], "Laptops & Accessories"),
+    ],
+)
+def test_category_guard_blocks_whole_levels_not_substrings(path, expected):
+    from kaizen.pipeline._config import DEFAULT_TAXONOMY, map_category
+
+    assert map_category(path, DEFAULT_TAXONOMY) == expected
+
+
+def test_listing_guard_uses_amazons_main_category():
+    from kaizen.pipeline._config import DEFAULT_TAXONOMY, listing_category
+
+    reader_path = ["Electronics", "eBook Readers & Accessories"]
+    assert listing_category({"main_category": "Books", "categories": reader_path}, DEFAULT_TAXONOMY) == "UNKNOWN"
+    assert listing_category({"main_category": "All Electronics", "categories": reader_path}, DEFAULT_TAXONOMY) == "Tablets & E-readers"

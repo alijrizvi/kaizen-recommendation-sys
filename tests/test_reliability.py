@@ -93,3 +93,40 @@ def test_calibration_needs_both_ece_and_ratio():
     assert not over["show_percentage"]
     fair = calibration_report(np.full(200_000, 0.0041), y)
     assert fair["show_percentage"]
+
+
+def test_category_audit_reports_paths_and_finds_no_leaks(built_lake):
+    from kaizen.pipeline import LakePaths
+    from kaizen.quality import category_audit
+
+    paths = LakePaths(built_lake)
+    report = category_audit(paths.bronze, paths.silver)
+    assert report["status"] == "ok" and report["excluded_found"] == 0
+    assert len(report["categories"]) == 4
+    assert all(c["products"] > 0 and c["top_paths"] for c in report["categories"].values())
+
+
+def test_category_audit_flags_a_leak(tmp_path, source_dir):
+    """Plant a Kindle novel that slips past the guard (as if the guard were weaker)."""
+    import json as _json
+
+    from kaizen.pipeline import LakePaths, PipelineConfig, run_pipeline
+    from kaizen.quality import category_audit
+
+    meta = source_dir / "meta_Electronics.jsonl"
+    novel = {"main_category": "Books", "title": "A Novel (Kindle Edition)", "average_rating": 4.5, "rating_number": 99999,
+             "features": [], "description": [], "price": "9.99", "images": [], "videos": [], "store": "Publisher",
+             "categories": ["Electronics", "eBook Readers & Accessories"], "details": {}, "parent_asin": "NOVEL1",
+             "bought_together": None}
+    meta.write_text(meta.read_text() + _json.dumps(novel) + "\n")
+    import kaizen.pipeline._ingest as ingest
+
+    real = ingest.listing_category
+    ingest.listing_category = lambda rec, tax: real({**rec, "main_category": "All Electronics"}, tax)  # weaker guard
+    try:
+        run_pipeline(source_dir, tmp_path / "lake", date(2022, 6, 30), PipelineConfig(per_category_limit=3))
+    finally:
+        ingest.listing_category = real
+    paths = LakePaths(tmp_path / "lake")
+    report = category_audit(paths.bronze, paths.silver)
+    assert report["status"] == "alert" and report["excluded_found"] >= 1

@@ -147,3 +147,14 @@ Learned from the first real runs on 2.5M Amazon reviews.
   events, absolute error looks tiny even when the model is 2x off.
 - Check data coverage before trusting a "significant" change (the 2023 fade).
 
+## Category guard (taxonomy leaks)
+
+Found on real data (slice 4.2): Kindle novels sat inside *Tablets & E-readers* because the
+category level "Kindle Store" contains the keyword "kindle".
+
+- **Exclusions match whole category levels, never substrings** (`EXCLUDED_LEVELS` in
+  `pipeline/_config.py`): "Books" must not remove "Chromebooks" or notebook computers.
+- **Second guard on Amazon's `main_category`** (`EXCLUDED_MAIN_CATEGORIES`) at catalog selection.
+- **Every run audits what landed in each category** (`scripts/category_audit.py`: top paths,
+  main categories, excluded listings found); a leak becomes a warning on the run.
+
