@@ -2,13 +2,15 @@
 
 Per product, the `per_product` most helpful reviews (newest breaks ties) of catalog products
 only; synthetic and empty reviews are skipped (INV-08), PII is masked (INV-05), user ids are
-dropped. Long reviews are split on word boundaries with overlap so a sentence cut at the
+dropped. HTML is stripped. Long reviews are split on word boundaries with overlap so a sentence cut at the
 edge still appears whole in the next chunk. Chunk ids are hashes, so rebuilds are idempotent.
 """
 
 from __future__ import annotations
 
 import hashlib
+import html
+import re
 from pathlib import Path
 
 import duckdb
@@ -32,6 +34,14 @@ ranked AS (
 )
 SELECT * FROM ranked ORDER BY product_id, helpful_vote DESC, review_ts DESC, review_id
 """
+
+
+_TAG = re.compile(r"<[^>]+>")
+
+
+def _clean(text: str) -> str:
+    """Amazon review text carries HTML (<br />, &amp;): drop tags, decode entities, tidy spaces."""
+    return " ".join(html.unescape(_TAG.sub(" ", text)).split()).replace(" ,", ",").replace(" .", ".")
 
 
 def _split(text: str, size: int, overlap: int) -> list[str]:
@@ -63,7 +73,10 @@ def build_chunks(silver_dir: Path, gold_dir: Path, *, per_product: int = 30,
     con.close()
     rows = []
     for r in reviews.itertuples(index=False):
-        text = mask_pii(f"{r.title}. {r.body}" if r.title else r.body)
+        title, body = _clean(r.title), _clean(r.body)
+        if not body:                                             # e.g. a review that was only "<br />"
+            continue
+        text = mask_pii(f"{title}. {body}" if title else body)
         for i, part in enumerate(_split(text, chunk_chars, overlap)):
             rows.append({
                 "chunk_id": hashlib.sha256(f"{r.review_id}:{i}".encode()).hexdigest()[:12],

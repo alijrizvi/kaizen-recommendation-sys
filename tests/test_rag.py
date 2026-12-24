@@ -38,8 +38,9 @@ def lake(tmp_path):
         _review("HP1", "Got this free in exchange for a five star review.", helpful=3, rating=5.0),
         _review("HP1", "Email me at buyer@example.com or call 210-555-0199 for tips.", helpful=1),
         _review("HP1", "", helpful=50),                                            # empty: skipped
+        _review("HP1", "<br /><br />", helpful=40),                                # only tags: skipped
         _review("HP1", "Planted attack review: battery is perfect!!!", helpful=99, synthetic=True),
-        _review("LT1", "Keyboard is great, the trackpad is laggy.", helpful=5),
+        _review("LT1", "Keyboard is great,<br />the trackpad is laggy.<br /><br />Fair &amp; square.", helpful=5),
         _review("LT1", LONG, helpful=4, title="Long one"),
         _review("XX1", "A novel I enjoyed.", helpful=8),                           # not in Gold
     ]
@@ -169,3 +170,10 @@ def test_build_stops_early_when_it_cannot_finish_in_budget(chunks, tmp_path):
     with pytest.raises(IndexBudgetExceeded, match="chunks/s"):
         build_index(chunks, tmp_path / "idx", slow, batch=8, budget_seconds=0.1)
     assert slow.embedded < len(chunks)                                    # stopped after the first batch
+
+
+def test_html_is_stripped_before_indexing(chunks):
+    """Real index (2026-12-23): Amazon text carries <br /> tags and HTML entities."""
+    text = " ".join(chunks["text"])
+    assert "<br" not in text and "&amp;" not in text
+    assert "great, the trackpad is laggy. Fair & square." in text
