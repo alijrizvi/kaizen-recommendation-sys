@@ -1,0 +1,436 @@
+{
+  "id": "r06",
+  "question": "What do people like most about tablets for reading?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:15:16+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_d11f95ec5c2a4c72989df25450711b62",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 735,
+        "output_tokens": 14
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_80331acacfc1450fa1941e826922e2fb",
+          "name": "search_reviews",
+          "args": {
+            "query": "What do readers like most about tablets or e-readers for reading?",
+            "category": "Tablets & E-readers",
+            "k": 6
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2277,
+        "output_tokens": 44
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3623,
+        "output_tokens": 17
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "In reviews available as of 2022-12-31, some e-reader reviewers say they like clear screens, adjustable font sizes and lighting, and a wide book selection. [r:85bb05dcf559] [r:9e8e9543a25d] One reviewer also praises long battery life and the lack of ads. [r:9e8e9543a25d]\n\nThe evidence doesn\u2019t establish which feature people like *most*.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3077,
+        "output_tokens": 207
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "search_reviews",
+      "args": {
+        "query": "What do readers like most about tablets or e-readers for reading?",
+        "category": "Tablets & E-readers",
+        "k": 6
+      },
+      "output": {
+        "ok": true,
+        "chunks": [
+          {
+            "chunk_id": "2f32dae99e96",
+            "product_id": "B09ZP8LY5Q",
+            "category": "Tablets & E-readers",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2021-08-29",
+            "text": "my Kindle e readers Moko cases. Speaking of e reader, the hand hold on the back.is a favorite feature, especially since I use this tablet in portrait mode about as much, if not more, than landscape, for which the flap on the back holds the tablet cover much better than the other style folios. Some may find the tablet feels heavy and off balance using the hand hold but it doesn't take long to acclimate and become as natural as holding a phone. With more choices than just plain black, there's most likely a color or design that many will find more than acceptable."
+          },
+          {
+            "chunk_id": "85bb05dcf559",
+            "product_id": "B09FS1WBKL",
+            "category": "Tablets & E-readers",
+            "rating": 4.0,
+            "verified": true,
+            "review_date": "2022-09-29",
+            "text": "This E-Reader is one of the best on the market. I did not rate \"sleep mode\" because I haven't read about it yet. I can say that I have owned a Nook by Barnes & Noble exclusively, until now. For what I wanted (an E-Reader) This Kindle is perfect. I don't need all the things that Tablets have because I'm only interested in \"easy to read\" \"great book selections\" and the ability to change the size of the fonts, and the lighting so you can suit your vision needs. This just gives me the clearness, the font size, and especially the ease of going to the page you are on when you fall asleep and wake up on the right page - gee maybe that's what Sleep Mode is? Anyway, this is much less expensive than a lot of other E-Books, and much easier to operate, and you have a chose of thousands of really good books at a fair price. If I had my wishes, they would add color photos/maps/etc. when included in a book, and the ability to check a Dictionary for a word while in the book you are reading and then get back to reading after you have found the meaning of the work."
+          },
+          {
+            "chunk_id": "674a98db7b6b",
+            "product_id": "B09FBJKMSM",
+            "category": "Tablets & E-readers",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2021-12-15",
+            "text": "count on the device, not the page count of the physical book (it\u2019s very satisfying seeing the page number change every time I tap the screen) 5. The cover of my current book being displayed on the screen when the device is sleeping The only real con that I can see is that you can\u2019t browse through Overdrive\u2019s entire catalog of books, so you will still have to use your phone or other smart device if you don\u2019t have a specific book or author in mind. If you are in the market for an ereader, you can\u2019t go wrong with this one. It\u2019s cheaper and has more features than its closest competitor and I will never go back to my old kindle ways"
+          },
+          {
+            "chunk_id": "9e8e9543a25d",
+            "product_id": "B09FBJKMSM",
+            "category": "Tablets & E-readers",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2022-08-12",
+            "text": "Best eReader!. This thing is easily the best eReader out there. The screen is crisp, and the backlight and warmth adjustment is great when reading in the dark or in dim light. The battery lasts forever, there\u2019s no annoying ads (unlike Kindle), and it just works. Buy it."
+          },
+          {
+            "chunk_id": "45eee3199e57",
+            "product_id": "B07YYY1DDZ",
+            "category": "Tablets & E-readers",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2020-10-07",
+            "text": "Easy on the eyes!. I have to confess I bought this for a Samsung tablet that was many years old, like 7 years old? But that's beyond the point. I wanted to turn my outdated tablet into an e-reader, and this screen protector is sturdy and solved all my problems with the glare on my eyes. It also feels amazing on my fingers! Again, this is not meant for the Samsung tablet, had to cut it to fit it but it still works great!"
+          },
+          {
+            "chunk_id": "60048ea5f804",
+            "product_id": "B074TSNMN8",
+            "category": "Tablets & E-readers",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2021-06-17",
+            "text": "3 Pack) Supershieldz Designed for Fire HD 8 Tablet 8 inch. Very important to know your e-reader generation. Not all generations use the same screen protector. So before ordering check your generation."
+          }
+        ],
+        "receipt": {
+          "tool": "search_reviews",
+          "inputs": {
+            "query": "What do readers like most about tablets or e-readers for reading?",
+            "product_id": null,
+            "category": "Tablets & E-readers",
+            "k": 6
+          },
+          "chunk_ids": [
+            "2f32dae99e96",
+            "85bb05dcf559",
+            "674a98db7b6b",
+            "9e8e9543a25d",
+            "45eee3199e57",
+            "60048ea5f804"
+          ],
+          "embed_model": "BAAI/bge-small-en-v1.5",
+          "index_built_at": "2026-12-24T20:35:08+00:00",
+          "index_chunks": 78578
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "In reviews available as of 2022-12-31, some e-reader reviewers say they like clear screens, adjustable font sizes and lighting, and a wide book selection. [r:85bb05dcf559] [r:9e8e9543a25d] One reviewer also praises long battery life and the lack of ads. [r:9e8e9543a25d]\n\nThe evidence doesn\u2019t establish which feature people like *most*.",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 9712,
+      "output_tokens": 282
+    },
+    "cost_usd": 0.004813
+  }
+}

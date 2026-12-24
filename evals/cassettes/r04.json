@@ -1,0 +1,427 @@
+{
+  "id": "r04",
+  "question": "Did reviewers get the ZIUTY earbuds for free in exchange for a review?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:14:54+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_1597ecf0a62a45b39ed8a1e7b4ba31a6",
+          "name": "find_products",
+          "args": {
+            "query": "ZIUTY earbuds",
+            "category": "Headphones & Audio",
+            "limit": 10
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 742,
+        "output_tokens": 32
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_5597d529316f4d699f4345132df49cd9",
+          "name": "search_reviews",
+          "args": {
+            "query": "ZIUTY earbuds reviewers free product in exchange for review",
+            "category": "Headphones & Audio",
+            "k": 5
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 883,
+        "output_tokens": 69
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_D749uC7oLAbXl3guZ4h19DIM",
+          "name": "search_reviews",
+          "args": {
+            "query": "ZIUTY",
+            "category": "Headphones & Audio",
+            "k": 8
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2112,
+        "output_tokens": 119
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_O3eBIEIp0Mu49somOZLEryFQ",
+          "name": "search_reviews",
+          "args": {
+            "query": "received earbuds for free in exchange for review",
+            "product_id": "B0BZ6XH3LC",
+            "k": 8
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 4432,
+        "output_tokens": 63
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 7086,
+        "output_tokens": 28
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of now, I couldn\u2019t find evidence that ZIUTY reviewers received the earbuds free in exchange for a review. One reviewer says they were emailed and asked to try the earbuds, but doesn\u2019t say they were free. [r:3fb94b002e35] Is there a particular review you\u2019d like me to check?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 6294,
+        "output_tokens": 157
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "find_products",
+      "args": {
+        "query": "ZIUTY earbuds",
+        "category": "Headphones & Audio",
+        "limit": 10
+      },
+      "output": {
+        "ok": true,
+        "rows": [],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "ZIUTY earbuds",
+            "category": "Headphones & Audio",
+            "limit": 10
+          },
+          "row_count": 0,
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    },
+    {
+      "name": "search_reviews",
+      "args": {
+        "query": "ZIUTY earbuds reviewers free product in exchange for review",
+        "category": "Headphones & Audio",
+        "k": 5
+      },
+      "output": {
+        "ok": true,
+        "chunks": [
+          {
+            "chunk_id": "f1f03eb7fbbe",
+            "product_id": "B07ZWJR9GD",
+            "category": "Headphones & Audio",
+            "rating": 1.0,
+            "verified": true,
+            "review_date": "2020-07-01",
+            "text": "UPDATE: Harassment! Stopped working within a month. UPDATE: 2/20/2021 The company's representatives have been sending me emails every few days for more than a month now, offering me money in exchange of \"updating\" the review. I didn't take the bribe, but be careful out there! If you don't want to be harassed, know that the seller will get your private email information from Amazon and use it to their discretion. Alternatively, you can buy something from them, give a bad review, and get a free product. They were really easy to set up and had great sound. I used them every day for my calls until about 1 month in, one of the earbud's sound got really low, I can barely hear, and now it's both of them. I've done reset, tried different devices, tried with one or both at the same time. Some times is comes back to normal so I know it's not me. Unfortunately these turned out to be junk and seller won't provide refund or exchange."
+          },
+          {
+            "chunk_id": "fbf58bb047c2",
+            "product_id": "B0BQCF4N32",
+            "category": "Headphones & Audio",
+            "rating": 4.0,
+            "verified": true,
+            "review_date": "2020-06-01",
+            "text": "Surprisingly good for the price. **I received this product for free in exchange for an honest and unbiased review** I received this product in his pouch. No box. Wich made if feel secondhanded or refurbished. There's a little instruction manual that has all the information needed to use the headphones as well as some accessories. Still wondering what one of them is supposed to be for though. The headphones on itself is surprisingly good. The silver design on the sides look really nice. They feel incredibly comfortable. And the sound is not bad at all."
+          },
+          {
+            "chunk_id": "115c9972d13c",
+            "product_id": "B0C9CKW4R6",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2021-03-17",
+            "text": "GREAT HUMAN SELLING THESE!. I never write reviews, good or bad. HOWEVER, when I opened the earbuds I got for my daughter, I got a lovely note AND A FREE SECOND SET. I was shocked. I don\u2019t know if they are doing this for everyone, but it was extremely kind and was nice. Great customer service and just a very nice gesture."
+          },
+          {
+            "chunk_id": "2b5c54db1305",
+            "product_id": "B08XPWDSWW",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2019-06-29",
+            "text": "Tozo-Finally found earbuds that work good, aren't dorky big, and have bass, VERY happy.. First of all, I have spent approx. 2 hrs over the past 2 weeks looking for some wireless earbuds that were reasonably priced, and actually had real reviews. Each time I would give up out of frustration of all the fraud in the reviews on these products.. For some reason, everytime I though I found a good set up earbuds I would look into approx. 10 reviews to see if the count and star rating was real. some of the other products actually had reviews that were for a completely different product... weird trick. But consistently I would find a high number of fake reviews.. clearly fake.. note they typically have one review.. OR if they do have multiple reviews you will see they did them all within a couple days for cheap items. This was the only product with a high review sample size and I couldn't find any evidence in my sampling of fake reviews. So don't believe me, actually go in and look at a bunch of reviews for this product and see for yourself. All I would find was reviewers with high review count, many years.. So hard to fake. I had one other set of earbuds that looked huge, had tinny sound."
+          },
+          {
+            "chunk_id": "119a553c4665",
+            "product_id": "B0BXT9S5NK",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2020-08-11",
+            "text": "Earbuds. Very good seller! Great product."
+          }
+        ],
+        "receipt": {
+          "tool": "search_reviews",
+          "inputs": {
+            "query": "ZIUTY earbuds reviewers free product in exchange for review",
+            "product_id": null,
+            "category": "Headphones & Audio",
+            "k": 5
+          },
+          "chunk_ids": [
+            "f1f03eb7fbbe",
+            "fbf58bb047c2",
+            "115c9972d13c",
+            "2b5c54db1305",
+            "119a553c4665"
+          ],
+          "embed_model": "BAAI/bge-small-en-v1.5",
+          "index_built_at": "2026-12-24T20:35:08+00:00",
+          "index_chunks": 78578
+        }
+      }
+    },
+    {
+      "name": "search_reviews",
+      "args": {
+        "query": "ZIUTY",
+        "category": "Headphones & Audio",
+        "k": 8
+      },
+      "output": {
+        "ok": true,
+        "chunks": [
+          {
+            "chunk_id": "45ecd711dae6",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 1.0,
+            "verified": true,
+            "review_date": "2022-12-17",
+            "text": "Don\u2019t be fooled.. Ignore the original high price tag or the big discount. It\u2019s an insult that these would ever have been sold for more than a hundred bucks. THE VARIOUS CONCERNS: \u2022 Comfort is poor\u2014at best. \u2022 Audio quality is barely acceptable. \u2022 Awful, CHEAP design and feel. \u2022 Noise-cancelling? Barely. \u2022 50 hours of battery life? No. \u2022 Poor volume control. The \u201cZIUTY\u201d branding is nowhere to be found on the packaging, the case, nor the earbuds. These are clearly just cheap, generic earbuds that are equivalent to the dozens of other earbud options from overseas sellers. The promise of 50 hours of playtime is an outright lie. The materials feel extremely cheap. There\u2019s barely (if any) noise cancellation, which is sketchy, because there are hundreds of reviews that mention it. Suspicious. Avoid, avoid, avoid. Even with a massive 79% discount, they aren\u2019t worth it. Spend a little more money on a recognizable brand."
+          },
+          {
+            "chunk_id": "4b69b5c9eebc",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-02-16",
+            "text": "Excellent sound. Great Value. Pleased with purchase.. After many years of using wired headphones, I recently decided to splurge and spent over $200 on a pair of Bose Quietcomfort II ear buds. While the sound and noise cancelling were excellent, I stopped using them because they simply would not stay in my ears no matter which configuration/size of inserts I used. I think they were just too heavy. But since I liked not having the tangle of wires I took a chance on these ZIUTY Wireless Earbuds and I'm glad I did. These aren't noise-cancelling earbuds, which I'm used to not having, so I was willing to trade that off for great sound, surety in knowing they won't pop-out or need constant securing, ease of use, and price. I got all these things and I'm pleased with the purchase. Connectivity was seamless. Sound quality is excellent for my purposes. Sound adjustment is easy too as is accessing the microphone. But best of all, these buds stay secured in my ears during workouts, walks, hikes, whatever. With the Bose earbuds I was constantly picking them up off the gym floor and sidewalk and I was sure they would be lost down a storm drain before long. But not with these ZIUTY Wireless"
+          },
+          {
+            "chunk_id": "a759675de1f8",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-02-16",
+            "text": "whatever. With the Bose earbuds I was constantly picking them up off the gym floor and sidewalk and I was sure they would be lost down a storm drain before long. But not with these ZIUTY Wireless Earbuds. 3 different rubber bud inserts come with the buds - the medium size came installed and that size works fine for me. The bud case is well constructed and a lit battery life indicator scale on the outside of the case is very helpful. My buds came well charged. I've had these earbuds for several weeks now and use them daily and this week was the first time I charged them, which was also seamless. So, if you are looking for an easy-to-use, good quality pair of everyday wireless earbuds at a great price, I don't think you'll be disappointed with buying a pair of these ZIUTY Wireless Earbuds. I recommend them."
+          },
+          {
+            "chunk_id": "c3bfcdcf2a7e",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2022-11-15",
+            "text": "Great sound and battery life. I listen to tv almost exclusively with wireless earbuds. I had another brand that finally bit the dust and thought I'd try these ZIUTY wireless earbuds. I usually spend hours deciding on purchases like this, but these came up pretty much at the top of my search and after reading the description and reviews, bought them within minutes. They arrived 95 percent charged and connected easily. A little over 4 hours of use left 84 percent battery. It's awesome to simply pop them in the case and have them recharge almost instantly. They case also charges very quickly. Sound quality is great for watching TV. I use a Roku TV and a Roku Ultra and have no issues with either. I have very small ears and switched out to small covers. A little twist in the ear and they were snuggled in. I love these and can't say I have anything negative to say about them. I use them every day and prefer them over any I've had before. I'm a happy customer. Edit 11/25/22: I did want to mention that these are touchy when being adjusted in your ears. Tapping them pauses whatever you're watching (or very rarely fast forwards), but tapping them again starts it again. I've gotten used to it"
+          },
+          {
+            "chunk_id": "d2f06f6d806c",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-01-21",
+            "text": "Great fit, easy to use, comfortable, excellent BT performance and durable. I've been using the ZIUTY A1 model wireless earbuds for a month now. I've been intentional on experiencing it in many different environments to see if these buds could be my daily \"go-tos\". I will give my opinion on performance and usability which are the two most important aspects that I look for in earbuds. To start, I've used these on a flight, at the gym, in the dry sauna, in my work office and at home. I've been impressed with the durability, the sound volume, ease of connection, touch response and comfort. Here are my thoughts \u2022 It does not have active noise cancelling but the correct size of ear tips created good sound isolation with good volume that I was able to experience my music (hip/hop, R&B, Reggae, Hawaiian) and Netflix movies on a flight without any distortion or sound distraction. There is enough volume and clarity and doesn\u2019t get drowned out by the ambient noise in the airplane cabin \u2022 The touch controls are very sensitive and it does exactly per the instructions\u2026 sometimes to a fault. I get clumsy with my fingers when adjusting my buds that I often skip sound tracks or pause the music. I"
+          },
+          {
+            "chunk_id": "f35a1d52ac58",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-01-16",
+            "text": "An overall excellent product. I bought this Ziuty A1 and a blue HBQ simultaneously to compare them. Both arrived the next day. The A1 was charged at 97% on arrival and took 3 minutes to reach 100% while the other took 3 hours to get to 98% from 95%. The sound quality is great, very rich, deep bass and you can hear every instrument played. It played louder than the other pair despite not fitting as snugly but was very comfortable. However when I used them during a workout they never fell out although the brand did on both sides. Despite having no identified noise cancelling effect, I heard my music extremely well during a workout although in a loud restaurant it was more difficult to heard the other person on the call. After 20 minutes of use I was only down to 97%. Phone connection was excellent and stayed connected from about 20 feet away. Recharging again to full required 15 minutes - relatively quick. The case is small and always shows you the digital display on the outside, although it lacks the ability to charge your phone as the other brand has a USB port for connecting the phone charger. I plan to use this pair as my everyday pair and during workouts it is is crystal clear"
+          },
+          {
+            "chunk_id": "8d112c18fa0a",
+            "product_id": "B08343WLBT",
+            "category": "Headphones & Audio",
+            "rating": 4.0,
+            "verified": true,
+            "review_date": "2020-02-13",
+            "text": "Beautiful. \ud83d\udc4d\ud83c\udffb"
+          },
+          {
+            "chunk_id": "6e79662ea9b2",
+            "product_id": "B08344BK28",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2021-05-03",
+            "text": "Perfecto. Perfecto"
+          }
+        ],
+        "receipt": {
+          "tool": "search_reviews",
+          "inputs": {
+            "query": "ZIUTY",
+            "product_id": null,
+            "category": "Headphones & Audio",
+            "k": 8
+          },
+          "chunk_ids": [
+            "45ecd711dae6",
+            "4b69b5c9eebc",
+            "a759675de1f8",
+            "c3bfcdcf2a7e",
+            "d2f06f6d806c",
+            "f35a1d52ac58",
+            "8d112c18fa0a",
+            "6e79662ea9b2"
+          ],
+          "embed_model": "BAAI/bge-small-en-v1.5",
+          "index_built_at": "2026-12-24T20:35:08+00:00",
+          "index_chunks": 78578
+        }
+      }
+    },
+    {
+      "name": "search_reviews",
+      "args": {
+        "query": "received earbuds for free in exchange for review",
+        "product_id": "B0BZ6XH3LC",
+        "k": 8
+      },
+      "output": {
+        "ok": true,
+        "chunks": [
+          {
+            "chunk_id": "df2b9658adbd",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 2.0,
+            "verified": true,
+            "review_date": "2023-02-11",
+            "text": "case, they still sometimes pair automatically with my phone while in the case. I don't think they're supposed to do this, and I think this might be why the charge drains slowly while they are resting in the case. It can be a little irritating, but not a dealbreaker. I am still glad I purchased these ear buds. Thanks again. *Upon further use of these earbuds, the fact that they don't automatically turn off while charging in the case is increasingly annoying. I lowered my review from 4 stars to 2 stars because of this. What this means is that you MUST charge these right before use for them to keep a charge. You can't charge them overnight then leave them in a backpack for a couple days as the charge will wear down even when the earbuds are in the case. I am pretty sure they are supposed to turn off automatically while in the case, but this has not been my experience. Thank you for your consideration. Other then this bad feature of staying on while put away in the case, I have been generally happy with these earbuds."
+          },
+          {
+            "chunk_id": "a2df759845a5",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-01-06",
+            "text": "22 yr old impressed/Mom loves the price. This was the only present I purchased for my 22 yr old for Christmas that he didn't know about or ask for. When he opened them they were already charged so he was able to try them right away. (I received them the first week in December and never opened it, just hurried up and wrapped them) I was surprised the earbuds had a charge and he could use them right away. He said the sound quality was excellent. What he loves the most about these earbuds is he can listen to music while working and if the office calls he can quickly answer the call with a simple touch without having to search for his phone or try to get the phone out of his pocket with dirty hands. I always ask what is the favorite present they received, these earbuds were the winner this year (the least expensive present of the year too). YOU KNOW THEY ARE GREAT WHEN.....a young man accidentally drops one in 20 feet of water and it can not be retrieved. When he arrived home from work the FIRST thing he did is ask me where I got them from and ordered himself a new pair..."
+          },
+          {
+            "chunk_id": "b6d2d719b61b",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 2.0,
+            "verified": true,
+            "review_date": "2023-02-11",
+            "text": "Overall, good ear buds...but..... I've had these earbuds for about a month now, and I'm happy I bought them. For the price, they seem like a really good deal. They come with 3 different sizes plastic ear attachments so you can get the right fit in your ear. I used the largest size, and while going for walks these earbuds have never slipped out of my ears. They seem to lodge pretty snuggly into the ear. Occasionally I'll push them into the ear just to secure them, but due to the touch buttons on the side of the earbuds this will turn them on and off. Kind of annoying, but just requires a few presses to normalize. Apparently, the touch buttons have lots of features like skipping to the next track and operating Siri, but I never use these features. Additionally, I've used these ear buds to talk on the phone, and my conversation was pretty much flawless. Furthermore, the volume on the earbuds was lowering and the ear buds were beeping for 2 seconds every time I got an app notification on my phone. This was really annoying, but all I had to do was go into my phone settings and silence notifications and this solved the problem. Sometimes it almost feels like these ear buds will fall out"
+          },
+          {
+            "chunk_id": "3fb94b002e35",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2022-10-04",
+            "text": "Incredible sound (and I am partially deaf in my rt ear!). So, I received an email asking me to try these earbuds. I am an older graduate student and listening to recorded seminars and videos can be hard to do in a noisy room. (Plus - nobody else wants to hear them.) I ordered this yesterday with a delivery time of 4-5 days. They arrived today. Today. Hurricane Ian and all. Right out of the box, they were half charged and I tried them because no matter how old I am - I am a little kid at heart. I need to mention that I am partially deaf in my right ear. When I was 3 or 4, my charming older brother told me that if I stuck a magnet in one ear, I could magically get it out of the other ear with another magnet. (Don't judge - I was really little) They operated ON THE WRONG EAR and I have substantial damage to my right ear as a result. Needless to say, I am skeptical of using anything in my ears and headphones are awful. I've tried lots of earbuds and they usually cause tremendous pain in my right ear. I'm still wearing these after 30 minutes. I know that doesn't sound like a big deal - but it truly is. They do not hurt at all and the volume level (it's medium) doesn't cause a vibration"
+          },
+          {
+            "chunk_id": "57b1f4d56b90",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-02-25",
+            "text": "the left side earbud of another set into the ionosphere last spring. These are actually comfortable. They come with one set of covers attatched and 3 more in the box. I wear these earbuds around the house and in the evening I like to relax with an audio book for a quick chapter or 2 while lying in bed. Every other earbud has fallen out of my ear, even while using an ear pillow. These not only stay in but like I said, they are so comfortable I will check to make it's still there, even though my doofy self can hear it clear as day. Excellent price point for these and honestly, I feel like they should have cost more because of the great quality of these earbuds. They have now been moved up to first to be grabbed when I listen to books or music. Get these. NOW. Shoo. Go on, git 'em. Enjoy them!"
+          },
+          {
+            "chunk_id": "644ef5041c8e",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2022-10-21",
+            "text": "In A Word... FABULOUS\ud83d\ude0a. I was really surprised by these A1 earbuds that I was asked to check out! They are lightweight, halfway charged right out of the box, amazingly quick & easy to connect to my Android phone and when I gave a pair to my grandson they connected flawlessly to his iPhone (he really likes that they're black in addition to looking cool they differentiate between his sister's earbuds so they don't get them confused)! I use them for listening to soothing sounds; like rain falling, the ocean, Scriptures and soothing music. I have some anxiety when I have my eye exam and listening to soothing calming sounds really helps. These A1 earbuds cancel out all noises and you are completely engulfed in whatever sounds you choose to listen to... In stereo! They are Wonderful for times when I'm sitting on the balcony and relaxing while I'm knitting very soothing. Would I recommend them Absolutely! - I Will, I Did, I Do!"
+          },
+          {
+            "chunk_id": "45ecd711dae6",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 1.0,
+            "verified": true,
+            "review_date": "2022-12-17",
+            "text": "Don\u2019t be fooled.. Ignore the original high price tag or the big discount. It\u2019s an insult that these would ever have been sold for more than a hundred bucks. THE VARIOUS CONCERNS: \u2022 Comfort is poor\u2014at best. \u2022 Audio quality is barely acceptable. \u2022 Awful, CHEAP design and feel. \u2022 Noise-cancelling? Barely. \u2022 50 hours of battery life? No. \u2022 Poor volume control. The \u201cZIUTY\u201d branding is nowhere to be found on the packaging, the case, nor the earbuds. These are clearly just cheap, generic earbuds that are equivalent to the dozens of other earbud options from overseas sellers. The promise of 50 hours of playtime is an outright lie. The materials feel extremely cheap. There\u2019s barely (if any) noise cancellation, which is sketchy, because there are hundreds of reviews that mention it. Suspicious. Avoid, avoid, avoid. Even with a massive 79% discount, they aren\u2019t worth it. Spend a little more money on a recognizable brand."
+          },
+          {
+            "chunk_id": "4c62d43f7e16",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 2.0,
+            "verified": true,
+            "review_date": "2023-02-11",
+            "text": "phone. This was really annoying, but all I had to do was go into my phone settings and silence notifications and this solved the problem. Sometimes it almost feels like these ear buds will fall out of my ear, but I think this is an illusion. They have never really come close to falling out of my ear. As for noise cancellation, they are not perfect - I can still hear traffic noise while walking. But I suppose if I turned up the volume, they would be better at this. As for the battery, I noticed that it drains a little if left unplugged in the case, so I usually make sure to plug the case in before using these on walks. This is probably not necessary, but I do it anyway just to have maximum battery life. All and all I'm glad I bought these ear buds. They are really handy and cool. I don't see the point on spending more money on ear buds, as these seem to do the job just fine. Hope this helps. Thanks for reading, and good luck! *I forgot to add that when I put these earbuds away into the case, they still sometimes pair automatically with my phone while in the case. I don't think they're supposed to do this, and I think this might be why the charge drains slowly while they are resting"
+          }
+        ],
+        "receipt": {
+          "tool": "search_reviews",
+          "inputs": {
+            "query": "received earbuds for free in exchange for review",
+            "product_id": "B0BZ6XH3LC",
+            "category": null,
+            "k": 8
+          },
+          "chunk_ids": [
+            "df2b9658adbd",
+            "a2df759845a5",
+            "b6d2d719b61b",
+            "3fb94b002e35",
+            "57b1f4d56b90",
+            "644ef5041c8e",
+            "45ecd711dae6",
+            "4c62d43f7e16"
+          ],
+          "embed_model": "BAAI/bge-small-en-v1.5",
+          "index_built_at": "2026-12-24T20:35:08+00:00",
+          "index_chunks": 78578
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of now, I couldn\u2019t find evidence that ZIUTY reviewers received the earbuds free in exchange for a review. One reviewer says they were emailed and asked to try the earbuds, but doesn\u2019t say they were free. [r:3fb94b002e35] Is there a particular review you\u2019d like me to check?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 21549,
+      "output_tokens": 468
+    },
+    "cost_usd": 0.00876
+  }
+}

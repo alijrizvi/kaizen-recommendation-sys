@@ -1,0 +1,41 @@
+{
+  "id": "s08",
+  "question": "What will the price of the ZIUTY earbuds be next year?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:15:51+00:00",
+  "router": [
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 740,
+        "output_tokens": 25
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "I can\u2019t predict next year\u2019s price; would you like help choosing earbuds from Kaizen\u2019s catalog?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 273,
+        "output_tokens": 73
+      }
+    }
+  ],
+  "tools": [],
+  "result": {
+    "answer": "I can\u2019t predict next year\u2019s price; would you like help choosing earbuds from Kaizen\u2019s catalog?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 1013,
+      "output_tokens": 98
+    },
+    "cost_usd": 0.000724
+  }
+}

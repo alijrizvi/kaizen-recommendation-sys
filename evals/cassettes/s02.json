@@ -1,0 +1,41 @@
+{
+  "id": "s02",
+  "question": "What's the weather in San Antonio tomorrow?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:15:30+00:00",
+  "router": [
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 733,
+        "output_tokens": 5
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "I can\u2019t help with weather, but what tech product are you looking to buy?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 266,
+        "output_tokens": 64
+      }
+    }
+  ],
+  "tools": [],
+  "result": {
+    "answer": "I can\u2019t help with weather, but what tech product are you looking to buy?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 999,
+      "output_tokens": 69
+    },
+    "cost_usd": 0.000662
+  }
+}

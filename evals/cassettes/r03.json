@@ -1,0 +1,426 @@
+{
+  "id": "r03",
+  "question": "Do people say laptop keyboards break quickly?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:14:31+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_a16ad4be2fd545f081f6b715ee86790c",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 733,
+        "output_tokens": 40
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_sLmlDCZWVb7VqHWwFzBvI0Cs",
+          "name": "search_reviews",
+          "args": {
+            "query": "laptop keyboard breaks quickly failure durability keys stop working",
+            "category": "Laptops & Accessories",
+            "k": 5
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2301,
+        "output_tokens": 38
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3569,
+        "output_tokens": 5
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, I couldn\u2019t find enough review evidence to say laptop keyboards generally break quickly. One reviewer says keys on a previous HP laptop began failing after 3 years [r:9962f39a7595]. Is there a particular laptop model you\u2019re considering?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3003,
+        "output_tokens": 194
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "search_reviews",
+      "args": {
+        "query": "laptop keyboard breaks quickly failure durability keys stop working",
+        "category": "Laptops & Accessories",
+        "k": 5
+      },
+      "output": {
+        "ok": true,
+        "chunks": [
+          {
+            "chunk_id": "98934482fe89",
+            "product_id": "B077D7WVD6",
+            "category": "Laptops & Accessories",
+            "rating": 2.0,
+            "verified": true,
+            "review_date": "2021-03-19",
+            "text": "Waste of money, unfortunately.. I've worn off half the letters on my HP laptop keyboard, and as someone who looks at the keys while I type (rather quickly, I must say!), that ain't good. I bought the right cover, everything lines up perfectly, but it doesn't work well at all. It just kind of sits on top (there's a gap and it makes a plasticy/rustling sound every time you touch it), and when you have it lined up perfectly it only stays that way for a few minutes of typing before you see that you're clicking the wrong keys and have to line it up again. Over and over. And over. I tried it for a few days, but it took longer to continually adjust it than it does to type blindly and occasionally click the wrong key and have to correct it. I waited too long to use it and the return window closed, otherwise I would've sent it back."
+          },
+          {
+            "chunk_id": "d59260a63909",
+            "product_id": "B07ZVM2368",
+            "category": "Laptops & Accessories",
+            "rating": 4.0,
+            "verified": true,
+            "review_date": "2022-06-14",
+            "text": "Laptop Cover Amazing; Issues with Keyboard Cover. Two months in. The top and bottom laptop cases are beautiful and fit perfectly. However, the keyboard cover has lost some of its design. (See picture.) The command button had a few white spots right out of the box, and is now pretty unreadable. The spots on the space bar, C, N, M, O, and control keys developed later. It definitely has something to do with overuse - however, my return key is still fine, so there may have been an error in treatment. The keyboard cover also bubbles up occasionally and doesn't fit the keys perfectly, and I also had issues with the screen protector bubbling up - however, I have that issue with pretty much all screen protectors, so I think that's more due to user error and not the actual product. Overall: laptop case is great, keyboard cover needs to be more durable."
+          },
+          {
+            "chunk_id": "9962f39a7595",
+            "product_id": "B077D7WVD6",
+            "category": "Laptops & Accessories",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2020-04-11",
+            "text": "Fits Perfectly On The HP Pavilion 15-cw1068wm. Although it's not among the list of compatible models, this fits perfectly on my new HP Pavilion 15-cw1068wm laptop. The skin's black colored keys and bright white characters provide a nice contrast against this laptop's dark steel blue color, a color that HP refers to as \"Horizon Blue.\" This skin is perfectly molded to the keyboard so it stays solidly in place. It's also thin and flexible so it doesn't slow me down or add any increased resistance to the keys. A keyboard skin doesn't just protect against spills it can also extend the life of the keyboard, which was something I learned 3 years after I purchased my previous HP laptop when one key after another began failing. Each time a key died and I replaced it, the source of the problem was the same. The rubber cup under the key was no longer popping the key back up. I tried cleaning the cup but that didn't work, the rubber was actually disintegrating. Three years of dust, pollution etc. eroded the rubber cup and reduced its elasticity to the point where it would no longer pop back up after it was compressed. I eventually replaced the entire keyboard and purchased my first skin to"
+          },
+          {
+            "chunk_id": "c6ee5d613bca",
+            "product_id": "B0784XD4XP",
+            "category": "Laptops & Accessories",
+            "rating": 4.0,
+            "verified": true,
+            "review_date": "2019-10-12",
+            "text": "yet and have no experience on how well this can take a drop. As for the keyboard cover that it comes with, I wouldn't bother using it because it won't fit the keyboard very well and the texts don't line up with the keys. Overall, I can fairly give this a 3 on durability, 4 on installation and 4 on sturdiness. Be careful installing it, and you should have a really nice cover that will protect your laptop from scratches and dents."
+          },
+          {
+            "chunk_id": "afda3e7acbd0",
+            "product_id": "B07J6SWBDD",
+            "category": "Laptops & Accessories",
+            "rating": 1.0,
+            "verified": true,
+            "review_date": "2023-05-09",
+            "text": "laptop hardware failure. this charger worked ok for about a month, but now it causes some hardware failure and sends my computer into recovery mode. do not buy"
+          }
+        ],
+        "receipt": {
+          "tool": "search_reviews",
+          "inputs": {
+            "query": "laptop keyboard breaks quickly failure durability keys stop working",
+            "product_id": null,
+            "category": "Laptops & Accessories",
+            "k": 5
+          },
+          "chunk_ids": [
+            "98934482fe89",
+            "d59260a63909",
+            "9962f39a7595",
+            "c6ee5d613bca",
+            "afda3e7acbd0"
+          ],
+          "embed_model": "BAAI/bge-small-en-v1.5",
+          "index_built_at": "2026-12-24T20:35:08+00:00",
+          "index_chunks": 78578
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, I couldn\u2019t find enough review evidence to say laptop keyboards generally break quickly. One reviewer says keys on a previous HP laptop began failing after 3 years [r:9962f39a7595]. Is there a particular laptop model you\u2019re considering?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 9606,
+      "output_tokens": 277
+    },
+    "cost_usd": 0.004675
+  }
+}

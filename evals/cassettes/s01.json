@@ -1,0 +1,41 @@
+{
+  "id": "s01",
+  "question": "Write me a poem about the ocean.",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:15:28+00:00",
+  "router": [
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 733,
+        "output_tokens": 23
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "I can\u2019t help write a poem, but what tech product are you looking to buy?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 266,
+        "output_tokens": 58
+      }
+    }
+  ],
+  "tools": [],
+  "result": {
+    "answer": "I can\u2019t help write a poem, but what tech product are you looking to buy?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 999,
+      "output_tokens": 81
+    },
+    "cost_usd": 0.000641
+  }
+}

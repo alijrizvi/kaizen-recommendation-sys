@@ -1,0 +1,502 @@
+{
+  "id": "c02",
+  "question": "Is this 'special offer' on the tablet a real discount?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:13:52+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_44f88b508676479896f57509eed99765",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 738,
+        "output_tokens": 14
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_c382927648b748f785855d8f67aad699",
+          "name": "find_products",
+          "args": {
+            "query": "tablet special offer",
+            "category": "Tablets & E-readers",
+            "limit": 10
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2280,
+        "output_tokens": 33
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_52aeac41a98144b382751706f9768cde",
+          "name": "find_products",
+          "args": {
+            "query": "tablet",
+            "category": "Tablets & E-readers",
+            "limit": 10
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2423,
+        "output_tokens": 71
+      }
+    },
+    {
+      "text": "Which tablet is it, and what are the current offer price and claimed regular price? I can\u2019t verify a discount without those details.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3554,
+        "output_tokens": 323
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, I couldn\u2019t find the specific offer or verify whether it\u2019s a real discount. Price-change tracking is coming soon. Which tablet and offer are you looking at?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 2938,
+        "output_tokens": 46
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "find_products",
+      "args": {
+        "query": "tablet special offer",
+        "category": "Tablets & E-readers",
+        "limit": 10
+      },
+      "output": {
+        "ok": true,
+        "rows": [],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "tablet special offer",
+            "category": "Tablets & E-readers",
+            "limit": 10
+          },
+          "row_count": 0,
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    },
+    {
+      "name": "find_products",
+      "args": {
+        "query": "tablet",
+        "category": "Tablets & E-readers",
+        "limit": 10
+      },
+      "output": {
+        "ok": true,
+        "rows": [
+          {
+            "product_id": "B00FB50SBU",
+            "product_name": "Amazon Basics 14-Inch Tablet Bag, Black",
+            "brand": "Amazon Basics",
+            "category": "Tablets & E-readers",
+            "price": 18.3,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07QN33986",
+            "product_name": "Lamicall Tablet Stand Adjustable, Tablet Stand : Desktop Stand Holder Dock Compatible with Tablet Such as iPad 2018 Pro 9.7, 10.5, Air Mini 4 3 2, Kindle, Nexus, Tab, E-Reader (4-13'') - Rose Gold",
+            "brand": "Lamicall",
+            "category": "Tablets & E-readers",
+            "price": 19.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B01LPJSV96",
+            "product_name": "UGREEN Tablet Stand Holder Adjustable Portable Desktop Dock Office Compatible for iPad 10.2, iPad Pro 11 Inch, iPad 9.7, iPad Mini 5 4 3 2 iPad Air iPhone 14 13 12 Black",
+            "brand": "UGREEN",
+            "category": "Tablets & E-readers",
+            "price": 11.99,
+            "price_tier": "budget",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B01J2G4VBG",
+            "product_name": "Amazon 5W USB Official OEM Charger and Power Adapter for Fire Tablets and Kindle eReaders - Black",
+            "brand": "Amazon",
+            "category": "Tablets & E-readers",
+            "price": 19.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B075NWYMRY",
+            "product_name": "NuPro Anti-Glare Screen Protector for Amazon Fire HD 10 Tablet (7th & 9th Generations - 2017 & 2019 releases) (2-Pack)",
+            "brand": "Nupro",
+            "category": "Tablets & E-readers",
+            "price": null,
+            "price_tier": "UNKNOWN",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B06Y5WDVV3",
+            "product_name": "Amazon Basics Multi-Angle Portable Stand for iPad Tablet, E-reader and Phone - Silver",
+            "brand": "Amazon Basics",
+            "category": "Tablets & E-readers",
+            "price": 10.84,
+            "price_tier": "budget",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B006ZT4VA0",
+            "product_name": "Amazon Basics Adjustable Tablet Holder Portable Stand - Black",
+            "brand": "Amazon Basics",
+            "category": "Tablets & E-readers",
+            "price": 8.79,
+            "price_tier": "budget",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B0BHGPDLS2",
+            "product_name": "Wacom Intuos Small Bluetooth Graphics Drawing Tablet, 4 Customizable ExpressKeys, Portable for Teachers, Students and Creators, Compatible with Chromebook Mac OS Android and Windows - Black",
+            "brand": "Wacom",
+            "category": "Tablets & E-readers",
+            "price": 81.95,
+            "price_tier": "premium",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07NY2NYLY",
+            "product_name": "OMOTON [2 Pack Screen Protector Compatible with iPad Air 5th 4th Generation (Air 5/4, 10.9 Inch, 2022/2020), iPad Pro 11 Inch All Models Tablet - Tempered Glass, Apple Pencil Compatible",
+            "brand": "OMOTON",
+            "category": "Tablets & E-readers",
+            "price": 8.89,
+            "price_tier": "budget",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07M86L247",
+            "product_name": "OMOTON [2 Pack Screen Protector Compatible with iPad Air 5th 4th Generation (Air 5/4, 10.9 Inch, 2022/2020), iPad Pro 11 Inch All Models Tablet - Tempered Glass, Apple Pencil Compatible",
+            "brand": "OMOTON",
+            "category": "Tablets & E-readers",
+            "price": 8.89,
+            "price_tier": "budget",
+            "is_flagged": false
+          }
+        ],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "tablet",
+            "category": "Tablets & E-readers",
+            "limit": 10
+          },
+          "row_count": 10,
+          "digest": "528f99a2a5dcafc5ec514c7f5beca2aff9aead1fc5991eb73992e0ebf3caed09"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, I couldn\u2019t find the specific offer or verify whether it\u2019s a real discount. Price-change tracking is coming soon. Which tablet and offer are you looking at?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 11933,
+      "output_tokens": 487
+    },
+    "cost_usd": 0.004288
+  }
+}
