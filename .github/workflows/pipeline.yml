@@ -32,6 +32,10 @@ on:
         description: "Ask the agent one real question (spends API credits, under 1 cent)"
         type: boolean
         default: false
+      record_evals:
+        description: "Record the golden evals with the real models (spends ~25 cents) and push them to a branch"
+        type: boolean
+        default: false
       shape_year:
         description: "Year for the seasonal shape test (a full year of coverage)"
         required: true
@@ -48,6 +52,9 @@ env:
   EVAL_CUTOFF: ${{ inputs.eval_cutoff || '2023-01-01' }}
   DEMAND_WEEK: ${{ inputs.demand_week || '2022-11-28' }}
   SHAPE_YEAR: ${{ inputs.shape_year || '2022' }}
+
+permissions:
+  contents: read            # least privilege; only the record-evals job may push
 
 jobs:
   pipeline:
@@ -139,6 +146,14 @@ jobs:
           path: data/03_processed/review_index
           key: ${{ steps.index_cache.outputs.cache-primary-key }}
 
+      - name: Hand the Gold lake + review index to the recording job
+        if: github.event_name == 'workflow_dispatch' && inputs.record_evals
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaizen-eval-lake
+          path: data/03_processed
+          retention-days: 1
+
       - name: Check for LLM API key (secret)
         id: api_key
         env:
@@ -176,3 +191,40 @@ jobs:
             reports/*.json
             reports/*.html
           retention-days: 30
+
+  # Manual only: records the golden evals with the real models, then pushes the cassettes to a
+  # branch for review (the owner merges them through a PR). The only job allowed to write.
+  record-evals:
+    needs: pipeline
+    if: github.event_name == 'workflow_dispatch' && inputs.record_evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --no-dev
+      - uses: actions/download-artifact@v4
+        with:
+          name: kaizen-eval-lake
+          path: data/03_processed
+      - name: Restore RAG models
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/fastembed
+          key: fastembed-${{ hashFiles('config/rag.yaml') }}
+      - name: Record golden evals (real API, budget guard $0.50)
+        timeout-minutes: 20
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
+        run: uv run python scripts/record_evals.py --out-dir evals/cassettes --max-cost 0.50
+      - name: Push cassettes to a branch for review
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "evals/recorded-${{ github.run_id }}"
+          git add evals/cassettes evals/scorecard.json
+          git commit -m "Record golden eval cassettes (run ${{ github.run_id }})"
+          git push origin HEAD

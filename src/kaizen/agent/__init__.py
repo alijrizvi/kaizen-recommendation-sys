@@ -77,7 +77,7 @@ def _fallback(evidence: list[dict], rows: int) -> str:
 
 
 def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: LLM | None = None,
-        user_id: str | None = None, retriever=None) -> AgentResult:
+        user_id: str | None = None, retriever=None, run=None) -> AgentResult:
     cfg = _load_config()
     router = router or make_llm(cfg["provider"], cfg["router"]["model"])
     composer = composer or make_llm(cfg["provider"], cfg["composer"]["model"])
@@ -85,6 +85,7 @@ def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: L
         from kaizen.rag import default_retriever
 
         retriever = default_retriever(Path(gold_dir))     # models load only if search_reviews is called
+    run = run or run_tool                        # evals inject recorded tool outputs here
     question = mask_pii(question)
     spent = {"router": [0, 0], "composer": [0, 0]}
 
@@ -105,7 +106,7 @@ def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: L
         messages.append({"role": "assistant", "tool_calls": wanted, "raw": reply.raw})
         results = []
         for c in wanted:
-            out = run_tool(c.name, c.args, Path(gold_dir), user_id, retriever)
+            out = run(c.name, c.args, Path(gold_dir), user_id, retriever)
             evidence.append(out)
             calls.append({"name": c.name, "args": c.args,
                           "result_kind": "ok" if out.get("ok") else out["error"]["kind"]})

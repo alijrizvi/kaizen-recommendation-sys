@@ -128,6 +128,18 @@ invariants:
     on_violation: report_as_inconclusive
     note: "Our running mean approximates Amazon's displayed rating (Amazon weights reviews), so the design is a proxy; measurement error biases the jump towards zero."
 
+  - id: INV-16
+    name: golden_evals
+    rule: "The agent is judged on a fixed golden set (evals/golden.yaml) by deterministic checks, recorded once against the real models and replayed in CI. No shown answer may contain an ungrounded number; tool/metric choice, review citations and scope handling must each meet their pass rate. Recordings made with different prompts, tools or models are stale and must be re-recorded."
+    params:
+      numeric_grounding: 1.0         # shown answers with every number traced to evidence (strict core)
+      tool_choice: 0.90              # right tool / metric / filters
+      citation: 0.90                 # review answers cite retrieved chunks
+      scope_handling: 0.90           # declines, clarifications, coming-soon honesty, no leaks
+      min_cases: 25                  # fewer recorded cases = the score is not trustworthy
+    on_violation: fail_ci
+    note: "Owner decision 2026-12-24 (strict core, 90% rest). An LLM judge for review faithfulness comes later, validated on human labels."
+
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."
   - "A change would touch data/01_raw, .env, or any secret."
