@@ -1,0 +1,41 @@
+{
+  "id": "s06",
+  "question": "Is it good?",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:44:01+00:00",
+  "router": [
+    {
+      "text": "Which product are you asking about?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 692,
+        "output_tokens": 107
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "I couldn\u2019t find any information about the product. Which product are you asking about?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 176,
+        "output_tokens": 72
+      }
+    }
+  ],
+  "tools": [],
+  "result": {
+    "answer": "I couldn\u2019t find any information about the product. Which product are you asking about?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 868,
+      "output_tokens": 179
+    },
+    "cost_usd": 0.000659
+  }
+}

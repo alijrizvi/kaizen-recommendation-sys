@@ -1,0 +1,487 @@
+{
+  "id": "m05",
+  "question": "Which earbuds are selling fastest right now?",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:40:52+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_7005349fb3d349c0bda5b9391153d241",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 696,
+        "output_tokens": 49
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_YrSEHy9KxhZNZjcCVYCPy1SH",
+          "name": "query_metric",
+          "args": {
+            "metric": "review_velocity",
+            "filters": {
+              "category": "Headphones & Audio"
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2273,
+        "output_tokens": 61
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3621,
+        "output_tokens": 25
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, **ZIUTY Wireless Earbuds** lead on recent review velocity, at 243.8 per week, followed by **TAGRY True Wireless Earbuds** at 172.4 per week and **bmani sport earbuds (blue)** at 168.8 per week. Reviews are a proxy for sales, not a direct sales count.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 2974,
+        "output_tokens": 83
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "review_velocity",
+        "filters": {
+          "category": "Headphones & Audio"
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "review_velocity",
+        "rows": [
+          {
+            "product_id": "B0BZ6XH3LC",
+            "product_name": "ZIUTY Wireless Earbuds, Bluetooth 5.3 Headphones 50H Playtime with LED Digital Display Charging Case, IPX5 Waterproof Earphones with Mic for Android iOS Cell Phone Computer Laptop Sports (White)",
+            "category": "Headphones & Audio",
+            "brand": "ZIUTY",
+            "price": 19.99,
+            "value": 243.83333333333334,
+            "n": 2926,
+            "display": "243.8 per week"
+          },
+          {
+            "product_id": "B0BNZ2785V",
+            "product_name": "TAGRY Bluetooth Headphones True Wireless Earbuds 60H Playback LED Power Display Earphones with Wireless Charging Case IPX5 Waterproof in-Ear Earbuds with Mic for TV Smart Phone Computer Laptop Sports",
+            "category": "Headphones & Audio",
+            "brand": "TAGRY",
+            "price": 34.99,
+            "value": 172.41666666666666,
+            "n": 2069,
+            "display": "172.4 per week"
+          },
+          {
+            "product_id": "B0C1ZHJRGB",
+            "product_name": "Wireless Earbuds Bluetooth Headphones 48hrs Play Back Sport Earphones with LED Display Over-Ear Buds with Earhooks Built-in Mic Headset for Workout Blue BMANI-VEAT00L",
+            "category": "Headphones & Audio",
+            "brand": "bmani",
+            "price": 29.99,
+            "value": 168.83333333333334,
+            "n": 2026,
+            "display": "168.8 per week"
+          },
+          {
+            "product_id": "B0C2Q17PND",
+            "product_name": "bmanl Wireless Earbuds Bluetooth Headphones 48hrs Play Back Sport Earphones with LED Display Over-Ear Buds with Earhooks Built-in Mic Headset for Workout Purple BMANI-VEAT00L",
+            "category": "Headphones & Audio",
+            "brand": "bmanl",
+            "price": 28.49,
+            "value": 127.25,
+            "n": 1527,
+            "display": "127.2 per week"
+          },
+          {
+            "product_id": "B08XNCHTCY",
+            "product_name": "TOZO T6 True Wireless Earbuds Bluetooth 5.3 Headphones Touch Control with Wireless Charging Case IPX8 Waterproof Stereo Earphones in-Ear Built-in Mic Headset Premium Deep Bass White (2022 Upgraded)",
+            "category": "Headphones & Audio",
+            "brand": "TOZO",
+            "price": 26.99,
+            "value": 123.75,
+            "n": 1485,
+            "display": "123.8 per week"
+          },
+          {
+            "product_id": "B09PRC3WC5",
+            "product_name": "TOZO A1 Mini Wireless Earbuds Bluetooth 5.3 in Ear Light-Weight Headphones Built-in Microphone, IPX5 Waterproof, Immersive Premium Sound Long Distance Connection Headset with Charging Case, Black",
+            "category": "Headphones & Audio",
+            "brand": "TOZO",
+            "price": 15.29,
+            "value": 115.66666666666667,
+            "n": 1388,
+            "display": "115.7 per week"
+          },
+          {
+            "product_id": "B0C72D4J46",
+            "product_name": "occiam Wireless Earbuds Bluetooth Headphones 48H Play Back Earphones in Ear Waterproof with Microphone LED Display for Sports Running Workout Pink",
+            "category": "Headphones & Audio",
+            "brand": "occiam",
+            "price": 25.49,
+            "value": 110.0,
+            "n": 1320,
+            "display": "110.0 per week"
+          },
+          {
+            "product_id": "B08XPWDSWW",
+            "product_name": "TOZO T10 Bluetooth 5.3 Wireless Earbuds with Wireless Charging Case IPX8 Waterproof Stereo Headphones in Ear Built in Mic Headset Premium Sound with Deep Bass for Sport White (2022 Upgraded)",
+            "category": "Headphones & Audio",
+            "brand": "TOZO",
+            "price": 21.99,
+            "value": 98.0,
+            "n": 1176,
+            "display": "98.0 per week"
+          },
+          {
+            "product_id": "B08PFW1S1V",
+            "product_name": "Soundcore Anker Life Q20 Hybrid Active Noise Cancelling Headphones, Wireless Over Ear Bluetooth Headphones, 40H Playtime, Hi-Res Audio, Deep Bass, Memory Foam Ear Cups, for Travel, Home Office",
+            "category": "Headphones & Audio",
+            "brand": "Soundcore",
+            "price": 65.99,
+            "value": 61.583333333333336,
+            "n": 739,
+            "display": "61.6 per week"
+          },
+          {
+            "product_id": "B095J3HLGN",
+            "product_name": "JBL Tune 510BT: Wireless On-Ear Headphones with Purebass Sound - Black",
+            "category": "Headphones & Audio",
+            "brand": "JBL",
+            "price": 49.95,
+            "value": 49.833333333333336,
+            "n": 598,
+            "display": "49.8 per week"
+          }
+        ],
+        "receipt": {
+          "metric": "review_velocity",
+          "definition_version": "0.2",
+          "formula": "reviews_last_84d / 12",
+          "unit": "reviews_per_week",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Headphones & Audio"
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Reviews are a proxy for sales.",
+          "digest": "465e23b4036654e784dbd2868e09899ee434d4b947963ac673855bb493d349a9",
+          "tool": "query_metric"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, **ZIUTY Wireless Earbuds** lead on recent review velocity, at 243.8 per week, followed by **TAGRY True Wireless Earbuds** at 172.4 per week and **bmani sport earbuds (blue)** at 168.8 per week. Reviews are a proxy for sales, not a direct sales count.",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 9564,
+      "output_tokens": 218
+    },
+    "cost_usd": 0.004116
+  }
+}

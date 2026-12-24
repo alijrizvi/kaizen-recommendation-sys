@@ -1,0 +1,689 @@
+{
+  "id": "m11",
+  "question": "Premium laptops with the best reviews",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:41:39+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_0e83b6e316f84525a0c101d2515f26c0",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 694,
+        "output_tokens": 14
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_1201c3641bc7475aa2ad58e434447ad2",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "category": "Laptops & Accessories",
+              "price_tier": "premium"
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2236,
+        "output_tokens": 45
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_1dc43ad8b85343668384c0585d26aa27",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "category": "Laptops & Accessories",
+              "price_min": 500
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3557,
+        "output_tokens": 122
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_7jfv0s7ZDpghqjFnIwlqyUWU",
+          "name": "find_products",
+          "args": {
+            "query": "premium laptop",
+            "category": "Laptops & Accessories",
+            "limit": 10
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3892,
+        "output_tokens": 67
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_4TbrNJfch7qKISfRWCUTJSLB",
+          "name": "find_products",
+          "args": {
+            "query": "MacBook Pro laptop",
+            "category": "Laptops & Accessories",
+            "limit": 10
+          }
+        },
+        {
+          "id": "call_amgjDgU0oei3xjDMwvsyLqv6",
+          "name": "find_products",
+          "args": {
+            "query": "Dell XPS laptop",
+            "category": "Laptops & Accessories",
+            "limit": 10
+          }
+        },
+        {
+          "id": "call_pDfod4wtOnIHp6a5uWJQZa2i",
+          "name": "find_products",
+          "args": {
+            "query": "Lenovo laptop computer",
+            "category": "Laptops & Accessories",
+            "limit": 10
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 4266,
+        "output_tokens": 138
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, I couldn\u2019t find any actual laptops in the premium-rated results; they contain accessories instead. Do you have a particular laptop brand or model in mind?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3756,
+        "output_tokens": 44
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "category": "Laptops & Accessories",
+          "price_tier": "premium"
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [
+          {
+            "product_id": "B0C11HBVZ7",
+            "product_name": "Ergonomic Laptop Stand for Desk, Adjustable Height up to 20\", Laptop Riser Computer Pulpit Stand for Laptop, Portable Laptop Stands, Fits MacBook, Laptops 10 15 17 inches Laptop Holder and Laptop Desk",
+            "category": "Laptops & Accessories",
+            "brand": "LIFELONG",
+            "price": 74.99,
+            "value": 4.861861712767053,
+            "n": 1595,
+            "display": "4.86 stars"
+          },
+          {
+            "product_id": "B098NS12LJ",
+            "product_name": "BoYata Laptop Stand, Ergonomic Aluminum Height Adjustable Computer Stand Laptop Riser Holder for Desk, Compatible with MacBook Pro/Air, Dell, Lenovo, HP, Samsung, More Laptops 11-17\"-Gold",
+            "category": "Laptops & Accessories",
+            "brand": "BoYata",
+            "price": 32.99,
+            "value": 4.815258465558264,
+            "n": 354,
+            "display": "4.82 stars"
+          },
+          {
+            "product_id": "B07K3QSBW3",
+            "product_name": "Hap Tim Laptop Backpack, Travel Backpack for Women, Pink Work Backpack (7651-BP)",
+            "category": "Laptops & Accessories",
+            "brand": "Hap Tim",
+            "price": 36.99,
+            "value": 4.813134866195928,
+            "n": 719,
+            "display": "4.81 stars"
+          },
+          {
+            "product_id": "B078W38K66",
+            "product_name": "OMOTON [Updated Dock Version] Vertical Laptop Stand, Double Desktop Stand Holder with Adjustable Dock (Up to 17.3 inch), Fits All MacBook/Surface/Samsung/HP/Dell/Chrome Book (Rose Gold)",
+            "category": "Laptops & Accessories",
+            "brand": "OMOTON",
+            "price": 34.99,
+            "value": 4.811228069631372,
+            "n": 987,
+            "display": "4.81 stars"
+          },
+          {
+            "product_id": "B08R3GKBLX",
+            "product_name": "Bestand Laptop Stand Aluminum Cooling Computer Stand Holder for Apple MacBook Air Pro 11-16\" Notebooks (Black)",
+            "category": "Laptops & Accessories",
+            "brand": "Bestand",
+            "price": 39.98,
+            "value": 4.795837196474174,
+            "n": 627,
+            "display": "4.80 stars"
+          },
+          {
+            "product_id": "B08N1DF9BX",
+            "product_name": "Rain Design mStand360 Laptop Stand with Swivel Base, Space Gray (10074)",
+            "category": "Laptops & Accessories",
+            "brand": "Rain Design",
+            "price": 49.9,
+            "value": 4.7689704374905055,
+            "n": 634,
+            "display": "4.77 stars"
+          },
+          {
+            "product_id": "B08Y929JZN",
+            "product_name": "Lamicall Swivel Laptop Stand, Laptop Riser - [360-Rotating] Ergonomic Aluminum Computer Desk Holder Compatible with MacBook, Air, Pro, Dell XPS, HP and More 10\" - 17.3\" Notebook - Sliver",
+            "category": "Laptops & Accessories",
+            "brand": "Lamicall",
+            "price": 34.99,
+            "value": 4.768755707293486,
+            "n": 1148,
+            "display": "4.77 stars"
+          },
+          {
+            "product_id": "B0BNVK4TVB",
+            "product_name": "BOPAI 15 inch Super Ultraslim Laptop Backpack Business Work Office Daypack Waterproof College Commute Laptop Pink Light Casual Gift Women",
+            "category": "Laptops & Accessories",
+            "brand": "BOPAI",
+            "price": 59.88,
+            "value": 4.768003219950231,
+            "n": 808,
+            "display": "4.77 stars"
+          },
+          {
+            "product_id": "B08BCFBF2X",
+            "product_name": "Nulaxy Laptop Stand, Ergonomic Height Angle Adjustable Laptop Riser Holder Compatible with MacBook, Air, Pro, Dell XPS, Samsung All Laptops 11-17\", Supports Up to 22 Lbs-Rose Gold",
+            "category": "Laptops & Accessories",
+            "brand": "Nulaxy",
+            "price": 34.99,
+            "value": 4.767084543843416,
+            "n": 2389,
+            "display": "4.77 stars"
+          },
+          {
+            "product_id": "B08K776CRF",
+            "product_name": "WOWBOX Sling Bag for Men Women Sling Backpack Laptop Shoulder Bag Cross Body Messenger Bag 13.3\" 15.6\" Laptop Tablet Black",
+            "category": "Laptops & Accessories",
+            "brand": "WOWBOX",
+            "price": 31.99,
+            "value": 4.748880502110926,
+            "n": 510,
+            "display": "4.75 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Laptops & Accessories",
+            "price_tier": "premium"
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "470bc7b93816d4b3c81c2d305c167118bd83eddda54a39b217dc7cd75f70d052",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "category": "Laptops & Accessories",
+          "price_min": 500
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Laptops & Accessories",
+            "price_min": 500
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 0,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "find_products",
+      "args": {
+        "query": "premium laptop",
+        "category": "Laptops & Accessories",
+        "limit": 10
+      },
+      "output": {
+        "ok": true,
+        "rows": [
+          {
+            "product_id": "B07M5N8X11",
+            "product_name": "KROSER Laptop Bag Premium Laptop Briefcase Fits Up to 17.3 Inch Laptop Expandable Water-Repellent Shoulder Messenger Bag Computer Bag for Travel/Business/Men/Women-Black",
+            "brand": "KROSER",
+            "category": "Laptops & Accessories",
+            "price": 35.99,
+            "price_tier": "premium",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07TNF5CLV",
+            "product_name": "KROSER Laptop Bag Premium Laptop Briefcase Fits Up to 17.3 Inch Laptop Expandable Water-Repellent Shoulder Messenger Bag Computer Bag with RFID Pockets for Travel/Business/Men/Women-Black",
+            "brand": "KROSER",
+            "category": "Laptops & Accessories",
+            "price": 33.99,
+            "price_tier": "premium",
+            "is_flagged": false
+          }
+        ],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "premium laptop",
+            "category": "Laptops & Accessories",
+            "limit": 10
+          },
+          "row_count": 2,
+          "digest": "5d0d3bc9ee471eb7cf9570e86af4a1414a149b5159d6b1bad5ec6a53c396ec42"
+        }
+      }
+    },
+    {
+      "name": "find_products",
+      "args": {
+        "query": "MacBook Pro laptop",
+        "category": "Laptops & Accessories",
+        "limit": 10
+      },
+      "output": {
+        "ok": true,
+        "rows": [
+          {
+            "product_id": "B077ZT29P2",
+            "product_name": "Webcam Cover Slide 0.022in Ultra Thin Metal Magnet Web Camera Cover for MacBook Pro Laptops Smartphone Mac PC Tablets for Echo Spot Show Protecting Your Privacy Security Black(3 Packs)",
+            "brand": "Cimkiz",
+            "category": "Laptops & Accessories",
+            "price": 6.99,
+            "price_tier": "budget",
+            "is_flagged": false
+          }
+        ],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "MacBook Pro laptop",
+            "category": "Laptops & Accessories",
+            "limit": 10
+          },
+          "row_count": 1,
+          "digest": "8283fba15e79c104baf7beff5837810f72ee4ee72bc4aa2333e8f5b89b90dd5e"
+        }
+      }
+    },
+    {
+      "name": "find_products",
+      "args": {
+        "query": "Dell XPS laptop",
+        "category": "Laptops & Accessories",
+        "limit": 10
+      },
+      "output": {
+        "ok": true,
+        "rows": [],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "Dell XPS laptop",
+            "category": "Laptops & Accessories",
+            "limit": 10
+          },
+          "row_count": 0,
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, I couldn\u2019t find any actual laptops in the premium-rated results; they contain accessories instead. Do you have a particular laptop brand or model in mind?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 18401,
+      "output_tokens": 430
+    },
+    "cost_usd": 0.005634
+  }
+}

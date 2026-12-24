@@ -1,0 +1,1043 @@
+{
+  "id": "m01",
+  "question": "Which headphones have the best ratings?",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:40:27+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_ff469b9bde544487b085e448792ddf61",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 695,
+        "output_tokens": 14
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_2862fdccecf648e6a248472c970ebff8",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "category": "Headphones & Audio"
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2237,
+        "output_tokens": 39
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_a72a2b1554314020aa1d50b90d22f2f4",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "category": "Headphones & Audio"
+            },
+            "top_n": 50,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3559,
+        "output_tokens": 100
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 9278,
+        "output_tokens": 46
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, the highest-rated headphones in the results are **ZIUTY Wireless Earbuds** (4.88 stars), followed by Drsaec Wireless Earbuds (4.82 stars) and Ddidbi Wireless Earbuds (4.73 stars). These Bayesian ratings account for review counts.\n\nFor an over-ear option, the Skullcandy Crusher Evo has 4.61 stars, but it\u2019s discontinued by the manufacturer.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 8578,
+        "output_tokens": 236
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "category": "Headphones & Audio"
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [
+          {
+            "product_id": "B0BZ6XH3LC",
+            "product_name": "ZIUTY Wireless Earbuds, Bluetooth 5.3 Headphones 50H Playtime with LED Digital Display Charging Case, IPX5 Waterproof Earphones with Mic for Android iOS Cell Phone Computer Laptop Sports (White)",
+            "category": "Headphones & Audio",
+            "brand": "ZIUTY",
+            "price": 19.99,
+            "value": 4.878479455260848,
+            "n": 3004,
+            "display": "4.88 stars"
+          },
+          {
+            "product_id": "B08XQCX7FS",
+            "product_name": "Lamicall Headphone Stand, Desktop Headset Holder - Desk Earphone Stand, for All Headsets Such as Airpods Max, HyperX Gaming Headphones, Beats/Sony/Sennheiser Music Headphones - Black",
+            "category": "Headphones & Audio",
+            "brand": "Lamicall",
+            "price": 15.99,
+            "value": 4.8370731006328604,
+            "n": 1100,
+            "display": "4.84 stars"
+          },
+          {
+            "product_id": "B0C3H2SV75",
+            "product_name": "Wireless Earbud, Bluetooth 5.3 Headphones Deep Bass Bluetooth Earbud with 4 Mics, Bluetooth Earphones in Ear Noise Cancelling Wireless Headphones, IP7 Waterproof 42H Ear Buds, LED Display Pink - 2023",
+            "category": "Headphones & Audio",
+            "brand": "Drsaec",
+            "price": 29.99,
+            "value": 4.820058327223477,
+            "n": 355,
+            "display": "4.82 stars"
+          },
+          {
+            "product_id": "B07RYNFR2B",
+            "product_name": "AirPods Case, Full Protective Silicone AirPods Accessories Cover Compatible with Apple AirPods 1&2 Wireless and Wired Charging Case(Front LED Visible),Matcha",
+            "category": "Headphones & Audio",
+            "brand": "SATLITOG",
+            "price": 10.99,
+            "value": 4.795454377133899,
+            "n": 5057,
+            "display": "4.80 stars"
+          },
+          {
+            "product_id": "B07TCKB383",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Line Green",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.794743199293055,
+            "n": 109,
+            "display": "4.79 stars"
+          },
+          {
+            "product_id": "B07VHK9132",
+            "product_name": "co2CREA Hard Travel Case Replacement for JBL Flip 6 FLIP 5 Waterproof Portable Bluetooth Speaker (Black Case + Pink Zipper)",
+            "category": "Headphones & Audio",
+            "brand": "co2CREA",
+            "price": 20.99,
+            "value": 4.770241664630048,
+            "n": 1105,
+            "display": "4.77 stars"
+          },
+          {
+            "product_id": "B0C4T9BHWX",
+            "product_name": "SoloWIT Replacement Ear Pads Cushions for Beats Studio 2 & Studio 3 Wired & Wireless Headphones, Earpads with Soft Protein Leather, Noise Isolation Memory Foam - Burgundy",
+            "category": "Headphones & Audio",
+            "brand": "SoloWIT",
+            "price": 22.95,
+            "value": 4.759661133230088,
+            "n": 1509,
+            "display": "4.76 stars"
+          },
+          {
+            "product_id": "B07TGTDVGQ",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Light Pink",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.757764656677573,
+            "n": 176,
+            "display": "4.76 stars"
+          },
+          {
+            "product_id": "B07T9HCFZM",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Wine Red",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.756522424147714,
+            "n": 175,
+            "display": "4.76 stars"
+          },
+          {
+            "product_id": "B07QHSWGR2",
+            "product_name": "Airpods Case - Airspo 7 in 1 Airpods Accessories Set Compatible with Airpods 1 & 2 Protective Silicone Cover Floral Print Cute Case (Yellow Flower)",
+            "category": "Headphones & Audio",
+            "brand": "AIRSPO",
+            "price": null,
+            "value": 4.753953581127305,
+            "n": 112,
+            "display": "4.75 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Headphones & Audio"
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "84fedb3856323ecdc09014e0c53af3098c7452099db1f539871b800b41bd7208",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "category": "Headphones & Audio"
+        },
+        "top_n": 50,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [
+          {
+            "product_id": "B0BZ6XH3LC",
+            "product_name": "ZIUTY Wireless Earbuds, Bluetooth 5.3 Headphones 50H Playtime with LED Digital Display Charging Case, IPX5 Waterproof Earphones with Mic for Android iOS Cell Phone Computer Laptop Sports (White)",
+            "category": "Headphones & Audio",
+            "brand": "ZIUTY",
+            "price": 19.99,
+            "value": 4.878479455260848,
+            "n": 3004,
+            "display": "4.88 stars"
+          },
+          {
+            "product_id": "B08XQCX7FS",
+            "product_name": "Lamicall Headphone Stand, Desktop Headset Holder - Desk Earphone Stand, for All Headsets Such as Airpods Max, HyperX Gaming Headphones, Beats/Sony/Sennheiser Music Headphones - Black",
+            "category": "Headphones & Audio",
+            "brand": "Lamicall",
+            "price": 15.99,
+            "value": 4.8370731006328604,
+            "n": 1100,
+            "display": "4.84 stars"
+          },
+          {
+            "product_id": "B0C3H2SV75",
+            "product_name": "Wireless Earbud, Bluetooth 5.3 Headphones Deep Bass Bluetooth Earbud with 4 Mics, Bluetooth Earphones in Ear Noise Cancelling Wireless Headphones, IP7 Waterproof 42H Ear Buds, LED Display Pink - 2023",
+            "category": "Headphones & Audio",
+            "brand": "Drsaec",
+            "price": 29.99,
+            "value": 4.820058327223477,
+            "n": 355,
+            "display": "4.82 stars"
+          },
+          {
+            "product_id": "B07RYNFR2B",
+            "product_name": "AirPods Case, Full Protective Silicone AirPods Accessories Cover Compatible with Apple AirPods 1&2 Wireless and Wired Charging Case(Front LED Visible),Matcha",
+            "category": "Headphones & Audio",
+            "brand": "SATLITOG",
+            "price": 10.99,
+            "value": 4.795454377133899,
+            "n": 5057,
+            "display": "4.80 stars"
+          },
+          {
+            "product_id": "B07TCKB383",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Line Green",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.794743199293055,
+            "n": 109,
+            "display": "4.79 stars"
+          },
+          {
+            "product_id": "B07VHK9132",
+            "product_name": "co2CREA Hard Travel Case Replacement for JBL Flip 6 FLIP 5 Waterproof Portable Bluetooth Speaker (Black Case + Pink Zipper)",
+            "category": "Headphones & Audio",
+            "brand": "co2CREA",
+            "price": 20.99,
+            "value": 4.770241664630048,
+            "n": 1105,
+            "display": "4.77 stars"
+          },
+          {
+            "product_id": "B0C4T9BHWX",
+            "product_name": "SoloWIT Replacement Ear Pads Cushions for Beats Studio 2 & Studio 3 Wired & Wireless Headphones, Earpads with Soft Protein Leather, Noise Isolation Memory Foam - Burgundy",
+            "category": "Headphones & Audio",
+            "brand": "SoloWIT",
+            "price": 22.95,
+            "value": 4.759661133230088,
+            "n": 1509,
+            "display": "4.76 stars"
+          },
+          {
+            "product_id": "B07TGTDVGQ",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Light Pink",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.757764656677573,
+            "n": 176,
+            "display": "4.76 stars"
+          },
+          {
+            "product_id": "B07T9HCFZM",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Wine Red",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.756522424147714,
+            "n": 175,
+            "display": "4.76 stars"
+          },
+          {
+            "product_id": "B07QHSWGR2",
+            "product_name": "Airpods Case - Airspo 7 in 1 Airpods Accessories Set Compatible with Airpods 1 & 2 Protective Silicone Cover Floral Print Cute Case (Yellow Flower)",
+            "category": "Headphones & Audio",
+            "brand": "AIRSPO",
+            "price": null,
+            "value": 4.753953581127305,
+            "n": 112,
+            "display": "4.75 stars"
+          },
+          {
+            "product_id": "B07GV2WKFZ",
+            "product_name": "WC Wicked Cushions Replacement Ear Pads for Beats Studio 2 & 3 (B0501, B0500) Wired & Wireless | Does NOT Fit Beats Solo | Softer PU Leather, Enhanced Foam & Stronger Adhesive | Titanium",
+            "category": "Headphones & Audio",
+            "brand": "WC",
+            "price": 22.95,
+            "value": 4.743742465144072,
+            "n": 2054,
+            "display": "4.74 stars"
+          },
+          {
+            "product_id": "B0C2HWSXNL",
+            "product_name": "Amazon Basics 16-Gauge Speaker Wire Cable, 100 Feet, 4-Pack",
+            "category": "Headphones & Audio",
+            "brand": "Amazon Basics",
+            "price": 35.25,
+            "value": 4.74043716718256,
+            "n": 1677,
+            "display": "4.74 stars"
+          },
+          {
+            "product_id": "B0B9FKKTX6",
+            "product_name": "Wireless Earbud, Bluetooth 5.3 Headphones with ENC HD Mic, Bluetooth Earphones with Deep Bass, Bluetooth Earbud in Ear Noise Cancelling, 40H Wireless Headphones IP7 Waterproof Ear Buds[2022 Upgrade]",
+            "category": "Headphones & Audio",
+            "brand": "Ddidbi",
+            "price": 16.99,
+            "value": 4.732441690194442,
+            "n": 591,
+            "display": "4.73 stars"
+          },
+          {
+            "product_id": "B07T9J8SZW",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Light Purple",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.731761992705108,
+            "n": 157,
+            "display": "4.73 stars"
+          },
+          {
+            "product_id": "B07P3GT49V",
+            "product_name": "Airpods Case - Airspo 7 in 1 Airpods Accessories Set Compatible with Airpods 1 & 2 Protective Silicone Cover Floral Print Cute Case (Black Rose)",
+            "category": "Headphones & Audio",
+            "brand": "AIRSPO",
+            "price": null,
+            "value": 4.730249611917086,
+            "n": 308,
+            "display": "4.73 stars"
+          },
+          {
+            "product_id": "B07Q12TXD8",
+            "product_name": "SATLITOG AirPods Case Cover with Secure Lock Keychain, Protective Silicone Cover Compatible with Apple AirPods 2nd & 1st Charging Case - Denim Blue",
+            "category": "Headphones & Audio",
+            "brand": "SATLITOG",
+            "price": 8.95,
+            "value": 4.7285062250902445,
+            "n": 5341,
+            "display": "4.73 stars"
+          },
+          {
+            "product_id": "B07TGTHC8D",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Dark Grey",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.7135569516000615,
+            "n": 48,
+            "display": "4.71 stars"
+          },
+          {
+            "product_id": "B07TDRNQZZ",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Yellow",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.711957449366696,
+            "n": 124,
+            "display": "4.71 stars"
+          },
+          {
+            "product_id": "B07VVB347J",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible)",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.699684600495802,
+            "n": 1813,
+            "display": "4.70 stars"
+          },
+          {
+            "product_id": "B0BZKKY978",
+            "product_name": "BUGANI Bluetooth Speakers, M83 Speaker IPX6 Waterproof Portable LargeWireless Speaker,Bluetooth 5.2, Wireless Two Pairing,24H Playtime,Suitable for Family Gatherings and Outdoor Bluetooth Speaker",
+            "category": "Headphones & Audio",
+            "brand": "BUGANI",
+            "price": 49.87,
+            "value": 4.691881566495797,
+            "n": 5976,
+            "display": "4.69 stars"
+          },
+          {
+            "product_id": "B081J3BB63",
+            "product_name": "ATUAT AirPods Pro 1st/2nd Generation Case Cover, Protective Silicone Skin Accessories with Keychain for Women Men for Apple AirPods Pro 2019/2022 Charging Case,Front LED Visible-Royal Blue",
+            "category": "Headphones & Audio",
+            "brand": "ATUAT",
+            "price": 10.99,
+            "value": 4.688959583826201,
+            "n": 5476,
+            "display": "4.69 stars"
+          },
+          {
+            "product_id": "B07P3GC9HM",
+            "product_name": "Airpods Case - Airspo 7 in 1 Airpods Accessories Set Compatible with Airpods 1 & 2 Protective Silicone Cover Floral Print Cute Case (Bohemian)",
+            "category": "Headphones & Audio",
+            "brand": "AIRSPO",
+            "price": null,
+            "value": 4.683231006328609,
+            "n": 92,
+            "display": "4.68 stars"
+          },
+          {
+            "product_id": "B083449Q7Z",
+            "product_name": "Laffav AirPods 2 & 1 Case for Women Men (Front LED Visible) Soft Silicone Protective Cover Skin with Keychain kit Set Compatible with Apple AirPods 2 and 1, 2 Pack, Teal, Rose Pink",
+            "category": "Headphones & Audio",
+            "brand": "Laffav",
+            "price": null,
+            "value": 4.682039118270749,
+            "n": 79,
+            "display": "4.68 stars"
+          },
+          {
+            "product_id": "B08DJ24VMB",
+            "product_name": "Filoto Case for Airpods, Airpod Case Cover for Apple Airpods 2&1 Charging Case, Cute Air Pods Silicone Protective Accessories Cases/Keychain/Pompom/Strap, Best Gift for Girls and Women, Fuchsia Pink",
+            "category": "Headphones & Audio",
+            "brand": "Filoto",
+            "price": 9.99,
+            "value": 4.677642028755734,
+            "n": 5221,
+            "display": "4.68 stars"
+          },
+          {
+            "product_id": "B0C8CTGC2Q",
+            "product_name": "BUGANI Bluetooth Speaker, Portable Bluetooth Speakers with 30W (40W Peak) Stereo Sound, Loud Bluetooth Speaker 24H Playtime Support TF Card/AUX, IPX6 Waterproof for Beach Camping Outdoor Indoor",
+            "category": "Headphones & Audio",
+            "brand": "BUGANI",
+            "price": 59.99,
+            "value": 4.675095302347794,
+            "n": 4669,
+            "display": "4.68 stars"
+          },
+          {
+            "product_id": "B0B787CN26",
+            "product_name": "14AWG Speaker Wire, GearIT Pro Series 14 AWG Gauge Speaker Wire Cable (50 Feet / 15.24 Meters) Great Use for Home Theater Speakers and Car Speakers Black",
+            "category": "Headphones & Audio",
+            "brand": "GearIT",
+            "price": 15.99,
+            "value": 4.669793946011834,
+            "n": 893,
+            "display": "4.67 stars"
+          },
+          {
+            "product_id": "B0BCKHQGJN",
+            "product_name": "Btootos Wireless Earbud Bluetooth Headphones with 4 Mic,40H Playtime LED Power Display Bluetooth 5.3 True Wireless Earbud,Deep Bass Mini Wireless Headphones in Ear Buds Wireless Earphones Sport Black",
+            "category": "Headphones & Audio",
+            "brand": "Btootos",
+            "price": null,
+            "value": 4.644651398246234,
+            "n": 32,
+            "display": "4.64 stars"
+          },
+          {
+            "product_id": "B08RCKF5TT",
+            "product_name": "elago AW5 Compatible with AirPods Case 1 & 2, Classic Game Player Design Case with Keychain, Durable Silicone Construction (Sand Pink) [US Patent Registered]",
+            "category": "Headphones & Audio",
+            "brand": "elago",
+            "price": 14.99,
+            "value": 4.644217879313871,
+            "n": 521,
+            "display": "4.64 stars"
+          },
+          {
+            "product_id": "B08LQNL42Z",
+            "product_name": "Soundcore Anker Motion Boom Outdoor Speaker with Titanium Drivers, BassUp Technology, IPX7 Waterproof, 24H Playtime, App, Built-in Handle, Portable Bluetooth Speaker for Outdoors, Camping",
+            "category": "Headphones & Audio",
+            "brand": "Soundcore",
+            "price": 99.99,
+            "value": 4.642819600536972,
+            "n": 1300,
+            "display": "4.64 stars"
+          },
+          {
+            "product_id": "B093C6DW8H",
+            "product_name": "Airpod Case AIRSPO Airpods Case Cover for Apple AirPods 2&1 Cute Airpod Case for Girls Silicone Protective Skin Airpods Accessories with Keychain (Black/Cow)",
+            "category": "Headphones & Audio",
+            "brand": "AIRSPO",
+            "price": 9.99,
+            "value": 4.640145955339885,
+            "n": 815,
+            "display": "4.64 stars"
+          },
+          {
+            "product_id": "B07J9LTMHJ",
+            "product_name": "WC Extra Thick Replacement Earpads for Beats Solo 2 & 3 by Wicked Cushions - Ear Pads for Beats Solo 2 & 3 Wireless ON-Ear Headphones - Soft Leather, Luxury Memory Foam, Strong Adhesive | Gold Marble",
+            "category": "Headphones & Audio",
+            "brand": "WC",
+            "price": 26.95,
+            "value": 4.636227157946049,
+            "n": 1485,
+            "display": "4.64 stars"
+          },
+          {
+            "product_id": "B07Y1Q5XQ6",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Z-Pink/Limegreen)",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.622895361404167,
+            "n": 29,
+            "display": "4.62 stars"
+          },
+          {
+            "product_id": "B07JQWGPYJ",
+            "product_name": "Dot Genie [Square Plug ONLY 2018-2021: Dot 3rd Gen Wall Mount | The Original Outlet Hanger | No Muffled Sound | Exposed Speaker Grill, Mics, and Lights (Black, 2-Pack)",
+            "category": "Headphones & Audio",
+            "brand": "Dot Genie",
+            "price": 18.99,
+            "value": 4.622629151298879,
+            "n": 2027,
+            "display": "4.62 stars"
+          },
+          {
+            "product_id": "B08LZKCGQ6",
+            "product_name": "JBL Go 3: Portable Speaker with Bluetooth, Built-in Battery, Waterproof and Dustproof Feature - Green",
+            "category": "Headphones & Audio",
+            "brand": "JBL",
+            "price": 49.95,
+            "value": 4.622227795291976,
+            "n": 1911,
+            "display": "4.62 stars"
+          },
+          {
+            "product_id": "B07T9H2Y3K",
+            "product_name": "CTYBB for Airpod Case,Silicone Airpods Case Cover with Fur Ball Keychain Compatible with Apple Airpods 2/1 (Front LED Visible) Deep Blue",
+            "category": "Headphones & Audio",
+            "brand": "CTYBB",
+            "price": null,
+            "value": 4.61956673532732,
+            "n": 68,
+            "display": "4.62 stars"
+          },
+          {
+            "product_id": "B07M7H9FT5",
+            "product_name": "Airpods Case, Music tracker Protective Thicken Airpods Cover Soft Silicone Chargeable Headphone Case with Anti-Lost Carabiner for Apple Airpods 1&2 Charging Case (Light Purple)",
+            "category": "Headphones & Audio",
+            "brand": "Music tracker",
+            "price": null,
+            "value": 4.618514760309722,
+            "n": 73,
+            "display": "4.62 stars"
+          },
+          {
+            "product_id": "B0CBBZSQMF",
+            "product_name": "BUGANI Bluetooth Speaker, Shock Portable Bluetooth Speaker, Bluetooth 5.3, Waterproof, Wireless Speakers, 60W Super Power, Outdoor Speaker, Black(New Model)",
+            "category": "Headphones & Audio",
+            "brand": "BUGANI",
+            "price": 109.99,
+            "value": 4.615943265822261,
+            "n": 88,
+            "display": "4.62 stars"
+          },
+          {
+            "product_id": "B0837LQP49",
+            "product_name": "Professional Earpads Cushions for Bose Headphones, Replacement Ear Pads for Bose QuietComfort 15 QC15 QC25 QC2 QC35/Ae2 Ae2i Ae2w/SoundTrue & SoundLink Around-Ear Series",
+            "category": "Headphones & Audio",
+            "brand": "SoloWIT",
+            "price": 16.75,
+            "value": 4.613284180445031,
+            "n": 2112,
+            "display": "4.61 stars"
+          },
+          {
+            "product_id": "B08FCGH2RL",
+            "product_name": "Skullcandy Crusher Evo Over-Ear Wireless Headphones - Black (Discontinued by Manufacturer)",
+            "category": "Headphones & Audio",
+            "brand": "Skullcandy",
+            "price": 134.5,
+            "value": 4.612710285929271,
+            "n": 619,
+            "display": "4.61 stars"
+          },
+          {
+            "product_id": "B07SK7166Z",
+            "product_name": "Airpods Case - Airspo 7 in 1 Airpods Accessories Set Compatible with Airpods 1 & 2 Protective Silicone Cover Floral Print Cute Case (Daisy)",
+            "category": "Headphones & Audio",
+            "brand": "AIRSPO",
+            "price": null,
+            "value": 4.612129904063212,
+            "n": 56,
+            "display": "4.61 stars"
+          },
+          {
+            "product_id": "B07RZ64BG7",
+            "product_name": "Airpods Case - Airspo 7 in 1 Airpods Accessories Set Compatible with Airpods 1 & 2 Protective Silicone Cover Floral Print Cute Case (Pink Pineapple)",
+            "category": "Headphones & Audio",
+            "brand": "AIRSPO",
+            "price": null,
+            "value": 4.611934816051108,
+            "n": 74,
+            "display": "4.61 stars"
+          },
+          {
+            "product_id": "B08B5F336L",
+            "product_name": "Earphones 3 Pack in-Ear Headphones with Microphone,3.5mm Wired Earbuds for iOS and Android Smartphones, Laptops, MP3, Gaming, Walkman(Black+White+Red)",
+            "category": "Headphones & Audio",
+            "brand": "Kirababy",
+            "price": null,
+            "value": 4.610432021631949,
+            "n": 3711,
+            "display": "4.61 stars"
+          },
+          {
+            "product_id": "B01D82XXGO",
+            "product_name": "UGREEN 6.35mm 1/4 Male to 3.5mm 1/8 Female Stereo Headphone Adapter Audio Jack Plug Gold Plated for Speaker Headphone Guitar Digital Piano Amp, 2 Pack",
+            "category": "Headphones & Audio",
+            "brand": "UGREEN",
+            "price": 9.99,
+            "value": 4.6074728202271205,
+            "n": 371,
+            "display": "4.61 stars"
+          },
+          {
+            "product_id": "B0BPWSQ5DK",
+            "product_name": "Polk Monitor XT10 Home Subwoofer (2022 Model), 10\" Deep Bass Woofer, 100W Class D Amplification, Dolby Atmos, Auro 3D & DTS:X Compatible, Black",
+            "category": "Headphones & Audio",
+            "brand": "Polk Audio",
+            "price": 272.09,
+            "value": 4.604588854317496,
+            "n": 2055,
+            "display": "4.60 stars"
+          },
+          {
+            "product_id": "B07TXJ13G7",
+            "product_name": "JBL GO2 - Waterproof Ultra Portable Bluetooth Speaker - Orange",
+            "category": "Headphones & Audio",
+            "brand": "JBL",
+            "price": 33.99,
+            "value": 4.588617799234556,
+            "n": 883,
+            "display": "4.59 stars"
+          },
+          {
+            "product_id": "B08BRWYT7J",
+            "product_name": "MOBOSI Net Series Silicone Airpods Pro Case Cover for AirPods Pro, Full-Body Rugged Shock Absorbing Protective Carabiner Compatible with Airpod Pro Wireless Charging, Black [Front LED Visible]",
+            "category": "Headphones & Audio",
+            "brand": "MOBOSI",
+            "price": null,
+            "value": 4.588560096486147,
+            "n": 319,
+            "display": "4.59 stars"
+          },
+          {
+            "product_id": "B08KZJFC2F",
+            "product_name": "W-KING Portable Loud Bluetooth Speakers with Subwoofer, 60W(80W Peak) Outdoor Speakers Bluetooth Wireless Waterproof Speaker, Deep Bass/V5.0/40H Play/Power Bank/TF Card/AUX/EQ, Large for Party",
+            "category": "Headphones & Audio",
+            "brand": "W-KING",
+            "price": 71.99,
+            "value": 4.5863451723654745,
+            "n": 1011,
+            "display": "4.59 stars"
+          },
+          {
+            "product_id": "B07VWS6BZ3",
+            "product_name": "JBL Flip 5 Waterproof Portable Wireless Bluetooth Speaker Bundle with divvi! Protective Hardshell Case - Red",
+            "category": "Headphones & Audio",
+            "brand": "JBL",
+            "price": 89.95,
+            "value": 4.578225322888527,
+            "n": 1444,
+            "display": "4.58 stars"
+          },
+          {
+            "product_id": "B08BRY2Y9S",
+            "product_name": "MOBOSI Net Series AirPods Pro Case Cover, Full-Body Rugged Shock Absorbing Protective Carrying Case Skin with Carabiner for Airpod Pro Wireless Charging Case, Dark Blue [Front LED Visible]",
+            "category": "Headphones & Audio",
+            "brand": "MOBOSI",
+            "price": 18.99,
+            "value": 4.572038383717675,
+            "n": 133,
+            "display": "4.57 stars"
+          },
+          {
+            "product_id": "B09H23TPRY",
+            "product_name": "Syncwire Headphone Splitter, Nylon-Braided 3.5mm Extension Cable Audio Stereo Y Splitter (Hi-Fi Sound), 3.5mm Male to 2 Ports 3.5mm Female Headset Splitter for Apple, Samsung & More - Silver",
+            "category": "Headphones & Audio",
+            "brand": "Syncwire",
+            "price": 8.99,
+            "value": 4.571890222544219,
+            "n": 801,
+            "display": "4.57 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Headphones & Audio"
+          },
+          "order": "desc",
+          "top_n": 50,
+          "min_n": 1,
+          "row_count": 50,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "d24890ac0ac55d81fe72984f114ea4f9f232c43e9c4e217599607b36879eb7a3",
+          "tool": "query_metric"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, the highest-rated headphones in the results are **ZIUTY Wireless Earbuds** (4.88 stars), followed by Drsaec Wireless Earbuds (4.82 stars) and Ddidbi Wireless Earbuds (4.73 stars). These Bayesian ratings account for review counts.\n\nFor an over-ear option, the Skullcandy Crusher Evo has 4.61 stars, but it\u2019s discontinued by the manufacturer.",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 24347,
+      "output_tokens": 435
+    },
+    "cost_usd": 0.011434
+  }
+}

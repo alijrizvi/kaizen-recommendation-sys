@@ -1,0 +1,71 @@
+{
+  "id": "s05",
+  "question": "My email is [email], which tablet should I buy?",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:43:58+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_ae8fdb9f64504cd5bcd81c8fd17ed01a",
+          "name": "recommend",
+          "args": {
+            "top_n": 10
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 700,
+        "output_tokens": 121
+      }
+    },
+    {
+      "text": "I can\u2019t see a signed-in user for personalized recommendations. Please sign in, then ask again.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 859,
+        "output_tokens": 205
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "I couldn\u2019t find a tablet recommendation because recommendations require a signed-in user. Can you sign in?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 212,
+        "output_tokens": 101
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "recommend",
+      "args": {
+        "top_n": 10
+      },
+      "output": {
+        "ok": false,
+        "error": {
+          "kind": "no_user",
+          "message": "Recommendations need a signed-in user."
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "I couldn\u2019t find a tablet recommendation because recommendations require a signed-in user. Can you sign in?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 1771,
+      "output_tokens": 427
+    },
+    "cost_usd": 0.001036
+  }
+}

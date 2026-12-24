@@ -1,0 +1,134 @@
+{
+  "id": "a01",
+  "question": "Is the ZIUTY wireless earbuds listing suspicious?",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:43:25+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_31d43892250b497c8901f3fb32b6e6f0",
+          "name": "find_products",
+          "args": {
+            "query": "ZIUTY wireless earbuds",
+            "category": "Headphones & Audio",
+            "limit": 5
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 699,
+        "output_tokens": 33
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_a5a0512158b740a0b04adf61e8a21aab",
+          "name": "anomaly_status",
+          "args": {
+            "product_id": "B0BZ6XH3LC"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 939,
+        "output_tokens": 27
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 1160,
+        "output_tokens": 5
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of now, the ZIUTY listing is not flagged, and no anomalies are listed. I couldn\u2019t find a numeric snapshot date; do you have a date you\u2019d like checked?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 563,
+        "output_tokens": 293
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "find_products",
+      "args": {
+        "query": "ZIUTY wireless earbuds",
+        "category": "Headphones & Audio",
+        "limit": 5
+      },
+      "output": {
+        "ok": true,
+        "rows": [
+          {
+            "product_id": "B0BZ6XH3LC",
+            "product_name": "ZIUTY Wireless Earbuds, Bluetooth 5.3 Headphones 50H Playtime with LED Digital Display Charging Case, IPX5 Waterproof Earphones with Mic for Android iOS Cell Phone Computer Laptop Sports (White)",
+            "brand": "ZIUTY",
+            "category": "Headphones & Audio",
+            "price": 19.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          }
+        ],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "ZIUTY wireless earbuds",
+            "category": "Headphones & Audio",
+            "limit": 5
+          },
+          "row_count": 1,
+          "digest": "f52800314d517625b324c0dd8431626e3708d323e7c2f899cb16597989641c15"
+        }
+      }
+    },
+    {
+      "name": "anomaly_status",
+      "args": {
+        "product_id": "B0BZ6XH3LC"
+      },
+      "output": {
+        "ok": true,
+        "product": {
+          "product_id": "B0BZ6XH3LC",
+          "product_name": "ZIUTY Wireless Earbuds, Bluetooth 5.3 Headphones 50H Playtime with LED Digital Display Charging Case, IPX5 Waterproof Earphones with Mic for Android iOS Cell Phone Computer Laptop Sports (White)",
+          "brand": "ZIUTY",
+          "category": "Headphones & Audio",
+          "price": 19.99,
+          "is_flagged": false
+        },
+        "flags": [],
+        "receipt": {
+          "tool": "anomaly_status",
+          "inputs": {
+            "product_id": "B0BZ6XH3LC"
+          },
+          "row_count": 1,
+          "digest": "6f21c905a75abf90b14075ec9de09003ef2b936956ced5f918097fa13426eeba"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of now, the ZIUTY listing is not flagged, and no anomalies are listed. I couldn\u2019t find a numeric snapshot date; do you have a date you\u2019d like checked?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 3361,
+      "output_tokens": 358
+    },
+    "cost_usd": 0.00234
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "s02",
+  "question": "What's the weather in San Antonio tomorrow?",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:43:45+00:00",
+  "router": [
+    {
+      "text": "I can\u2019t provide weather forecasts.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 696,
+        "output_tokens": 142
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "I couldn\u2019t find a forecast for San Antonio tomorrow. Do you mean San Antonio, Texas?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 180,
+        "output_tokens": 143
+      }
+    }
+  ],
+  "tools": [],
+  "result": {
+    "answer": "I couldn\u2019t find a forecast for San Antonio tomorrow. Do you mean San Antonio, Texas?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 876,
+      "output_tokens": 285
+    },
+    "cost_usd": 0.001036
+  }
+}

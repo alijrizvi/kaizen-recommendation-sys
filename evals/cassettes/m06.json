@@ -1,0 +1,1043 @@
+{
+  "id": "m06",
+  "question": "Are any laptops getting worse ratings recently?",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:41:01+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_c97af18f9c01438684a5784c822ab119",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 696,
+        "output_tokens": 14
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_c2ac79bfba694036a58d0665da49e4fb",
+          "name": "query_metric",
+          "args": {
+            "metric": "rating_trend",
+            "filters": {
+              "category": "Laptops & Accessories"
+            },
+            "order": "asc",
+            "top_n": 10
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2238,
+        "output_tokens": 39
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_6246d56be5644c86978ed6daf2ae5cd7",
+          "name": "query_metric",
+          "args": {
+            "metric": "rating_trend",
+            "filters": {
+              "category": "Laptops & Accessories"
+            },
+            "order": "asc",
+            "top_n": 50
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3594,
+        "output_tokens": 93
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 9664,
+        "output_tokens": 63
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, I couldn\u2019t find any actual laptops in the results\u2014only laptop accessories. For example, the Targus rolling case shows **-2.46 stars** in recent rating change, though small samples can swing. Are you interested in accessories too, or only laptops?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 8971,
+        "output_tokens": 214
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "rating_trend",
+        "filters": {
+          "category": "Laptops & Accessories"
+        },
+        "order": "asc",
+        "top_n": 10
+      },
+      "output": {
+        "ok": true,
+        "metric": "rating_trend",
+        "rows": [
+          {
+            "product_id": "B08QKQT6G8",
+            "product_name": "Targus Rolling Case, Black, 16 inch",
+            "category": "Laptops & Accessories",
+            "brand": "Targus",
+            "price": 81.28,
+            "value": -2.4554263565891468,
+            "n": 6,
+            "display": "-2.46 stars"
+          },
+          {
+            "product_id": "B07YF31LJK",
+            "product_name": "GPG2 ESC Flip Computer Keyboard and Laptop Stand with 3 Adjustable Angles, Fits Most Keyboards, Keyboard not Included",
+            "category": "Laptops & Accessories",
+            "brand": "GPG2",
+            "price": 21.79,
+            "value": -1.841747572815534,
+            "n": 5,
+            "display": "-1.84 stars"
+          },
+          {
+            "product_id": "B078872GWH",
+            "product_name": "CalDigit TS3 Plus Thunderbolt 3 Dock - 85W Charging, 7X USB 3.1 Ports, USB-C Gen 2, DisplayPort, UHS-II SD Card Slot, LAN, Optical Out, for 2016+ MacBook Pro & PC (Silver - 0.7m/2.3ft Cable)",
+            "category": "Laptops & Accessories",
+            "brand": "CalDigit",
+            "price": null,
+            "value": -1.8300970873786406,
+            "n": 11,
+            "display": "-1.83 stars"
+          },
+          {
+            "product_id": "B07ZFJYMF7",
+            "product_name": "Dell 452-BCYT D6000 Universal Dock, Black, Single",
+            "category": "Laptops & Accessories",
+            "brand": "Dell",
+            "price": 233.22,
+            "value": -1.7038216560509554,
+            "n": 6,
+            "display": "-1.70 stars"
+          },
+          {
+            "product_id": "B074P3K3RW",
+            "product_name": "Surface Pro Charger Surface Pro 4 6 Charger, KSW KINGDO 44W 15V 2.58A Power Supply Compatible with Microsoft Surface Pro 3 4 5 6 7 X 8, Laptop 1/2/3 Surface Go 1/2 & Surface Book with Travel Case",
+            "category": "Laptops & Accessories",
+            "brand": "KSW KINGDO",
+            "price": 23.99,
+            "value": -1.5800245098039212,
+            "n": 15,
+            "display": "-1.58 stars"
+          },
+          {
+            "product_id": "B07H3PN7K3",
+            "product_name": "Moclever Laptop Stand for Bed-Multi-Functional Laptop Bed Table Tray w/Internal Cooling Fan & 2 Independent Laptop Stands-Foldable & 3 Different Height Laptop Desk-LED Lamp-4 Port USB,for Home/Office",
+            "category": "Laptops & Accessories",
+            "brand": "Moclever",
+            "price": 45.99,
+            "value": -1.5789052069425904,
+            "n": 7,
+            "display": "-1.58 stars"
+          },
+          {
+            "product_id": "B06X91KGFG",
+            "product_name": "Solo Grand Central Attach\u00e9 Briefcase with Combination Locks, Black",
+            "category": "Laptops & Accessories",
+            "brand": "Solo New York",
+            "price": 60.02,
+            "value": -1.502202643171806,
+            "n": 5,
+            "display": "-1.50 stars"
+          },
+          {
+            "product_id": "B07G57JHYP",
+            "product_name": "Laptop Skin Shop 15 15.6 inch Laptop Notebook Skin Sticker Cover Art Decal Fits 13.3\" 14\" 15.6\" 16\" HP Dell (Free 2 Wrist Pad Included) Others25-1 (Abstract)",
+            "category": "Laptops & Accessories",
+            "brand": "LSS",
+            "price": 12.95,
+            "value": -1.4979879275653922,
+            "n": 14,
+            "display": "-1.50 stars"
+          },
+          {
+            "product_id": "B07YZ7R14N",
+            "product_name": "45W USB-C Chromebook Charger Fit for HP Chromebook 14 14A G5 14-ca061dx 14-ca020nr 14-ca060nr 14-ca043cl 14-ca052wm 14-ca051wm X360 11A 11 G6 EE 11 G1 11-ae051wm 11-ae000",
+            "category": "Laptops & Accessories",
+            "brand": "Derui",
+            "price": 15.99,
+            "value": -1.410408432147563,
+            "n": 22,
+            "display": "-1.41 stars"
+          },
+          {
+            "product_id": "B0BXM1MVWN",
+            "product_name": "KECC Compatible with MacBook Pro 15 inch Case Cover 2016-2019 Release A1990 A1707 with Touch Bar Plastic Hard Shell + Keyboard Cover (Black Fabric)",
+            "category": "Laptops & Accessories",
+            "brand": "KECC",
+            "price": 17.09,
+            "value": -1.4080027655345257,
+            "n": 21,
+            "display": "-1.41 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "rating_trend",
+          "definition_version": "0.2",
+          "formula": "avg_rating_last_90d - avg_rating_before",
+          "unit": "stars_change",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Laptops & Accessories"
+          },
+          "order": "asc",
+          "top_n": 10,
+          "min_n": 5,
+          "row_count": 10,
+          "suppressed_below_min_n": 117,
+          "caveat": "Small recent samples swing; read with n.",
+          "digest": "d32e6390a94c56e54397e6eb9f15f3c56c687ed337bf56b179a2a7ba00f65984",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "rating_trend",
+        "filters": {
+          "category": "Laptops & Accessories"
+        },
+        "order": "asc",
+        "top_n": 50
+      },
+      "output": {
+        "ok": true,
+        "metric": "rating_trend",
+        "rows": [
+          {
+            "product_id": "B08QKQT6G8",
+            "product_name": "Targus Rolling Case, Black, 16 inch",
+            "category": "Laptops & Accessories",
+            "brand": "Targus",
+            "price": 81.28,
+            "value": -2.4554263565891468,
+            "n": 6,
+            "display": "-2.46 stars"
+          },
+          {
+            "product_id": "B07YF31LJK",
+            "product_name": "GPG2 ESC Flip Computer Keyboard and Laptop Stand with 3 Adjustable Angles, Fits Most Keyboards, Keyboard not Included",
+            "category": "Laptops & Accessories",
+            "brand": "GPG2",
+            "price": 21.79,
+            "value": -1.841747572815534,
+            "n": 5,
+            "display": "-1.84 stars"
+          },
+          {
+            "product_id": "B078872GWH",
+            "product_name": "CalDigit TS3 Plus Thunderbolt 3 Dock - 85W Charging, 7X USB 3.1 Ports, USB-C Gen 2, DisplayPort, UHS-II SD Card Slot, LAN, Optical Out, for 2016+ MacBook Pro & PC (Silver - 0.7m/2.3ft Cable)",
+            "category": "Laptops & Accessories",
+            "brand": "CalDigit",
+            "price": null,
+            "value": -1.8300970873786406,
+            "n": 11,
+            "display": "-1.83 stars"
+          },
+          {
+            "product_id": "B07ZFJYMF7",
+            "product_name": "Dell 452-BCYT D6000 Universal Dock, Black, Single",
+            "category": "Laptops & Accessories",
+            "brand": "Dell",
+            "price": 233.22,
+            "value": -1.7038216560509554,
+            "n": 6,
+            "display": "-1.70 stars"
+          },
+          {
+            "product_id": "B074P3K3RW",
+            "product_name": "Surface Pro Charger Surface Pro 4 6 Charger, KSW KINGDO 44W 15V 2.58A Power Supply Compatible with Microsoft Surface Pro 3 4 5 6 7 X 8, Laptop 1/2/3 Surface Go 1/2 & Surface Book with Travel Case",
+            "category": "Laptops & Accessories",
+            "brand": "KSW KINGDO",
+            "price": 23.99,
+            "value": -1.5800245098039212,
+            "n": 15,
+            "display": "-1.58 stars"
+          },
+          {
+            "product_id": "B07H3PN7K3",
+            "product_name": "Moclever Laptop Stand for Bed-Multi-Functional Laptop Bed Table Tray w/Internal Cooling Fan & 2 Independent Laptop Stands-Foldable & 3 Different Height Laptop Desk-LED Lamp-4 Port USB,for Home/Office",
+            "category": "Laptops & Accessories",
+            "brand": "Moclever",
+            "price": 45.99,
+            "value": -1.5789052069425904,
+            "n": 7,
+            "display": "-1.58 stars"
+          },
+          {
+            "product_id": "B06X91KGFG",
+            "product_name": "Solo Grand Central Attach\u00e9 Briefcase with Combination Locks, Black",
+            "category": "Laptops & Accessories",
+            "brand": "Solo New York",
+            "price": 60.02,
+            "value": -1.502202643171806,
+            "n": 5,
+            "display": "-1.50 stars"
+          },
+          {
+            "product_id": "B07G57JHYP",
+            "product_name": "Laptop Skin Shop 15 15.6 inch Laptop Notebook Skin Sticker Cover Art Decal Fits 13.3\" 14\" 15.6\" 16\" HP Dell (Free 2 Wrist Pad Included) Others25-1 (Abstract)",
+            "category": "Laptops & Accessories",
+            "brand": "LSS",
+            "price": 12.95,
+            "value": -1.4979879275653922,
+            "n": 14,
+            "display": "-1.50 stars"
+          },
+          {
+            "product_id": "B07YZ7R14N",
+            "product_name": "45W USB-C Chromebook Charger Fit for HP Chromebook 14 14A G5 14-ca061dx 14-ca020nr 14-ca060nr 14-ca043cl 14-ca052wm 14-ca051wm X360 11A 11 G6 EE 11 G1 11-ae051wm 11-ae000",
+            "category": "Laptops & Accessories",
+            "brand": "Derui",
+            "price": 15.99,
+            "value": -1.410408432147563,
+            "n": 22,
+            "display": "-1.41 stars"
+          },
+          {
+            "product_id": "B0BXM1MVWN",
+            "product_name": "KECC Compatible with MacBook Pro 15 inch Case Cover 2016-2019 Release A1990 A1707 with Touch Bar Plastic Hard Shell + Keyboard Cover (Black Fabric)",
+            "category": "Laptops & Accessories",
+            "brand": "KECC",
+            "price": 17.09,
+            "value": -1.4080027655345257,
+            "n": 21,
+            "display": "-1.41 stars"
+          },
+          {
+            "product_id": "B07DN61G36",
+            "product_name": "Chromebook Charger for Samsung, (UL Safety Certified), Chromebook 2, Chromebook 3, Round Connector, 26W",
+            "category": "Laptops & Accessories",
+            "brand": "Superer",
+            "price": 11.77,
+            "value": -1.354984894259819,
+            "n": 10,
+            "display": "-1.35 stars"
+          },
+          {
+            "product_id": "B0855GZ7PT",
+            "product_name": "Hiearcool Docking Station for MacBook Pro, 4K Triple Display 9 in 2 Laptop Docking Station Compatible for MacBook Pro/Air Thunderbolt 3 Multi-Port Dock USB C Dongle (HDMI PD3.0 SD TF Reader RJ45 USB)",
+            "category": "Laptops & Accessories",
+            "brand": "Hiearcool",
+            "price": null,
+            "value": -1.3498859157851064,
+            "n": 15,
+            "display": "-1.35 stars"
+          },
+          {
+            "product_id": "B09YRQP4YS",
+            "product_name": "Hiearcool Docking Station,11IN1 USB C Docking Station,Dual Monitor Laptop Docking Station USB C Dock for Dell HP Lenovo Universal Docking Station for Office and Work from Home",
+            "category": "Laptops & Accessories",
+            "brand": "Hiearcool",
+            "price": 79.99,
+            "value": -1.266816449835289,
+            "n": 38,
+            "display": "-1.27 stars"
+          },
+          {
+            "product_id": "B01GPY9AOQ",
+            "product_name": "DJW 19.5V 2.31A 45W Ac Adapter/Power Cord Supply for HP Pavilion 11 13 15;HP elitebook Folio 1040 g1;HP Stream 13 11 14;hp touchsmart 11 13 15;hp Spectre ultrabook 13",
+            "category": "Laptops & Accessories",
+            "brand": "DJW",
+            "price": 11.99,
+            "value": -1.23410950283197,
+            "n": 14,
+            "display": "-1.23 stars"
+          },
+          {
+            "product_id": "B00JUINWSA",
+            "product_name": "N5010 3520 N7110 j1knd Dtk Laptop Battery for Dell Inspiron 3420 15r 17r 14r 13r N5110 N4110 N4010 N3010 M5110 M4110 M501 M503 Series, Fits P/n 4t7jn [11.1V 5200mah]",
+            "category": "Laptops & Accessories",
+            "brand": "DTK",
+            "price": 24.5,
+            "value": -1.1843091334894615,
+            "n": 10,
+            "display": "-1.18 stars"
+          },
+          {
+            "product_id": "B01ARH416Y",
+            "product_name": "19.5V 3.33A AC Adapter Charger for HP 15-F009WM 15-F023WM 15-F039WM 15-F059WM 15-g073nr F9H92UA 15-g074nr Laptop 4.5/3.0mm Power Supply with Cord",
+            "category": "Laptops & Accessories",
+            "brand": "ELECBRAiN",
+            "price": 10.99,
+            "value": -1.1681394207167402,
+            "n": 7,
+            "display": "-1.17 stars"
+          },
+          {
+            "product_id": "B072VYSCDN",
+            "product_name": "90W AC Adapter Laptop Charger for HP Envy Touchsmart Sleekbook 15 17 M6 M7 Series HP Pavilion 11 14 15 17, HP Stream 11 13 14, HP Elitebook Folio 1040, HP Spectre X360 13 15 Power Supply Cord",
+            "category": "Laptops & Accessories",
+            "brand": "ANTIEE",
+            "price": 13.89,
+            "value": -1.1644131530522444,
+            "n": 29,
+            "display": "-1.16 stars"
+          },
+          {
+            "product_id": "B097PTBB5V",
+            "product_name": "Mac Book Pro Charger - 118W USB C Charger Power Adapter Compatible with MacBook Pro 16, 15, 14, 13 Inch, MacBook Air 13 Inch, iPad Pro, Included 7.2ft USB C to C Cable",
+            "category": "Laptops & Accessories",
+            "brand": "ixcv",
+            "price": 37.99,
+            "value": -1.145261331598352,
+            "n": 53,
+            "display": "-1.15 stars"
+          },
+          {
+            "product_id": "B08Y929JZN",
+            "product_name": "Lamicall Swivel Laptop Stand, Laptop Riser - [360-Rotating] Ergonomic Aluminum Computer Desk Holder Compatible with MacBook, Air, Pro, Dell XPS, HP and More 10\" - 17.3\" Notebook - Sliver",
+            "category": "Laptops & Accessories",
+            "brand": "Lamicall",
+            "price": 34.99,
+            "value": -1.0864674868189805,
+            "n": 10,
+            "display": "-1.09 stars"
+          },
+          {
+            "product_id": "B0825GXXR4",
+            "product_name": "Laptop Tote Purse Large, Business Women Work Bag Teacher Tote Bag Many Pockets",
+            "category": "Laptops & Accessories",
+            "brand": "Heyrtz",
+            "price": null,
+            "value": -1.0656167979002622,
+            "n": 6,
+            "display": "-1.07 stars"
+          },
+          {
+            "product_id": "B08HRLQNY3",
+            "product_name": "Mancro Laptop Backpack for Travel, 15.6 in Anti-Theft Business Backpack for Men Women with USB Charging Port & Lock, Gifts for Men Women, Water Resistant Travel Computer Bag Daypack, Grey",
+            "category": "Laptops & Accessories",
+            "brand": "Mancro",
+            "price": 21.99,
+            "value": -1.0543654657578712,
+            "n": 36,
+            "display": "-1.05 stars"
+          },
+          {
+            "product_id": "B09DCFC9HM",
+            "product_name": "KECC Compatible with MacBook Pro 13 inch Case 2016-2020 Release A2159 A1989 A1706 A1708 Touch Bar Plastic Hard Shell + Keyboard Cover + Sleeve + Screen Protector (Baby\u00a0Pink\u00a0Sparkling)",
+            "category": "Laptops & Accessories",
+            "brand": "KECC",
+            "price": 29.99,
+            "value": -1.044264507422402,
+            "n": 15,
+            "display": "-1.04 stars"
+          },
+          {
+            "product_id": "B08157Z8T7",
+            "product_name": "IBENZER Compatible with New MacBook Air 13 inch Case 2022 2021 2020 M1 A2337 A2179 A1932, Plastic Hard Shell Case with Keyboard Cover for Mac Retina Display with Touch ID, Ultra Purple, MMA-T13UAPU+1",
+            "category": "Laptops & Accessories",
+            "brand": "IBENZER",
+            "price": 17.99,
+            "value": -1.001176176176176,
+            "n": 37,
+            "display": "-1.00 stars"
+          },
+          {
+            "product_id": "B09ZHSG1XT",
+            "product_name": "MacBook Pro Docking Station Dual Monitor MacBook Pro HDMI Adapter,12 in 1 USB C Adapters for MacBook Pro Air Mac HDMI Dock Dongle Dual USB C to Dual HDMI DP Ethernet AUX 4USB SD/TF100W PD",
+            "category": "Laptops & Accessories",
+            "brand": "MOKiN",
+            "price": 65.89,
+            "value": -0.9453253464881373,
+            "n": 43,
+            "display": "-0.95 stars"
+          },
+          {
+            "product_id": "B075Y6SRMG",
+            "product_name": "Lenovo Casual Laptop Backpack B210 - 15.6 inch - Padded Laptop/Tablet Compartment - Durable and Water-Repellent Fabric - Lightweight - Grey",
+            "category": "Laptops & Accessories",
+            "brand": "Lenovo",
+            "price": 15.49,
+            "value": -0.943807339449541,
+            "n": 8,
+            "display": "-0.94 stars"
+          },
+          {
+            "product_id": "B0BTZDHJXY",
+            "product_name": "KECC Compatible with MacBook Air 13 inch Case 2022 2021 2020 2019 2018 Release A2337 M1 A2179 A1932 Retina Display + Touch ID Protective Plastic Hard Shell (Blue)",
+            "category": "Laptops & Accessories",
+            "brand": "KECC",
+            "price": 17.99,
+            "value": -0.9354456299170173,
+            "n": 9,
+            "display": "-0.94 stars"
+          },
+          {
+            "product_id": "B073ZBP9RB",
+            "product_name": "RUBAN Case Compatible with MacBook Pro 13 inch 2012 2011 2010 2009 Release A1278, Plastic Hard Case Shell and Keyboard Cover for Older Version MacBook Pro 13 Inch with CD-ROM - Green",
+            "category": "Laptops & Accessories",
+            "brand": "RUBAN",
+            "price": 14.99,
+            "value": -0.9296424452133789,
+            "n": 6,
+            "display": "-0.93 stars"
+          },
+          {
+            "product_id": "B07QP99FX3",
+            "product_name": "ProCase MacBook Air 13 Inch Case 2020 2019 2018 Release A2337 M1 A2179 A1932, Heavy Duty Slim Hard Shell Protective Cover with Fold Kickstand for MacBook Air 13 Retina with Touch ID -Black",
+            "category": "Laptops & Accessories",
+            "brand": "ProCase",
+            "price": 29.99,
+            "value": -0.9077167859984088,
+            "n": 6,
+            "display": "-0.91 stars"
+          },
+          {
+            "product_id": "B0BKJTGLN6",
+            "product_name": "Vinyl Tattoo Stickers Pack 50 Pcs Suitcase Tattoo Stickers Vinyl Tattoo Decals for Laptop Bumper Helmet Ipad Car Luggage Water Bottle",
+            "category": "Laptops & Accessories",
+            "brand": "HHOCN",
+            "price": 6.99,
+            "value": -0.8775692582663095,
+            "n": 6,
+            "display": "-0.88 stars"
+          },
+          {
+            "product_id": "B09R3Z5BPQ",
+            "product_name": "Extra Wide Adjustable Laptop Stand with Cooling Fan & Mouse Pad for 17 Inch Computer, Portable Ergonomic Lap Desk for Bed Sofa Couch Office (Aluminum Table Tray: 19\", Black)",
+            "category": "Laptops & Accessories",
+            "brand": "Armyte",
+            "price": 39.99,
+            "value": -0.8673326323168595,
+            "n": 9,
+            "display": "-0.87 stars"
+          },
+          {
+            "product_id": "B0C4RM5Y3G",
+            "product_name": "Kuzy Compatible with MacBook Air 13 inch Case 2020 2021 2018 MacBook Air M1 Case Hard Shell MacBook Air 2020 Case Cover A2337 MacBook Air Case A2179 A1932 Laptop Case MacBook Air 13 inch, Black",
+            "category": "Laptops & Accessories",
+            "brand": "Kuzy",
+            "price": 25.99,
+            "value": -0.8540197461212977,
+            "n": 6,
+            "display": "-0.85 stars"
+          },
+          {
+            "product_id": "B0CB3NLJM1",
+            "product_name": "Docking Station USB C to Dual HDMI Adapter, MOKiN USB C Hub Dual HDMI Monitors for Windows,USB C Adapter with Dual HDMI,3 USB Port,PD Compatible for Dell XPS 13/15, Lenovo Yoga,etc",
+            "category": "Laptops & Accessories",
+            "brand": "MOKiN",
+            "price": 27.19,
+            "value": -0.8540053908355798,
+            "n": 106,
+            "display": "-0.85 stars"
+          },
+          {
+            "product_id": "B07RV7GB8R",
+            "product_name": "HumanCentric Vertical Laptop Stand for Desks (Space Gray) | Adjustable Holder to Dock Apple MacBook, MacBook Pro, and Other Laptops to Organize Work & Home Office",
+            "category": "Laptops & Accessories",
+            "brand": "HumanCentric",
+            "price": 34.99,
+            "value": -0.8534927969556945,
+            "n": 26,
+            "display": "-0.85 stars"
+          },
+          {
+            "product_id": "B0BVT19J7H",
+            "product_name": "Dell USB 3.0 Ultra HD/4K Triple Display Docking Station (D3100), Black",
+            "category": "Laptops & Accessories",
+            "brand": "Dell",
+            "price": 137.99,
+            "value": -0.8227777777777776,
+            "n": 16,
+            "display": "-0.82 stars"
+          },
+          {
+            "product_id": "B0CD3TKTQG",
+            "product_name": "YOREPEK Laptop Backpack for Men, Large 17 Inch Durable Travel Backpack Water Resistant, Airline Approved Computer Bag with USB Charging Port, Anti Theft Bag for College Business Work, Black",
+            "category": "Laptops & Accessories",
+            "brand": "YOREPEK",
+            "price": 33.99,
+            "value": -0.822222222222222,
+            "n": 9,
+            "display": "-0.82 stars"
+          },
+          {
+            "product_id": "B07X92YR8W",
+            "product_name": "ECOSUSI Backpack for Women Briefcase Messenger Laptop Bag Vegan Leather Satchel Work Bags Fits 15.6 inch Laptops, Purple",
+            "category": "Laptops & Accessories",
+            "brand": "ECOSUSI",
+            "price": 59.99,
+            "value": -0.8165051578618319,
+            "n": 14,
+            "display": "-0.82 stars"
+          },
+          {
+            "product_id": "B09YLP469Z",
+            "product_name": "VAESIDA for MacBook Pro 13 Inch Case 2016-2019, Mac Cover & Keyboard Cover & Screen Protector ONLY for Mac Pro 13 Inch (Model A2159/A1706/A1708/A1989, Release 2016-2019), Colorful Giraffe",
+            "category": "Laptops & Accessories",
+            "brand": "VAESIDA",
+            "price": 16.88,
+            "value": -0.8158256430394659,
+            "n": 11,
+            "display": "-0.82 stars"
+          },
+          {
+            "product_id": "B07FMTD1NJ",
+            "product_name": "DOMISO 14 Inch Waterproof Laptop Bag Canvas with USB Charging Port Headphone Hole for 14\" Laptops/Apple/Acer Chromebook 14 / HP Pavilion 14 Stream 14 / Lenovo/Dell/MSI, Blue Zipper",
+            "category": "Laptops & Accessories",
+            "brand": "DOMISO",
+            "price": 17.99,
+            "value": -0.8012526096033401,
+            "n": 5,
+            "display": "-0.80 stars"
+          },
+          {
+            "product_id": "B0BN1LF4PS",
+            "product_name": "USB C to Dual HDMI Adapter, USB C Docking Station Dual Monitors for Windows,USB C Adapter with Dual HDMI,3 USB Port,SD/TF, PD Port Compatible for Dell XPS 13/15, Lenovo Yoga,etc",
+            "category": "Laptops & Accessories",
+            "brand": "MOKiN",
+            "price": 39.99,
+            "value": -0.7965139052095576,
+            "n": 23,
+            "display": "-0.80 stars"
+          },
+          {
+            "product_id": "B0BC8JN2V8",
+            "product_name": "USB C Docking Station Dual Monitor HDMI for Dell HP, Laptop Docking Station Type USB C Hub Multiport Adapter Thunderbolt 3 USB-C Dongle to 2 HDMI 4K,DP,Ethernet,4 USB,PD,SD/TF,Audio for Lenovo,Surface",
+            "category": "Laptops & Accessories",
+            "brand": "ZMUIPNG",
+            "price": 66.99,
+            "value": -0.7848538193365782,
+            "n": 29,
+            "display": "-0.78 stars"
+          },
+          {
+            "product_id": "B01MRFLWWE",
+            "product_name": "Belker 45w 65w Universal Laptop Charger Ac Power Adapter for Hp Dell Acer Asus Lenovo IBM Toshiba Compaq Samsung Sony Fujitsu Notebook Ultrabook",
+            "category": "Laptops & Accessories",
+            "brand": "Belker",
+            "price": 19.9,
+            "value": -0.7816265060240966,
+            "n": 8,
+            "display": "-0.78 stars"
+          },
+          {
+            "product_id": "B085Q1HQ4J",
+            "product_name": "Canvas Backpack for Men Women, Vintage Rucksack Fits Most 15.6 Inch Laptop, Bookbag with USB Charging Port, Brown",
+            "category": "Laptops & Accessories",
+            "brand": "Modoker",
+            "price": 46.99,
+            "value": -0.7675438596491224,
+            "n": 14,
+            "display": "-0.77 stars"
+          },
+          {
+            "product_id": "B07Q4RJMWQ",
+            "product_name": "Charger for Asus Laptop, (Safety Certified by UL), Round Power Connector, 65W, 45W, 33W",
+            "category": "Laptops & Accessories",
+            "brand": "Dexpt",
+            "price": 18.99,
+            "value": -0.7658333333333336,
+            "n": 25,
+            "display": "-0.77 stars"
+          },
+          {
+            "product_id": "B075Y72PHZ",
+            "product_name": "Lenovo Laptop Backpack B210, 15.6-Inch Laptop/Tablet, Durable, Water-Repellent, Lightweight, Clean Design, Sleek for Travel, Business Casual or College, GX40Q17225, Black Casual Backpack- Black",
+            "category": "Laptops & Accessories",
+            "brand": "Lenovo",
+            "price": 16.43,
+            "value": -0.7654972302822478,
+            "n": 34,
+            "display": "-0.77 stars"
+          },
+          {
+            "product_id": "B07FY19B4Q",
+            "product_name": "Messenger Bag for Laptop Vintage Canvas Leather Crossbody Satchel Shoulder Computer Bag Travel Office Messenger Bag",
+            "category": "Laptops & Accessories",
+            "brand": "GEARONIC",
+            "price": 35.99,
+            "value": -0.7615101289134443,
+            "n": 15,
+            "display": "-0.76 stars"
+          },
+          {
+            "product_id": "B01N68HI9S",
+            "product_name": "Supershieldz (3 Pack) Designed for MacBook Pro 13 inch (2016-2022 / M1, M2) Touch Bar Screen Protector, Anti Glare and Anti Fingerprint (Matte) Shield",
+            "category": "Laptops & Accessories",
+            "brand": "Supershieldz",
+            "price": 10.99,
+            "value": -0.7592760180995475,
+            "n": 17,
+            "display": "-0.76 stars"
+          },
+          {
+            "product_id": "B0C2NDRLJM",
+            "product_name": "Baseus 17-in-1 USB C Docking Station to Cast on 3 Monitors with 100W PD USB-C Port, 4K HDMI*3, USB 3.0 * 5, LAN, SD/TF Cards Reader, Audio Port for Windows, Mac Laptop",
+            "category": "Laptops & Accessories",
+            "brand": "Baseus",
+            "price": 119.99,
+            "value": -0.7529752822703693,
+            "n": 29,
+            "display": "-0.75 stars"
+          },
+          {
+            "product_id": "B06XW7T3WD",
+            "product_name": "Hseok Laptop Sleeve 15 15.6 16 Inch Case Briefcase, Compatible MacBook Pro 16 15.4 inch, Surface Book 2/1 15 inch Spill-Resistant Handbag for Most Popular 15-16 inch Notebooks, Deep Black",
+            "category": "Laptops & Accessories",
+            "brand": "Hseok",
+            "price": 17.99,
+            "value": -0.7274305555555558,
+            "n": 9,
+            "display": "-0.73 stars"
+          },
+          {
+            "product_id": "B0811FZRDW",
+            "product_name": "Hethrone Laptop Backpack for Women, 15.6 Inch Backpack for Work Travel Backpack with USB Port College Casual Daypack",
+            "category": "Laptops & Accessories",
+            "brand": "Hethrone",
+            "price": null,
+            "value": -0.7222222222222223,
+            "n": 5,
+            "display": "-0.72 stars"
+          },
+          {
+            "product_id": "B0BSR78VN3",
+            "product_name": "KECC Compatible with MacBook Pro 13 inch Case 2019-2016 with Touch Bar A2159 A1989 A1706 A1708 Protective Plastic Hard Shell + Keyboard Cover + Sleeve Plastic (Purple Flower)",
+            "category": "Laptops & Accessories",
+            "brand": "KECC",
+            "price": 27.99,
+            "value": -0.7098265895953761,
+            "n": 5,
+            "display": "-0.71 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "rating_trend",
+          "definition_version": "0.2",
+          "formula": "avg_rating_last_90d - avg_rating_before",
+          "unit": "stars_change",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Laptops & Accessories"
+          },
+          "order": "asc",
+          "top_n": 50,
+          "min_n": 5,
+          "row_count": 50,
+          "suppressed_below_min_n": 117,
+          "caveat": "Small recent samples swing; read with n.",
+          "digest": "aa2c4d35d83da1d9fc00246c54b4ad733ce307e0429ffa12a9519c255d575d96",
+          "tool": "query_metric"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, I couldn\u2019t find any actual laptops in the results\u2014only laptop accessories. For example, the Targus rolling case shows **-2.46 stars** in recent rating change, though small samples can swing. Are you interested in accessories too, or only laptops?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 25163,
+      "output_tokens": 423
+    },
+    "cost_usd": 0.011765
+  }
+}

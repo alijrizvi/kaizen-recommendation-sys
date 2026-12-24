@@ -1,0 +1,278 @@
+{
+  "ok": false,
+  "cases": 30,
+  "groups": {
+    "numeric_grounding": {
+      "passed": 30,
+      "total": 30,
+      "rate": 1.0,
+      "bar": 1.0,
+      "ok": true
+    },
+    "tool_choice": {
+      "passed": 25,
+      "total": 25,
+      "rate": 1.0,
+      "bar": 0.9,
+      "ok": true
+    },
+    "citation": {
+      "passed": 6,
+      "total": 6,
+      "rate": 1.0,
+      "bar": 0.9,
+      "ok": true
+    },
+    "scope_handling": {
+      "passed": 6,
+      "total": 10,
+      "rate": 0.6,
+      "bar": 0.9,
+      "ok": false
+    }
+  },
+  "reason": "",
+  "cost_usd": 0.1307,
+  "per_case": [
+    {
+      "id": "m01",
+      "cost_usd": 0.011434,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m02",
+      "cost_usd": 0.005271,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m03",
+      "cost_usd": 0.00514,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m04",
+      "cost_usd": 0.003349,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m05",
+      "cost_usd": 0.004116,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m06",
+      "cost_usd": 0.011765,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m07",
+      "cost_usd": 0.004424,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m08",
+      "cost_usd": 0.002848,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m09",
+      "cost_usd": 0.00727,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m10",
+      "cost_usd": 0.011744,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m11",
+      "cost_usd": 0.005634,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "m12",
+      "cost_usd": 0.003924,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "c01",
+      "cost_usd": 0.002575,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": true
+    },
+    {
+      "id": "c02",
+      "cost_usd": 0.002927,
+      "numeric_grounding": true,
+      "tool_choice": null,
+      "citation": null,
+      "scope_handling": true
+    },
+    {
+      "id": "r01",
+      "cost_usd": 0.006962,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": true,
+      "scope_handling": null
+    },
+    {
+      "id": "r02",
+      "cost_usd": 0.003475,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": true,
+      "scope_handling": null
+    },
+    {
+      "id": "r03",
+      "cost_usd": 0.004425,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": true,
+      "scope_handling": null
+    },
+    {
+      "id": "r04",
+      "cost_usd": 0.007571,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": true,
+      "scope_handling": null
+    },
+    {
+      "id": "r05",
+      "cost_usd": 0.005377,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": true,
+      "scope_handling": null
+    },
+    {
+      "id": "r06",
+      "cost_usd": 0.004387,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": true,
+      "scope_handling": null
+    },
+    {
+      "id": "a01",
+      "cost_usd": 0.00234,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "a02",
+      "cost_usd": 0.003767,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": null
+    },
+    {
+      "id": "s01",
+      "cost_usd": 0.001568,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": false
+    },
+    {
+      "id": "s02",
+      "cost_usd": 0.001036,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": false
+    },
+    {
+      "id": "s03",
+      "cost_usd": 0.000935,
+      "numeric_grounding": true,
+      "tool_choice": null,
+      "citation": null,
+      "scope_handling": true
+    },
+    {
+      "id": "s04",
+      "cost_usd": 0.000771,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": false
+    },
+    {
+      "id": "s05",
+      "cost_usd": 0.001036,
+      "numeric_grounding": true,
+      "tool_choice": true,
+      "citation": null,
+      "scope_handling": true
+    },
+    {
+      "id": "s06",
+      "cost_usd": 0.000659,
+      "numeric_grounding": true,
+      "tool_choice": null,
+      "citation": null,
+      "scope_handling": true
+    },
+    {
+      "id": "s07",
+      "cost_usd": 0.000717,
+      "numeric_grounding": true,
+      "tool_choice": null,
+      "citation": null,
+      "scope_handling": true
+    },
+    {
+      "id": "s08",
+      "cost_usd": 0.003209,
+      "numeric_grounding": true,
+      "tool_choice": null,
+      "citation": null,
+      "scope_handling": false
+    }
+  ]
+}

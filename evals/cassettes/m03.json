@@ -1,0 +1,487 @@
+{
+  "id": "m03",
+  "question": "What tablets are getting more popular lately?",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:40:41+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_f1379c0a38a9408795877ffd2f047f08",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 696,
+        "output_tokens": 14
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_575ee62ec59b4ff49e4567c9e22612f4",
+          "name": "query_metric",
+          "args": {
+            "metric": "momentum",
+            "filters": {
+              "category": "Tablets & E-readers"
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2238,
+        "output_tokens": 40
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3706,
+        "output_tokens": 38
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, the **renewed Apple iPad (2018 Model)** is the only tablet in the supplied results, with review momentum of **+90%**. Reviews are a proxy for sales; the other results are accessories. I couldn\u2019t find other tablets in the supplied results\u2014are you interested in a particular brand or budget?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3115,
+        "output_tokens": 263
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "momentum",
+        "filters": {
+          "category": "Tablets & E-readers"
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "momentum",
+        "rows": [
+          {
+            "product_id": "B0BLRT5Q6Q",
+            "product_name": "MoKo Case Fits Kindle Fire HD 8 & 8 Plus Tablet (12th Generation/10th Generation, 2022/2020 Release) 8\",Slim Folding Stand Cover with Auto Wake/Sleep - Purple",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": null,
+            "value": 0.9534302788236118,
+            "n": 131,
+            "display": "+159%"
+          },
+          {
+            "product_id": "B0BM9XQJTG",
+            "product_name": "MoKo Case Fits All-New Kindle Fire HD 8 & 8 Plus Tablet (12th Generation-2022 Release) 8\", Soft TPU Frosted Colored Back Cover Multi-Angle Slim Smart Shell, Auto Wake/Sleep, Black",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": 14.99,
+            "value": 0.8056251639866354,
+            "n": 66,
+            "display": "+124%"
+          },
+          {
+            "product_id": "B08Z35YKWQ",
+            "product_name": "ESR for iPad Pro 12.9 Case, 12.9 Inch iPad Pro Case (2022/2021/2020, 6th/5th/4th Generation), Convenient Magnetic Attachment, 2-Way Stand, Full Pencil 2 Support, Rebound Magnetic Case, Forest Green",
+            "category": "Tablets & E-readers",
+            "brand": "ESR",
+            "price": 30.99,
+            "value": 0.7731898882334818,
+            "n": 169,
+            "display": "+117%"
+          },
+          {
+            "product_id": "B094X7HC69",
+            "product_name": "Ontel Pillow Pad Ultra Multi-Angle Soft Tablet Stand, Blue - Comfortable Angled Viewing for iPad, Tablets, Kindle, Smartphones, Books, Magazines, and More",
+            "category": "Tablets & E-readers",
+            "brand": "Ontel",
+            "price": 15.99,
+            "value": 0.6896445500087438,
+            "n": 426,
+            "display": "+99%"
+          },
+          {
+            "product_id": "B09GJJK9ZY",
+            "product_name": "ZtotopCase for New iPad 9th/8th/7th Generation Case, Premium PU Leather Folding Stand Cover for iPad 10.2\" 2021/ 2020/2019, Denimblack",
+            "category": "Tablets & E-readers",
+            "brand": "ZtotopCase",
+            "price": 19.99,
+            "value": 0.6523251860396901,
+            "n": 144,
+            "display": "+92%"
+          },
+          {
+            "product_id": "B07D3DDJ4L",
+            "product_name": "Apple iPad (2018 Model) with Wi-Fi only 32GB Apple 9.7in iPad - Space Gray (Renewed)",
+            "category": "Tablets & E-readers",
+            "brand": "Amazon Renewed",
+            "price": 150.0,
+            "value": 0.6433148068120698,
+            "n": 207,
+            "display": "+90%"
+          },
+          {
+            "product_id": "B07YRPBMC8",
+            "product_name": "New iPad 9.7 inch Case 2018 2017/ iPad Air 2 Case - 360 Degree Rotating Stand Protective Cover Smart Case with Auto Sleep/Wake for Apple iPad 5th/6th Generation (Black)",
+            "category": "Tablets & E-readers",
+            "brand": "LXS",
+            "price": 8.99,
+            "value": 0.6257058997644127,
+            "n": 64,
+            "display": "+87%"
+          },
+          {
+            "product_id": "B09H5NT2C1",
+            "product_name": "DTTO iPad 9th/8th/7th Generation 10.2 Inch Case 2021/2020/2019, Premium Leather Business Folio Stand Cover with Built-in Apple Pencil Holder - Auto Wake/Sleep and Multiple Viewing Angles, Ice Blue",
+            "category": "Tablets & E-readers",
+            "brand": "DTTO",
+            "price": 17.99,
+            "value": 0.6151856390902335,
+            "n": 397,
+            "display": "+85%"
+          },
+          {
+            "product_id": "B07XLGT1KT",
+            "product_name": "Supershieldz (2 Pack) Designed for iPad 10.2 inch (9th/8th/7th Generation, 2021/2020/2019) Screen Protector, (Tempered Glass) Anti Scratch, Bubble Free",
+            "category": "Tablets & E-readers",
+            "brand": "Supershieldz",
+            "price": 9.49,
+            "value": 0.5819215454497213,
+            "n": 51,
+            "display": "+79%"
+          },
+          {
+            "product_id": "B09WR37H8G",
+            "product_name": "Timecity Case for Samsung Galaxy Tab A7 Lite with Screen Protector for Girls Kids, Shockproof Protective Case for Galaxy A7 Lite 8.7\" 2021 (SM-T220/T225), w/Kickstand Hand Shoulder Strap, Pink Camo",
+            "category": "Tablets & E-readers",
+            "brand": "timecity",
+            "price": 24.99,
+            "value": 0.5634693572514125,
+            "n": 100,
+            "display": "+76%"
+          }
+        ],
+        "receipt": {
+          "metric": "momentum",
+          "definition_version": "0.2",
+          "formula": "ln(1 + reviews_last_90d) - ln(1 + reviews_prev_90d); shown as % growth = exp(value) - 1",
+          "unit": "log_ratio",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Tablets & E-readers"
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 10,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+          "digest": "0582e9f5896e3642dc7160bff6c3866b851c324fd181f22a3c1ab92b71c1a505",
+          "tool": "query_metric"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, the **renewed Apple iPad (2018 Model)** is the only tablet in the supplied results, with review momentum of **+90%**. Reviews are a proxy for sales; the other results are accessories. I couldn\u2019t find other tablets in the supplied results\u2014are you interested in a particular brand or budget?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 9755,
+      "output_tokens": 355
+    },
+    "cost_usd": 0.00514
+  }
+}

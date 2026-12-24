@@ -1,0 +1,817 @@
+{
+  "id": "m09",
+  "question": "Find me a cheap but well-rated pair of headphones.",
+  "fingerprint": "21aa002b50bdaf01",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T20:41:19+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_72703b6ea71941dea030a83d28df790d",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 699,
+        "output_tokens": 41
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_f10oTtrK28uuc84J9nvOdDWj",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "category": "Headphones & Audio",
+              "price_tier": "budget"
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        },
+        {
+          "id": "call_yopQnp8IOuq2feaTSVrUSZ71",
+          "name": "query_metric",
+          "args": {
+            "metric": "price_percentile_in_category",
+            "filters": {
+              "category": "Headphones & Audio",
+              "price_tier": "budget"
+            },
+            "top_n": 10,
+            "order": "asc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2268,
+        "output_tokens": 133
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_1SC4JT3svF4lpA2e66jd4Gk4",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "product_id": "B07HH6X34D"
+            },
+            "top_n": 1
+          }
+        },
+        {
+          "id": "call_GmLowswEJHOd6VahTVfj1Usv",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "product_id": "B08Y18HY3F"
+            },
+            "top_n": 1
+          }
+        },
+        {
+          "id": "call_0BBFhT4H71KiF1u5P3aqJu8w",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "product_id": "B0B9FKKTX6"
+            },
+            "top_n": 1
+          }
+        },
+        {
+          "id": "call_vhQcvTwpCQv2PS4qt6DNHitY",
+          "name": "query_metric",
+          "args": {
+            "metric": "price_percentile_in_category",
+            "filters": {
+              "product_id": "B0B9FKKTX6"
+            },
+            "top_n": 1
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 4993,
+        "output_tokens": 254
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "I recommend the **Ddidbi wireless earbuds**, a budget-tier pick. Their review-adjusted rating is **4.73 stars** as of 2022-12-31.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 5185,
+        "output_tokens": 215
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "category": "Headphones & Audio",
+          "price_tier": "budget"
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [
+          {
+            "product_id": "B08XQCX7FS",
+            "product_name": "Lamicall Headphone Stand, Desktop Headset Holder - Desk Earphone Stand, for All Headsets Such as Airpods Max, HyperX Gaming Headphones, Beats/Sony/Sennheiser Music Headphones - Black",
+            "category": "Headphones & Audio",
+            "brand": "Lamicall",
+            "price": 15.99,
+            "value": 4.8370731006328604,
+            "n": 1100,
+            "display": "4.84 stars"
+          },
+          {
+            "product_id": "B07RYNFR2B",
+            "product_name": "AirPods Case, Full Protective Silicone AirPods Accessories Cover Compatible with Apple AirPods 1&2 Wireless and Wired Charging Case(Front LED Visible),Matcha",
+            "category": "Headphones & Audio",
+            "brand": "SATLITOG",
+            "price": 10.99,
+            "value": 4.795454377133899,
+            "n": 5057,
+            "display": "4.80 stars"
+          },
+          {
+            "product_id": "B0B9FKKTX6",
+            "product_name": "Wireless Earbud, Bluetooth 5.3 Headphones with ENC HD Mic, Bluetooth Earphones with Deep Bass, Bluetooth Earbud in Ear Noise Cancelling, 40H Wireless Headphones IP7 Waterproof Ear Buds[2022 Upgrade]",
+            "category": "Headphones & Audio",
+            "brand": "Ddidbi",
+            "price": 16.99,
+            "value": 4.732441690194442,
+            "n": 591,
+            "display": "4.73 stars"
+          },
+          {
+            "product_id": "B07Q12TXD8",
+            "product_name": "SATLITOG AirPods Case Cover with Secure Lock Keychain, Protective Silicone Cover Compatible with Apple AirPods 2nd & 1st Charging Case - Denim Blue",
+            "category": "Headphones & Audio",
+            "brand": "SATLITOG",
+            "price": 8.95,
+            "value": 4.7285062250902445,
+            "n": 5341,
+            "display": "4.73 stars"
+          },
+          {
+            "product_id": "B081J3BB63",
+            "product_name": "ATUAT AirPods Pro 1st/2nd Generation Case Cover, Protective Silicone Skin Accessories with Keychain for Women Men for Apple AirPods Pro 2019/2022 Charging Case,Front LED Visible-Royal Blue",
+            "category": "Headphones & Audio",
+            "brand": "ATUAT",
+            "price": 10.99,
+            "value": 4.688959583826201,
+            "n": 5476,
+            "display": "4.69 stars"
+          },
+          {
+            "product_id": "B08DJ24VMB",
+            "product_name": "Filoto Case for Airpods, Airpod Case Cover for Apple Airpods 2&1 Charging Case, Cute Air Pods Silicone Protective Accessories Cases/Keychain/Pompom/Strap, Best Gift for Girls and Women, Fuchsia Pink",
+            "category": "Headphones & Audio",
+            "brand": "Filoto",
+            "price": 9.99,
+            "value": 4.677642028755734,
+            "n": 5221,
+            "display": "4.68 stars"
+          },
+          {
+            "product_id": "B0B787CN26",
+            "product_name": "14AWG Speaker Wire, GearIT Pro Series 14 AWG Gauge Speaker Wire Cable (50 Feet / 15.24 Meters) Great Use for Home Theater Speakers and Car Speakers Black",
+            "category": "Headphones & Audio",
+            "brand": "GearIT",
+            "price": 15.99,
+            "value": 4.669793946011834,
+            "n": 893,
+            "display": "4.67 stars"
+          },
+          {
+            "product_id": "B08RCKF5TT",
+            "product_name": "elago AW5 Compatible with AirPods Case 1 & 2, Classic Game Player Design Case with Keychain, Durable Silicone Construction (Sand Pink) [US Patent Registered]",
+            "category": "Headphones & Audio",
+            "brand": "elago",
+            "price": 14.99,
+            "value": 4.644217879313871,
+            "n": 521,
+            "display": "4.64 stars"
+          },
+          {
+            "product_id": "B093C6DW8H",
+            "product_name": "Airpod Case AIRSPO Airpods Case Cover for Apple AirPods 2&1 Cute Airpod Case for Girls Silicone Protective Skin Airpods Accessories with Keychain (Black/Cow)",
+            "category": "Headphones & Audio",
+            "brand": "AIRSPO",
+            "price": 9.99,
+            "value": 4.640145955339885,
+            "n": 815,
+            "display": "4.64 stars"
+          },
+          {
+            "product_id": "B0837LQP49",
+            "product_name": "Professional Earpads Cushions for Bose Headphones, Replacement Ear Pads for Bose QuietComfort 15 QC15 QC25 QC2 QC35/Ae2 Ae2i Ae2w/SoundTrue & SoundLink Around-Ear Series",
+            "category": "Headphones & Audio",
+            "brand": "SoloWIT",
+            "price": 16.75,
+            "value": 4.613284180445031,
+            "n": 2112,
+            "display": "4.61 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Headphones & Audio",
+            "price_tier": "budget"
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "56a17afb4a0ad731eb5302cb2f84e790fbfcc7d44640ba9e6c7986a63134fa3c",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "price_percentile_in_category",
+        "filters": {
+          "category": "Headphones & Audio",
+          "price_tier": "budget"
+        },
+        "top_n": 10,
+        "order": "asc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "price_percentile_in_category",
+        "rows": [
+          {
+            "product_id": "B07HH6X34D",
+            "product_name": "Amazon Basics In-Ear Wired Headphones, Earbuds with Microphone No Wireless Technology, Black",
+            "category": "Headphones & Audio",
+            "brand": "Amazon Basics",
+            "price": 6.89,
+            "value": 0.0,
+            "n": 461,
+            "display": "0 / 100"
+          },
+          {
+            "product_id": "B088895QVV",
+            "product_name": "BRG for Airpods Pro Case Cover, Soft Silicone Case Cover with Cute Pom Pom Fur Ball Keychain for Women Girls [Front LED Visible] Lavender Purple",
+            "category": "Headphones & Audio",
+            "brand": "BRG",
+            "price": 6.91,
+            "value": 0.21739130434782608,
+            "n": 461,
+            "display": "0 / 100"
+          },
+          {
+            "product_id": "B07Y545SQ9",
+            "product_name": "UGREEN Headphone Splitter 3.5mm Audio Stereo Y Splitter Extension Cable Male to Female Dual Headphone Jack Adapter for Earphone Headset Compatible with iPhone Samsung Tablet Laptop, White",
+            "category": "Headphones & Audio",
+            "brand": "UGREEN",
+            "price": 6.92,
+            "value": 0.43478260869565216,
+            "n": 461,
+            "display": "0 / 100"
+          },
+          {
+            "product_id": "B07VXDV8CY",
+            "product_name": "Coffea Protective Silicone Case with Keychain for Apple AirPods 1 & 2 (Front LED Not Visible) Alaskan Blue",
+            "category": "Headphones & Audio",
+            "brand": "COFFEA",
+            "price": 6.99,
+            "value": 0.6521739130434783,
+            "n": 461,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B08PKBDXNR",
+            "product_name": "ZALU Compatible for AirPods Case with Keychain, Shockproof Protective Premium Silicone Cover Skin for AirPods Charging Case 2 & 1 (Airpods 1, Army)",
+            "category": "Headphones & Audio",
+            "brand": "ZALU",
+            "price": 6.99,
+            "value": 0.6521739130434783,
+            "n": 461,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B0B2P2CNDT",
+            "product_name": "Flower Airpods Pro Case - YOMPLOW Floral Protective Hard Case Cover Skin Portable & Shockproof Women Girls with Keychain for Apple Airpods Pro Charging Case - Little Sunflower",
+            "category": "Headphones & Audio",
+            "brand": "YOMPLOW",
+            "price": 6.99,
+            "value": 0.6521739130434783,
+            "n": 461,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B07T6GWDGR",
+            "product_name": "Hamile Cover Compatible with AirPods Case, Soft Silicone Protective Covers Skin (Front LED Visible) Designed for Airpod 2/ AirPod 1 Cases with Keychain Accessories, Women Girls Men Boys,Milk Yellow",
+            "category": "Headphones & Audio",
+            "brand": "Hamile",
+            "price": 7.59,
+            "value": 1.3043478260869565,
+            "n": 461,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B0885Y44S2",
+            "product_name": "Headphone 3.5mm Splitter Mic Cable for Computer, KOOPAO Headset 3.5mm Female to 2 Dual Male Microphone Audio Stereo Jack Earphones Port to Gaming Speaker PC Adapter",
+            "category": "Headphones & Audio",
+            "brand": "KOOPAO",
+            "price": 7.59,
+            "value": 1.3043478260869565,
+            "n": 461,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B0BLVJWGCC",
+            "product_name": "Compatible with AirPods Case Cover Silicone Protective Skin for Airpods Case 2&1 (2 Pack) Black/Blue",
+            "category": "Headphones & Audio",
+            "brand": "Doboli",
+            "price": 7.64,
+            "value": 1.7391304347826086,
+            "n": 461,
+            "display": "2 / 100"
+          },
+          {
+            "product_id": "B08Y18HY3F",
+            "product_name": "JVC Gumy in Ear Earbud Headphones, Powerful Sound, Comfortable and Secure Fit, Silicone Ear Pieces S/M/L - HAFX7V Purple",
+            "category": "Headphones & Audio",
+            "brand": "JVC",
+            "price": 7.86,
+            "value": 1.956521739130435,
+            "n": 461,
+            "display": "2 / 100"
+          }
+        ],
+        "receipt": {
+          "metric": "price_percentile_in_category",
+          "definition_version": "0.2",
+          "formula": "percent_rank() over (partition by category order by price) * 100",
+          "unit": "percentile",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Headphones & Audio",
+            "price_tier": "budget"
+          },
+          "order": "asc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+          "digest": "c597fd72e3c5062ceaad2caa4ea7f3e8addb27e91678e10ea835582b0d1c2922",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "product_id": "B07HH6X34D"
+        },
+        "top_n": 1
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [
+          {
+            "product_id": "B07HH6X34D",
+            "product_name": "Amazon Basics In-Ear Wired Headphones, Earbuds with Microphone No Wireless Technology, Black",
+            "category": "Headphones & Audio",
+            "brand": "Amazon Basics",
+            "price": 6.89,
+            "value": 3.468929113059517,
+            "n": 800,
+            "display": "3.47 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "product_id": "B07HH6X34D"
+          },
+          "order": "desc",
+          "top_n": 1,
+          "min_n": 1,
+          "row_count": 1,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "0b615d5ba1d4f89e9c6347396be49fa5ca6132eef5a5a4e4fa9a64d5b749b933",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "product_id": "B08Y18HY3F"
+        },
+        "top_n": 1
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [
+          {
+            "product_id": "B08Y18HY3F",
+            "product_name": "JVC Gumy in Ear Earbud Headphones, Powerful Sound, Comfortable and Secure Fit, Silicone Ear Pieces S/M/L - HAFX7V Purple",
+            "category": "Headphones & Audio",
+            "brand": "JVC",
+            "price": 7.86,
+            "value": 3.8600025583453608,
+            "n": 712,
+            "display": "3.86 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "product_id": "B08Y18HY3F"
+          },
+          "order": "desc",
+          "top_n": 1,
+          "min_n": 1,
+          "row_count": 1,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "965aa6bf274e0a5729cd63a8e1029308723d73d6aece43e09c28379a00ab5de1",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "product_id": "B0B9FKKTX6"
+        },
+        "top_n": 1
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [
+          {
+            "product_id": "B0B9FKKTX6",
+            "product_name": "Wireless Earbud, Bluetooth 5.3 Headphones with ENC HD Mic, Bluetooth Earphones with Deep Bass, Bluetooth Earbud in Ear Noise Cancelling, 40H Wireless Headphones IP7 Waterproof Ear Buds[2022 Upgrade]",
+            "category": "Headphones & Audio",
+            "brand": "Ddidbi",
+            "price": 16.99,
+            "value": 4.732441690194442,
+            "n": 591,
+            "display": "4.73 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "product_id": "B0B9FKKTX6"
+          },
+          "order": "desc",
+          "top_n": 1,
+          "min_n": 1,
+          "row_count": 1,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "c83dbe10e044e40bc1d0c59684435f60c80f14c58102f32e8c5bc5c67ecc2fdf",
+          "tool": "query_metric"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "I recommend the **Ddidbi wireless earbuds**, a budget-tier pick. Their review-adjusted rating is **4.73 stars** as of 2022-12-31.",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 13145,
+      "output_tokens": 643
+    },
+    "cost_usd": 0.00727
+  }
+}
