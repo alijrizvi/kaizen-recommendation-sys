@@ -11,6 +11,7 @@ The LLM never calculates; SQL and Python compute every number (CLAUDE.md rule 2)
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -18,11 +19,13 @@ import yaml
 
 from kaizen._pii import mask_pii
 from kaizen.agent._auditor import AuditResult, audit
+from kaizen.agent._trace import Tracer, failures_to_golden, feedback_report, record_feedback, write_trace
 from kaizen.agent._grounding import GroundingResult, check_citations, strip_citations
 from kaizen.agent._llm import LLM, make_llm
 from kaizen.agent._menu import as_json, for_llm, run_tool, tool_specs
 
-__all__ = ["COMPOSER_SYSTEM", "AgentResult", "ask", "mask_pii"]
+__all__ = ["COMPOSER_SYSTEM", "AgentResult", "ask", "failures_to_golden", "feedback_report", "mask_pii",
+           "record_feedback"]
 
 _ROOT = Path(__file__).resolve().parents[3]
 
@@ -62,6 +65,7 @@ class AgentResult:
     usage: dict
     cost_usd: float
     config: dict = field(repr=False, default_factory=dict)
+    trace_id: str = ""
 
 
 def _load_config() -> dict:
@@ -83,7 +87,7 @@ def _fallback(evidence: list[dict], rows: int) -> str:
 
 
 def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: LLM | None = None,
-        user_id: str | None = None, retriever=None, run=None) -> AgentResult:
+        user_id: str | None = None, retriever=None, run=None, trace_dir: Path | None = None) -> AgentResult:
     cfg = _load_config()
     router = router or make_llm(cfg["provider"], cfg["router"]["model"])
     composer = composer or make_llm(cfg["provider"], cfg["composer"]["model"])
@@ -93,29 +97,35 @@ def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: L
         retriever = default_retriever(Path(gold_dir))     # models load only if search_reviews is called
     run = run or run_tool                        # evals inject recorded tool outputs here
     question = mask_pii(question)
+    tracer = Tracer()
     spent = {"router": [0, 0], "composer": [0, 0]}
 
-    def track(tier: str, reply) -> None:
+    def track(tier: str, reply, started: float) -> None:
         spent[tier][0] += reply.usage.get("input_tokens", 0)
         spent[tier][1] += reply.usage.get("output_tokens", 0)
+        tracer.span("llm", tier, started, input_tokens=reply.usage.get("input_tokens", 0),
+                    output_tokens=reply.usage.get("output_tokens", 0), tool_calls=len(reply.tool_calls))
 
     # 1) Router: pick tools from the strict menu, capped.
     messages: list[dict] = [{"role": "user", "content": question}]
     evidence, calls, specs = [], [], tool_specs()
     while len(calls) < cfg["max_tool_calls"]:
+        started = time.perf_counter()
         reply = router.complete(system=ROUTER_SYSTEM, messages=messages, tools=specs,
                                 max_tokens=cfg["router"]["max_tokens"])
-        track("router", reply)
+        track("router", reply, started)
         if not reply.tool_calls:
             break
         wanted = reply.tool_calls[: cfg["max_tool_calls"] - len(calls)]
         messages.append({"role": "assistant", "tool_calls": wanted, "raw": reply.raw})
         results = []
         for c in wanted:
+            started = time.perf_counter()
             out = run(c.name, c.args, Path(gold_dir), user_id, retriever)
             evidence.append(out)
-            calls.append({"name": c.name, "args": c.args,
-                          "result_kind": "ok" if out.get("ok") else out["error"]["kind"]})
+            kind = "ok" if out.get("ok") else out["error"]["kind"]
+            calls.append({"name": c.name, "args": c.args, "result_kind": kind})
+            tracer.span("tool", c.name, started, result_kind=kind)
             results.append({"id": c.id, "content": as_json(out)})
         messages.append({"role": "tool", "results": results})
 
@@ -127,10 +137,11 @@ def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: L
         prompt = f"Question: {question}\n\nEvidence (JSON):\n{json.dumps(shown, default=str)}"
         if feedback:
             prompt += f"\n\nYour previous draft failed a check. {feedback}"
+        started = time.perf_counter()
         reply = composer.complete(system=COMPOSER_SYSTEM, messages=[{"role": "user", "content": prompt}],
                                   max_tokens=cfg["composer"]["max_tokens"],
                                   context={"evidence": shown, "feedback": feedback})
-        track("composer", reply)
+        track("composer", reply, started)
         answer = reply.text or ""
         result = audit(strip_citations(answer), shown, question=question, rel_tolerance=cfg["rel_tolerance"])
         if not answer.strip():                   # an empty draft has no bad numbers, but it's no answer
@@ -152,7 +163,14 @@ def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: L
     cost = sum((spent[t][0] * cfg[t]["price_per_mtok"]["input"] + spent[t][1] * cfg[t]["price_per_mtok"]["output"]) / 1e6
                for t in spent)
     receipts = [e["receipt"] for e in evidence if e.get("ok") and "receipt" in e]
-    return AgentResult(answer=mask_pii(answer), blocked=blocked, retries=retries, audit=result, tool_calls=calls,
+    answer = mask_pii(answer)
+    trace = tracer.finish(question=question, answer=answer, blocked=blocked, retries=retries,
+                          audit_passed=result.passed, grounding_passed=ground.passed, usage=usage,
+                          cost_usd=round(cost, 6), models={"router": cfg["router"]["model"],
+                                                           "composer": cfg["composer"]["model"]})
+    if trace_dir is not None:
+        write_trace(Path(trace_dir), trace)
+    return AgentResult(answer=answer, blocked=blocked, retries=retries, audit=result, tool_calls=calls,
                        receipts=receipts,
                        grounding={"passed": ground.passed, "cited": ground.cited, "unknown": ground.unknown,
-                                  "missing": ground.missing}, usage=usage, cost_usd=round(cost, 6), config=cfg)
+                                  "missing": ground.missing}, usage=usage, cost_usd=round(cost, 6), config=cfg, trace_id=tracer.trace_id)

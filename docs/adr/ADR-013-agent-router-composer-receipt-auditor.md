@@ -24,3 +24,9 @@
   "re-derive" numbers); absolute tolerance 0.5 (would pass 4.46 written as 4.9).
 - **Consequences:** answers stay short and quote display strings; CI runs the whole loop
   with a scripted LLM; groundedness for review text arrives with RAG in 4.5.
+- **Tracing + feedback (4.7, 2026-12-24):** every answer gets a `trace_id` and a local JSONL trace
+  (spans for each model and tool call with time, tokens and result; totals, cost, retries,
+  audit and citation verdicts). 👍/👎 attach by `trace_id`; 👎 answers become draft golden cases
+  the owner completes (feedback loop: improve prompts, tools and evals, not fine-tuning). Traces
+  never hold SQL, tool rows, user ids or unmasked text. A hosted tracer (e.g. Langfuse) can read
+  the same fields later; not adopted yet (bare minimum first, no paid service).
