@@ -150,30 +150,29 @@ means the same thing everywhere. `docs/GLOSSARY.md` is the human-readable view.
 - **Causal inference:** effect of discounts and sale events on demand (product level).
 - **Decision policy:** Buy / Wait / Skip, filtered by SPEC invariants and guardrails.
 
-## 5. Agentic analytics architecture
+## 5. Agentic analytics architecture (as built, Phase 4)
 
 **Agentic analytics = deploying AI properly on a governed data foundation:** governed
 data + semantic layer + typed tools + guardrails + evals + observability. Most of the
-"intelligence" lives in the data and semantic layers; the agent part stays small (ADR-002).
+"intelligence" lives in the data and semantic layers; the agent part stays small (ADR-002,
+ADR-013). **The AI chooses and explains; tested code computes and checks.**
 
 ```mermaid
 flowchart TD
-  Q["User question"] --> PII["Mask PII<br/>(INV-05)"]
-  PII --> SG{"Scope gate<br/>in scope? specific?"}
-  SG -->|vague| CL["Ask one clarifying question"]
-  SG -->|out of scope| DEC["Decline with reason"]
-  SG -->|ok| R{"Router<br/>(small model)"}
-  R -->|numbers| SQL["Semantic SQL tools<br/>query_metric · get_recommendations"]
-  R -->|text| RAG["RAG: hybrid search + rerank<br/>over review/product text"]
-  R -->|both| SQL & RAG
-  SQL --> REC["JSON receipts"]
-  RAG --> EV["Evidence chunks"]
-  REC --> C["Composer<br/>(stronger model, no math)"]
+  Q["User question"] --> PII["Mask PII (INV-05)"]
+  PII --> R{"Router (small model)<br/>strict tool menu, max 6 calls<br/>out of scope → no tools"}
+  R -->|numbers| SQL["query_metric · find_products<br/>anomaly_status · recommend"]
+  R -->|what reviewers say| RAG["search_reviews<br/>LanceDB hybrid + reranker"]
+  SQL --> REC["Rows + receipts<br/>(formula, filters, as_of, digest)"]
+  RAG --> EV["Review chunks + chunk_ids"]
+  REC --> C["Composer (mid model)<br/>writes from evidence only, no math<br/>scope rules: decline + redirect"]
   EV --> C
-  C --> AUD{"Receipt Auditor +<br/>groundedness check"}
-  AUD -->|pass| OUT["Answer + receipts + citations"]
-  AUD -->|fail ≤2x| C
-  AUD -->|still failing| BLK["Block + show data only"]
+  C --> AUD{"Receipt Auditor (hard)<br/>+ citation check (soft)"}
+  AUD -->|pass| OUT["Answer + receipts + [r:id] citations"]
+  AUD -->|fail, retry ≤ 2 with feedback| C
+  AUD -->|numbers still wrong| BLK["Block: show verified rows only"]
+  AUD -->|citations still wrong| CAV["Answer + caveat"]
+  OUT --> TR["Trace (time, tokens, cost, verdicts)<br/>+ 👍/👎 feedback"]
 ```
 
 _Source: `docs/diagrams/04_agent_request_flow.mmd`_
@@ -181,17 +180,31 @@ _Source: `docs/diagrams/04_agent_request_flow.mmd`_
 See ADR-008 for why numbers and text take separate paths.
 
 **Request path:**
-1. **Scope gate + router** (small, cheap model): masks PII, checks scope and specificity,
-   picks an intent: `recommend` · `deal_check` · `compare` · `explain` · `scam_check`.
-2. **Tools via MCP** (read-only): `query_metric`, `get_recommendations`,
-   `check_listing`, `search_products` (RAG).
-3. **RAG pipeline:** chunk product text → embed → hybrid search (keyword + vector) →
-   rerank → pass top chunks as evidence.
-4. **Composer** (stronger model): writes the answer from receipts and evidence only.
-5. **Guardrails:** Receipt Auditor (numbers), groundedness check (RAG claims), PII scan
-   (`config/guardrails.yaml`).
-6. **Observability:** traces per step (latency, tokens, cost, versions) and the golden
-   eval set in CI.
+1. **PII masking** (`kaizen._pii`): emails, phones, cards, SSNs masked before any text leaves
+   for a model provider; the same rule masks review text before indexing.
+2. **Router** (`gpt-6-luna` by default; provider is config, ADR-005): picks tools from a strict
+   menu (schemas from Pydantic models, metric names as an enum); out-of-scope questions call no
+   tools. User identity comes from the session, never from the model.
+3. **Read-only tools** (`kaizen.tools`, also served over MCP): `list_metrics`, `query_metric`,
+   `find_products`, `anomaly_status`, `recommend`, `search_reviews`. Numbers come only from the
+   semantic layer; each result carries a receipt. SQL stays in receipts and never goes to a model.
+4. **RAG** (`kaizen.rag`, ADR-010): 30 most helpful reviews per product → chunks → bge-small
+   vectors + keyword index in LanceDB → hybrid search, prefiltered → bge-reranker on the top 20.
+   Built once and reused via a content fingerprint.
+5. **Composer** (`gpt-6.1-terra`): 2-5 sentences from the evidence only; quotes reviews as
+   opinion with `[r:<chunk_id>]` citations; declines off-topic asks in one sentence.
+6. **Guardrails** (`config/guardrails.yaml`): Receipt Auditor checks every number at the
+   precision written (hard: retry, then block); citation check (soft: retry, then caveat).
+7. **Observability** (4.7): a trace per answer (spans with time, tokens, result; cost; verdicts)
+   in local JSONL; 👍/👎 attach by `trace_id`; 👎 answers become draft golden cases.
+8. **Evals** (INV-16): 30 golden questions recorded once with the real models and replayed free
+   in CI; bars: numeric grounding 100%, tool choice / citations / scope ≥ 90%. Recording #2:
+   100 / 96 / 100 / 100%.
+
+**What we chose not to build (yet), and why:** a separate scope-gate model (the scope rules in
+the prompts reached 10/10 on the evals), specialist subagents (no eval shows a need), an LLM
+judge for review faithfulness (needs ~50 human labels first), a hosted tracer (local JSONL
+covers it at $0).
 
 ## 6. Sample data flow (one product, end to end)
 
@@ -221,6 +234,10 @@ sequenceDiagram
 
 _Source: `docs/diagrams/02_data_flow.mmd`_
 
+> **Target flow.** Price snapshots (`discount_pct`, `price_vs_30d_low`) need the price-history
+> add-on; until then the copilot answers with ratings, momentum, launches, verified share,
+> anomaly status, recommendations and review evidence, and says "coming soon" for price changes.
+
 1. The weekly poll fetches a digital notepad's listing and price → Bronze.
 2. Silver standardizes the name and dedupes retries.
 3. The anomaly gate sees a normal price and review pattern → passes to Gold.
@@ -232,8 +249,13 @@ _Source: `docs/diagrams/02_data_flow.mmd`_
 
 ## 7. MLOps & LLMOps (Phase 5)
 
-CI on every PR (ruff, pytest, evals on a mocked LLM) · weekly scheduled refresh · model
-registry with a promotion gate (INV-02) · Docker · drift, freshness and spend alerts.
+**In place (Phases 2-4):** CI on every PR (ruff, pytest, golden evals replayed from recordings) ·
+data pipeline on every merge (GitHub Actions) with drift and category audits · cached models and
+review index · manual-only real-API jobs with budget guards · least-privilege workflow tokens.
+
+**Phase 5 (Azure):** where the lake lives between runs, Docker, weekly schedule, model registry
+with a promotion gate (INV-02), infrastructure as code, keyless deploys, monitoring and spend
+alerts. Designed in an ADR before building.
 
 ## 8. Architect's lens (filled in Phase 6)
 
