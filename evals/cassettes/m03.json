@@ -1,0 +1,1043 @@
+{
+  "id": "m03",
+  "question": "What tablets are getting more popular lately?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:12:36+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_2eb3e23dca6a466aa4deaea6fd5d3680",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 733,
+        "output_tokens": 14
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_cc9dceb00f68423bb54ed4fb2d1bd406",
+          "name": "query_metric",
+          "args": {
+            "metric": "momentum",
+            "filters": {
+              "category": "Tablets & E-readers"
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2275,
+        "output_tokens": 40
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_5afa2d0a50234436bd2982fe916befc6",
+          "name": "query_metric",
+          "args": {
+            "metric": "momentum",
+            "filters": {
+              "category": "Tablets & E-readers"
+            },
+            "top_n": 50,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3743,
+        "output_tokens": 78
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 10285,
+        "output_tokens": 30
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, the renewed **Apple iPad (2018)** has +90% review momentum, and the **Lenovo Tab M8** has +66%. Momentum compares recent reviews with the preceding period; reviews are a proxy for sales. These are the tablets in the returned results; most other results are accessories.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 9655,
+        "output_tokens": 253
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "momentum",
+        "filters": {
+          "category": "Tablets & E-readers"
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "momentum",
+        "rows": [
+          {
+            "product_id": "B0BLRT5Q6Q",
+            "product_name": "MoKo Case Fits Kindle Fire HD 8 & 8 Plus Tablet (12th Generation/10th Generation, 2022/2020 Release) 8\",Slim Folding Stand Cover with Auto Wake/Sleep - Purple",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": null,
+            "value": 0.9534302788236118,
+            "n": 131,
+            "display": "+159%"
+          },
+          {
+            "product_id": "B0BM9XQJTG",
+            "product_name": "MoKo Case Fits All-New Kindle Fire HD 8 & 8 Plus Tablet (12th Generation-2022 Release) 8\", Soft TPU Frosted Colored Back Cover Multi-Angle Slim Smart Shell, Auto Wake/Sleep, Black",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": 14.99,
+            "value": 0.8056251639866354,
+            "n": 66,
+            "display": "+124%"
+          },
+          {
+            "product_id": "B08Z35YKWQ",
+            "product_name": "ESR for iPad Pro 12.9 Case, 12.9 Inch iPad Pro Case (2022/2021/2020, 6th/5th/4th Generation), Convenient Magnetic Attachment, 2-Way Stand, Full Pencil 2 Support, Rebound Magnetic Case, Forest Green",
+            "category": "Tablets & E-readers",
+            "brand": "ESR",
+            "price": 30.99,
+            "value": 0.7731898882334818,
+            "n": 169,
+            "display": "+117%"
+          },
+          {
+            "product_id": "B094X7HC69",
+            "product_name": "Ontel Pillow Pad Ultra Multi-Angle Soft Tablet Stand, Blue - Comfortable Angled Viewing for iPad, Tablets, Kindle, Smartphones, Books, Magazines, and More",
+            "category": "Tablets & E-readers",
+            "brand": "Ontel",
+            "price": 15.99,
+            "value": 0.6896445500087438,
+            "n": 426,
+            "display": "+99%"
+          },
+          {
+            "product_id": "B09GJJK9ZY",
+            "product_name": "ZtotopCase for New iPad 9th/8th/7th Generation Case, Premium PU Leather Folding Stand Cover for iPad 10.2\" 2021/ 2020/2019, Denimblack",
+            "category": "Tablets & E-readers",
+            "brand": "ZtotopCase",
+            "price": 19.99,
+            "value": 0.6523251860396901,
+            "n": 144,
+            "display": "+92%"
+          },
+          {
+            "product_id": "B07D3DDJ4L",
+            "product_name": "Apple iPad (2018 Model) with Wi-Fi only 32GB Apple 9.7in iPad - Space Gray (Renewed)",
+            "category": "Tablets & E-readers",
+            "brand": "Amazon Renewed",
+            "price": 150.0,
+            "value": 0.6433148068120698,
+            "n": 207,
+            "display": "+90%"
+          },
+          {
+            "product_id": "B07YRPBMC8",
+            "product_name": "New iPad 9.7 inch Case 2018 2017/ iPad Air 2 Case - 360 Degree Rotating Stand Protective Cover Smart Case with Auto Sleep/Wake for Apple iPad 5th/6th Generation (Black)",
+            "category": "Tablets & E-readers",
+            "brand": "LXS",
+            "price": 8.99,
+            "value": 0.6257058997644127,
+            "n": 64,
+            "display": "+87%"
+          },
+          {
+            "product_id": "B09H5NT2C1",
+            "product_name": "DTTO iPad 9th/8th/7th Generation 10.2 Inch Case 2021/2020/2019, Premium Leather Business Folio Stand Cover with Built-in Apple Pencil Holder - Auto Wake/Sleep and Multiple Viewing Angles, Ice Blue",
+            "category": "Tablets & E-readers",
+            "brand": "DTTO",
+            "price": 17.99,
+            "value": 0.6151856390902335,
+            "n": 397,
+            "display": "+85%"
+          },
+          {
+            "product_id": "B07XLGT1KT",
+            "product_name": "Supershieldz (2 Pack) Designed for iPad 10.2 inch (9th/8th/7th Generation, 2021/2020/2019) Screen Protector, (Tempered Glass) Anti Scratch, Bubble Free",
+            "category": "Tablets & E-readers",
+            "brand": "Supershieldz",
+            "price": 9.49,
+            "value": 0.5819215454497213,
+            "n": 51,
+            "display": "+79%"
+          },
+          {
+            "product_id": "B09WR37H8G",
+            "product_name": "Timecity Case for Samsung Galaxy Tab A7 Lite with Screen Protector for Girls Kids, Shockproof Protective Case for Galaxy A7 Lite 8.7\" 2021 (SM-T220/T225), w/Kickstand Hand Shoulder Strap, Pink Camo",
+            "category": "Tablets & E-readers",
+            "brand": "timecity",
+            "price": 24.99,
+            "value": 0.5634693572514125,
+            "n": 100,
+            "display": "+76%"
+          }
+        ],
+        "receipt": {
+          "metric": "momentum",
+          "definition_version": "0.2",
+          "formula": "ln(1 + reviews_last_90d) - ln(1 + reviews_prev_90d); shown as % growth = exp(value) - 1",
+          "unit": "log_ratio",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Tablets & E-readers"
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 10,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+          "digest": "0582e9f5896e3642dc7160bff6c3866b851c324fd181f22a3c1ab92b71c1a505",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "momentum",
+        "filters": {
+          "category": "Tablets & E-readers"
+        },
+        "top_n": 50,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "momentum",
+        "rows": [
+          {
+            "product_id": "B0BLRT5Q6Q",
+            "product_name": "MoKo Case Fits Kindle Fire HD 8 & 8 Plus Tablet (12th Generation/10th Generation, 2022/2020 Release) 8\",Slim Folding Stand Cover with Auto Wake/Sleep - Purple",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": null,
+            "value": 0.9534302788236118,
+            "n": 131,
+            "display": "+159%"
+          },
+          {
+            "product_id": "B0BM9XQJTG",
+            "product_name": "MoKo Case Fits All-New Kindle Fire HD 8 & 8 Plus Tablet (12th Generation-2022 Release) 8\", Soft TPU Frosted Colored Back Cover Multi-Angle Slim Smart Shell, Auto Wake/Sleep, Black",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": 14.99,
+            "value": 0.8056251639866354,
+            "n": 66,
+            "display": "+124%"
+          },
+          {
+            "product_id": "B08Z35YKWQ",
+            "product_name": "ESR for iPad Pro 12.9 Case, 12.9 Inch iPad Pro Case (2022/2021/2020, 6th/5th/4th Generation), Convenient Magnetic Attachment, 2-Way Stand, Full Pencil 2 Support, Rebound Magnetic Case, Forest Green",
+            "category": "Tablets & E-readers",
+            "brand": "ESR",
+            "price": 30.99,
+            "value": 0.7731898882334818,
+            "n": 169,
+            "display": "+117%"
+          },
+          {
+            "product_id": "B094X7HC69",
+            "product_name": "Ontel Pillow Pad Ultra Multi-Angle Soft Tablet Stand, Blue - Comfortable Angled Viewing for iPad, Tablets, Kindle, Smartphones, Books, Magazines, and More",
+            "category": "Tablets & E-readers",
+            "brand": "Ontel",
+            "price": 15.99,
+            "value": 0.6896445500087438,
+            "n": 426,
+            "display": "+99%"
+          },
+          {
+            "product_id": "B09GJJK9ZY",
+            "product_name": "ZtotopCase for New iPad 9th/8th/7th Generation Case, Premium PU Leather Folding Stand Cover for iPad 10.2\" 2021/ 2020/2019, Denimblack",
+            "category": "Tablets & E-readers",
+            "brand": "ZtotopCase",
+            "price": 19.99,
+            "value": 0.6523251860396901,
+            "n": 144,
+            "display": "+92%"
+          },
+          {
+            "product_id": "B07D3DDJ4L",
+            "product_name": "Apple iPad (2018 Model) with Wi-Fi only 32GB Apple 9.7in iPad - Space Gray (Renewed)",
+            "category": "Tablets & E-readers",
+            "brand": "Amazon Renewed",
+            "price": 150.0,
+            "value": 0.6433148068120698,
+            "n": 207,
+            "display": "+90%"
+          },
+          {
+            "product_id": "B07YRPBMC8",
+            "product_name": "New iPad 9.7 inch Case 2018 2017/ iPad Air 2 Case - 360 Degree Rotating Stand Protective Cover Smart Case with Auto Sleep/Wake for Apple iPad 5th/6th Generation (Black)",
+            "category": "Tablets & E-readers",
+            "brand": "LXS",
+            "price": 8.99,
+            "value": 0.6257058997644127,
+            "n": 64,
+            "display": "+87%"
+          },
+          {
+            "product_id": "B09H5NT2C1",
+            "product_name": "DTTO iPad 9th/8th/7th Generation 10.2 Inch Case 2021/2020/2019, Premium Leather Business Folio Stand Cover with Built-in Apple Pencil Holder - Auto Wake/Sleep and Multiple Viewing Angles, Ice Blue",
+            "category": "Tablets & E-readers",
+            "brand": "DTTO",
+            "price": 17.99,
+            "value": 0.6151856390902335,
+            "n": 397,
+            "display": "+85%"
+          },
+          {
+            "product_id": "B07XLGT1KT",
+            "product_name": "Supershieldz (2 Pack) Designed for iPad 10.2 inch (9th/8th/7th Generation, 2021/2020/2019) Screen Protector, (Tempered Glass) Anti Scratch, Bubble Free",
+            "category": "Tablets & E-readers",
+            "brand": "Supershieldz",
+            "price": 9.49,
+            "value": 0.5819215454497213,
+            "n": 51,
+            "display": "+79%"
+          },
+          {
+            "product_id": "B09WR37H8G",
+            "product_name": "Timecity Case for Samsung Galaxy Tab A7 Lite with Screen Protector for Girls Kids, Shockproof Protective Case for Galaxy A7 Lite 8.7\" 2021 (SM-T220/T225), w/Kickstand Hand Shoulder Strap, Pink Camo",
+            "category": "Tablets & E-readers",
+            "brand": "timecity",
+            "price": 24.99,
+            "value": 0.5634693572514125,
+            "n": 100,
+            "display": "+76%"
+          },
+          {
+            "product_id": "B083TTQXPR",
+            "product_name": "SURITCH for iPad 9th/8th/7th Generation, iPad 10.2 Case, [Built in Screen Protector] [Pencil Holder] Lightweight Leather Smart Cover and Magnetic Trifold Stand for iPad 2021/2020/2019-Midnight Green",
+            "category": "Tablets & E-readers",
+            "brand": "SURITCH",
+            "price": 25.99,
+            "value": 0.5465437063680696,
+            "n": 28,
+            "display": "+73%"
+          },
+          {
+            "product_id": "B0968GJW96",
+            "product_name": "Ailun 2 Pack Screen Protector for iPad Pro 12.9 2022 6th & 2021 5th & 2020 4th Generation + 2 Pack Camera Lens Protector,Tempered Glass Anti-Scratch Case Friendly, Compatible with Face ID & Apple Pencil",
+            "category": "Tablets & E-readers",
+            "brand": "Ailun",
+            "price": 13.98,
+            "value": 0.5389965007326869,
+            "n": 131,
+            "display": "+71%"
+          },
+          {
+            "product_id": "B0892QM5X4",
+            "product_name": "(3 Pack) Supershieldz Designed for All-New Fire HD 8 and Fire HD 8 Plus Tablet 8-inch (12th/10th Generation - 2022/2020 release) Screen Protector, High Definition Clear Shield (PET)",
+            "category": "Tablets & E-readers",
+            "brand": "Supershieldz",
+            "price": 9.49,
+            "value": 0.5355182363563622,
+            "n": 63,
+            "display": "+71%"
+          },
+          {
+            "product_id": "B07Y2KBBTD",
+            "product_name": "Lenovo Tab M8 Tablet, HD Android Tablet, Quad-Core Processor, 2GHz, 32GB Storage, Full Metal Cover, Long Battery Life, Android 10 Pie, Iron Grey",
+            "category": "Tablets & E-readers",
+            "brand": "Lenovo",
+            "price": 109.0,
+            "value": 0.5050949490570056,
+            "n": 91,
+            "display": "+66%"
+          },
+          {
+            "product_id": "B0C5WXQ63L",
+            "product_name": "Soke New iPad 10.2 Case with Pencil Holder for iPad 9th Generation 2021 /8th Gen 2020/7th Gen 2019- Premium Shockproof Case with Soft TPU Back Cover & Auto Sleep/Wake for iPad 10.2 Inch,Cyan",
+            "category": "Tablets & E-readers",
+            "brand": "Soke",
+            "price": 16.99,
+            "value": 0.502091943797236,
+            "n": 59,
+            "display": "+65%"
+          },
+          {
+            "product_id": "B09TFJDG8L",
+            "product_name": "MoKo 12.9 Inch Laptop Sleeve Case Fits iPad Pro 12.9 M2 2022/2021/2020/2018, iPad Pro 12.9 2017/2015, Surface Laptop Go 12.4\",Polyester Bag Fit with Smart Keyboard, Peacock Blue",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": 12.99,
+            "value": 0.48550781578170055,
+            "n": 61,
+            "display": "+62%"
+          },
+          {
+            "product_id": "B0852LLFVP",
+            "product_name": "KCT [2 PACK Paperfeel Screen Protector Compatible with iPad Pro 12.9 (2022 & 2021 & 2020 & 2018 Models), Matte PET Film for Drawing No Glare and Paperfeel with Easy Installation Kit",
+            "category": "Tablets & E-readers",
+            "brand": "KCT",
+            "price": 9.98,
+            "value": 0.4840553827013854,
+            "n": 137,
+            "display": "+62%"
+          },
+          {
+            "product_id": "B07KPT46ZS",
+            "product_name": "JETech Case for Amazon Fire HD 10 Tablet 10.1\" (7th / 9th Generation, 2017 Release / 2019 Release) Smart Cover with Auto Sleep/Wake, Blue",
+            "category": "Tablets & E-readers",
+            "brand": "JETech",
+            "price": 19.99,
+            "value": 0.4809726606163096,
+            "n": 87,
+            "display": "+62%"
+          },
+          {
+            "product_id": "B099MNQ6KB",
+            "product_name": "ZUGU Case for 2021 iPad Pro 12.9 inch Gen 5 - Wireless Apple Pencil Charging - Convenient Magnetic Stand & Sleep/Wake Cover (Fits Model #\u2019s A2378, A2379, A2461, A2462) (Pink - Limited Edition)",
+            "category": "Tablets & E-readers",
+            "brand": "ZUGU CASE",
+            "price": 79.99,
+            "value": 0.4805857385762726,
+            "n": 367,
+            "display": "+62%"
+          },
+          {
+            "product_id": "B0897KGSGQ",
+            "product_name": "Fintie Folio Case for Amazon Fire HD 8 & Fire HD 8 Plus Tablet (Fits Both 12th/10th Generation, 2022/2020 Release)- Slim Fit Premium Vegan Leather Standing Cover with Auto Sleep/Wake, Shades of Blue",
+            "category": "Tablets & E-readers",
+            "brand": "Fintie",
+            "price": 20.99,
+            "value": 0.46759688921517073,
+            "n": 133,
+            "display": "+60%"
+          },
+          {
+            "product_id": "B0BWF294YQ",
+            "product_name": "LCD Writing Tablet, Electronic Digital Writing &Colorful Screen Doodle Board, cimetech 12-Inch Handwriting Paper Drawing Tablet Gift for Kids and Adults at Home,School and Office (Blue)",
+            "category": "Tablets & E-readers",
+            "brand": "cimetech",
+            "price": 17.99,
+            "value": 0.45742484703887554,
+            "n": 127,
+            "display": "+58%"
+          },
+          {
+            "product_id": "B0879L79L7",
+            "product_name": "7in Tablet Case for Kids, OQDDQO Light Weight Anti Slip Shockproof Kids Friendly Case for 7 inch Tablet (Orange 7)",
+            "category": "Tablets & E-readers",
+            "brand": "Oqddqo",
+            "price": 12.99,
+            "value": 0.45198512374305766,
+            "n": 34,
+            "display": "+57%"
+          },
+          {
+            "product_id": "B091F1F5W2",
+            "product_name": "Fintie Case for All-New Amazon Fire HD 10 and Fire HD 10 Plus Tablet (Only Compatible with 11th Generation 2021 Release) - Ultra Lightweight Slim Shell Stand Cover Auto Wake/Sleep, Blooming Hibiscus",
+            "category": "Tablets & E-readers",
+            "brand": "Fintie",
+            "price": 20.99,
+            "value": 0.4439313889359604,
+            "n": 85,
+            "display": "+56%"
+          },
+          {
+            "product_id": "B07YYY1DDZ",
+            "product_name": "XIRON [2 PACK] Paper Screen Protector for iPad 9th/8th/7th Generation (10.2 Inch, 2021/2020/2019), Matte PET Film for iPad 10.2, Write and Draw Like on Paper, Anti Glare Screen Protector",
+            "category": "Tablets & E-readers",
+            "brand": "XIRON",
+            "price": 7.99,
+            "value": 0.42488319396526597,
+            "n": 41,
+            "display": "+53%"
+          },
+          {
+            "product_id": "B09988YSDT",
+            "product_name": "ZryXal New iPad Pro 11 Inch Case 2022(4th Gen)/2021(3rd Gen)/2020(2nd Gen) with Pencil Holder,Smart iPad Case [Support Touch ID and Auto Wake/Sleep] with Auto 2nd Gen Pencil Charging (Black)",
+            "category": "Tablets & E-readers",
+            "brand": "ZryXal",
+            "price": 24.99,
+            "value": 0.412532275331257,
+            "n": 116,
+            "display": "+51%"
+          },
+          {
+            "product_id": "B071GBR12M",
+            "product_name": "JETech Case for iPad Air 2 (Not for iPad Air 1st Edition), Smart Cover Auto Wake/Sleep, Blue",
+            "category": "Tablets & E-readers",
+            "brand": "JETech",
+            "price": 14.99,
+            "value": 0.4101489574205903,
+            "n": 176,
+            "display": "+51%"
+          },
+          {
+            "product_id": "B0793QFP69",
+            "product_name": "SPARIN 2 Pack Screen Protector Compatible with iPad 6th 5th Generation/iPad Air 2/ iPad Pro 9.7, Tempered Glass Screen Protector",
+            "category": "Tablets & E-readers",
+            "brand": "SPARIN",
+            "price": 9.98,
+            "value": 0.4054651081081646,
+            "n": 33,
+            "display": "+50%"
+          },
+          {
+            "product_id": "B07YZ7SQKL",
+            "product_name": "SEYMAC iPad 9th/ 8th/ 7th Generation Case 10.2\" 2021/2020/2019, Full-Body Shockproof Heavy Duty Protective Case with Screen Protector, 360\u00b0 Rotating Stand/Handle/Shoulder Strap for iPad 10.2, Black",
+            "category": "Tablets & E-readers",
+            "brand": "SEYMAC",
+            "price": 27.99,
+            "value": 0.4054651081081646,
+            "n": 113,
+            "display": "+50%"
+          },
+          {
+            "product_id": "B0BWXSH8C4",
+            "product_name": "LISEN Tablet Stand and Holder Adjustable, Tablet Holder for Desk, Thick Case Friendly iPad Holder Stand Compatible with(4.7\"-13\") iPad Pro 12.9,10.9,10.2, Air Mini 4 3 2, Fire, Tab, Nexus, Kindle",
+            "category": "Tablets & E-readers",
+            "brand": "LISEN",
+            "price": 29.99,
+            "value": 0.3930425881096071,
+            "n": 65,
+            "display": "+48%"
+          },
+          {
+            "product_id": "B0BVZ9LPNC",
+            "product_name": "Ailun Screen Protector for iPad 9th 8th 7th Generation (10.2 Inch, iPad 9/8/7, 2021&2020&2019) Tempered Glass/Apple Pencil Compatible [2 Pack]",
+            "category": "Tablets & E-readers",
+            "brand": "Ailun",
+            "price": 8.98,
+            "value": 0.3867729750960116,
+            "n": 354,
+            "display": "+47%"
+          },
+          {
+            "product_id": "B07TNJ518Z",
+            "product_name": "ESR Screen Protector Compatible with iPad Pro 12.9 Inch (2022/2021/2020/2018), Tempered-Glass Film with Alignment Frame, Scratch Resistant, HD Clarity, 2 Pack",
+            "category": "Tablets & E-readers",
+            "brand": "ESR",
+            "price": 14.44,
+            "value": 0.3794896217049035,
+            "n": 62,
+            "display": "+46%"
+          },
+          {
+            "product_id": "B0851Y2MGQ",
+            "product_name": "KCT [2 PACK] Paperfeel Screen Protector Compatible with iPad 9/8/7(10.2-Inch, 2021&2020&2019 Model, 9th 8th 7th generation),iPad 10.2 Matte PET Paperfeel Film No Glare Scratch Resistant Paperfeel Protector,Compatible with Apple Pencil",
+            "category": "Tablets & E-readers",
+            "brand": "KCT",
+            "price": 7.89,
+            "value": 0.378436435720245,
+            "n": 121,
+            "display": "+46%"
+          },
+          {
+            "product_id": "B07P4D2WM5",
+            "product_name": "ESR for iPad 9th Generation Screen Protector, Tempered Glass Film with Easy Installation Frame for iPad 9/8/7 Gen (2021&2020&2019, 10.2 Inch), Scratch-Resistant, HD Clear, 2 Pack",
+            "category": "Tablets & E-readers",
+            "brand": "ESR",
+            "price": 11.99,
+            "value": 0.3715635564324833,
+            "n": 47,
+            "display": "+45%"
+          },
+          {
+            "product_id": "B07ZPF8KGV",
+            "product_name": "Supershieldz (3 Pack) Designed for iPad 10.2 inch (9th/8th/7th Generation, 2021/2020/2019) Screen Protector, High Definition Clear Shield (PET)",
+            "category": "Tablets & E-readers",
+            "brand": "Supershieldz",
+            "price": 6.99,
+            "value": 0.3715635564324833,
+            "n": 145,
+            "display": "+45%"
+          },
+          {
+            "product_id": "B099HQP7YT",
+            "product_name": "ZUGU Case for iPad Pro 11 inch (1st, 2nd, 3rd & 4th Gen) 2018/2020/2021/2022 - Slim Protective Case - Wireless Apple Pencil Charging - Convenient Magnetic Stand & Sleep/Wake Cover - (Berry Purple)",
+            "category": "Tablets & E-readers",
+            "brand": "ZUGU CASE",
+            "price": 69.99,
+            "value": 0.36848610486707667,
+            "n": 245,
+            "display": "+45%"
+          },
+          {
+            "product_id": "B08K3FPQLZ",
+            "product_name": "Akkerds Case Compatible with iPad 10.2 Inch 2021/2020 iPad 9th/8th Generation & 2019 iPad 7th Generation with Pencil Holder, Protective Case with Soft TPU Back, Auto Sleep/Wake Cover, Rose Pink",
+            "category": "Tablets & E-readers",
+            "brand": "Akkerds",
+            "price": 16.99,
+            "value": 0.3629054936893681,
+            "n": 349,
+            "display": "+44%"
+          },
+          {
+            "product_id": "B08T5NMQP2",
+            "product_name": "JETech Case for iPad Pro 11-Inch, 2022/2021/2020/2018 Model, Compatible with Pencil, Cover Auto Wake/Sleep (Misty Blue)",
+            "category": "Tablets & E-readers",
+            "brand": "JETech",
+            "price": 14.98,
+            "value": 0.35667494393873245,
+            "n": 32,
+            "display": "+43%"
+          },
+          {
+            "product_id": "B08NSHD5F5",
+            "product_name": "OMOTON Adjustable Tablet Stand for Desk, Upgraded Longer Arms for Greater Stability, T2 Tablet Holder with Hollow Design for Bigger Sized Phones and Tablets Such as iPad Pro/Air/Mini, Black",
+            "category": "Tablets & E-readers",
+            "brand": "OMOTON",
+            "price": 16.99,
+            "value": 0.35364004024357865,
+            "n": 158,
+            "display": "+42%"
+          },
+          {
+            "product_id": "B07XCGYYVF",
+            "product_name": "MoKo iPad 10.2 Case for iPad 9th Generation 2021/ iPad 8th Generation 2020/ iPad 7th Generation 2019, Slim Stand Hard Back Shell Smart Cover Case for iPad 10.2 inch, Auto Wake/Sleep, Navy Blue",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": 13.99,
+            "value": 0.3536400402435782,
+            "n": 78,
+            "display": "+42%"
+          },
+          {
+            "product_id": "B07M7SK1T1",
+            "product_name": "MoKo Case Fit Apple iPad Pro 9.7 Inch 2016 Release Tablet (A1673/A1674/A1675) - Slim Lightweight Smart Shell Stand Cover with Translucent Frosted Back Protector, Black (with Auto Wake/Sleep)",
+            "category": "Tablets & E-readers",
+            "brand": "MoKo",
+            "price": 12.99,
+            "value": 0.35139788683788886,
+            "n": 44,
+            "display": "+42%"
+          },
+          {
+            "product_id": "B07VRW61Y8",
+            "product_name": "Fintie Case for 12.3 Inch Microsoft Surface Pro 7 Plus, Surface Pro 7, Surface Pro 6, Pro 5, Pro 4, Pro 3 - Portfolio Business Cover with Pocket, Compatible with Type Cover Keyboard (Cloudy Marble)",
+            "category": "Tablets & E-readers",
+            "brand": "Fintie",
+            "price": 20.99,
+            "value": 0.34174929372205654,
+            "n": 63,
+            "display": "+41%"
+          },
+          {
+            "product_id": "B08MBX4FNC",
+            "product_name": "SEYMAC stock iPad 9th/ 8th/ 7th Generation Case 10.2\u2019\u2019, Shockproof Case with Screen Protector Pencil Holder [360\u00b0 Rotating Hand Strap] &Stand, Case for iPad 10.2 inch 2021/2020/2019 (Black)",
+            "category": "Tablets & E-readers",
+            "brand": "SEYMAC stock",
+            "price": 27.99,
+            "value": 0.3400823488453124,
+            "n": 568,
+            "display": "+41%"
+          },
+          {
+            "product_id": "B089CM3SND",
+            "product_name": "LTROP All-New Fire HD 8 Tablet Case(2022/2020), Fire HD 8 Case for Kids, Shockproof Handle Stand Child-Proof Case for Fire HD 8 & Fire HD 8 Plus (8\" Display) 12th & 10th Generation(2022/2020), Red",
+            "category": "Tablets & E-readers",
+            "brand": "LTROP",
+            "price": 18.98,
+            "value": 0.33647223662121295,
+            "n": 34,
+            "display": "+40%"
+          },
+          {
+            "product_id": "B08JCDW1JR",
+            "product_name": "LTROP New iPad 9th Generation Case,iPad 10.2 Case,iPad 8th/7th Generation Case for Kids,Shockproof Handle Stand Shoulder Strap Kids Case for iPad 2021/2020/2019 (9th/8th/7th Gen) 10.2-inch, Green",
+            "category": "Tablets & E-readers",
+            "brand": "LTROP",
+            "price": 16.98,
+            "value": 0.32850406697203605,
+            "n": 41,
+            "display": "+39%"
+          },
+          {
+            "product_id": "B088PJMTGF",
+            "product_name": "OMOTON 2 Pack Screen Protector Compatible with All-New Fire HD 8/Fire HD 8 Plus/Fire HD 8 Kids/Fire HD 8 Kids Pro Tablet (12th&10th Generation, 2022&2020 Released), 8-inch, Anti Scratch/Tempered Glass",
+            "category": "Tablets & E-readers",
+            "brand": "OMOTON",
+            "price": 9.99,
+            "value": 0.32277339226305113,
+            "n": 48,
+            "display": "+38%"
+          },
+          {
+            "product_id": "B09YVMS3B1",
+            "product_name": "ZUGU CASE for iPad 10.2 Inch 7th/8th/9th Gen (2021/2020/2019) Sleep/Wake Cover (Model #s A2197/A2198/A2200/A2270\u200b/A2428/A2429/A2430\u200b/A2602/A2603/A2604/A2605)",
+            "category": "Tablets & E-readers",
+            "brand": "ZUGU CASE",
+            "price": 49.99,
+            "value": 0.3170096875463013,
+            "n": 596,
+            "display": "+37%"
+          },
+          {
+            "product_id": "B08KXL9PTV",
+            "product_name": "ProCase for Galaxy Tab a7 Case 10.4 Inch 2022 2020 (SM-T509 T500 T503 T505 T507), Protective Stand Case Hard Shell Cover for 10.4 Inch Samsung Galaxy Tab a7 10.4 -Wine",
+            "category": "Tablets & E-readers",
+            "brand": "ProCase",
+            "price": 13.99,
+            "value": 0.3136575588550419,
+            "n": 43,
+            "display": "+37%"
+          },
+          {
+            "product_id": "B07QMV54LY",
+            "product_name": "XIRON [2 PACK] Paper Screen Protector Compatible with iPad Pro 12.9 (2022&2021&2020&2018), High Touch Sensitivity No Glare for iPad Pro 12.9 Matte Screen Protector, Compatible with Apple Pencil",
+            "category": "Tablets & E-readers",
+            "brand": "XIRON",
+            "price": 8.98,
+            "value": 0.3101549283038394,
+            "n": 50,
+            "display": "+36%"
+          },
+          {
+            "product_id": "B07Y36DDYM",
+            "product_name": "ProCase 9\"-10.1\" Inch Universal Tablet Case, Protective Cover Stand Folio Case for 9 10 10.1 Inch Android Touchscreen Tablet, with 360 Degree Rotatable Kickstand and Multiple Viewing Angles -Brown",
+            "category": "Tablets & E-readers",
+            "brand": "ProCase",
+            "price": 20.99,
+            "value": 0.2919104085613018,
+            "n": 136,
+            "display": "+34%"
+          },
+          {
+            "product_id": "B08QMFBQV7",
+            "product_name": "ZUGU CASE for iPad Air Gen 4 & 5 10.9 Inch (2020/2022) - Protective, Ultra Thin, Magnetic Stand, Sleep/Wake Cover - Berry Purple",
+            "category": "Tablets & E-readers",
+            "brand": "ZUGU CASE",
+            "price": 69.99,
+            "value": 0.2876820724517808,
+            "n": 264,
+            "display": "+33%"
+          }
+        ],
+        "receipt": {
+          "metric": "momentum",
+          "definition_version": "0.2",
+          "formula": "ln(1 + reviews_last_90d) - ln(1 + reviews_prev_90d); shown as % growth = exp(value) - 1",
+          "unit": "log_ratio",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Tablets & E-readers"
+          },
+          "order": "desc",
+          "top_n": 50,
+          "min_n": 10,
+          "row_count": 50,
+          "suppressed_below_min_n": 0,
+          "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+          "digest": "209254409cb995d681df8df747aa53836a3d7bf477d8ea5089a36d2d6543a26a",
+          "tool": "query_metric"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, the renewed **Apple iPad (2018)** has +90% review momentum, and the **Lenovo Tab M8** has +66%. Momentum compares recent reviews with the preceding period; reviews are a proxy for sales. These are the tablets in the returned results; most other results are accessories.",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 26691,
+      "output_tokens": 415
+    },
+    "cost_usd": 0.012705
+  }
+}

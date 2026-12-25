@@ -1,0 +1,219 @@
+{
+  "id": "r01",
+  "question": "What do reviewers complain about with the ZIUTY wireless earbuds?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:14:07+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_321bd5c7f7744e908f284aa3a9b1bcc9",
+          "name": "find_products",
+          "args": {
+            "query": "ZIUTY wireless earbuds",
+            "category": "Headphones & Audio",
+            "limit": 5
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 739,
+        "output_tokens": 33
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_052acd83ca514994958bcb8ebb1bedca",
+          "name": "search_reviews",
+          "args": {
+            "query": "complaints problems issues drawbacks",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "k": 8
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 979,
+        "output_tokens": 45
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3592,
+        "output_tokens": 20
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "Some reviewers report unreliable connections, audio cutting out, and battery drain, including when the earbuds are in the case. [r:2629e8578b14] [r:4c62d43f7e16] Others say noise cancellation and maximum volume are underwhelming. [r:c0e461af9de7] Reviewers also mention touch controls that are unreliable or overly sensitive, a cheap-feeling case, and an awkward fit. [r:2629e8578b14] [r:3a6c0a5631be] [r:54d81efd86c8]\n\nThe evidence doesn\u2019t provide a snapshot date.",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 3027,
+        "output_tokens": 279
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "find_products",
+      "args": {
+        "query": "ZIUTY wireless earbuds",
+        "category": "Headphones & Audio",
+        "limit": 5
+      },
+      "output": {
+        "ok": true,
+        "rows": [
+          {
+            "product_id": "B0BZ6XH3LC",
+            "product_name": "ZIUTY Wireless Earbuds, Bluetooth 5.3 Headphones 50H Playtime with LED Digital Display Charging Case, IPX5 Waterproof Earphones with Mic for Android iOS Cell Phone Computer Laptop Sports (White)",
+            "brand": "ZIUTY",
+            "category": "Headphones & Audio",
+            "price": 19.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          }
+        ],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "ZIUTY wireless earbuds",
+            "category": "Headphones & Audio",
+            "limit": 5
+          },
+          "row_count": 1,
+          "digest": "f52800314d517625b324c0dd8431626e3708d323e7c2f899cb16597989641c15"
+        }
+      }
+    },
+    {
+      "name": "search_reviews",
+      "args": {
+        "query": "complaints problems issues drawbacks",
+        "product_id": "B0BZ6XH3LC",
+        "category": "Headphones & Audio",
+        "k": 8
+      },
+      "output": {
+        "ok": true,
+        "chunks": [
+          {
+            "chunk_id": "2629e8578b14",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 1.0,
+            "verified": true,
+            "review_date": "2023-01-31",
+            "text": "Cheap because they\u2019re cheap. I got these headphones after I lost my AirPods and saw a review comparing these to AirPods (AirPods being an A+ and these being a B) which at first I agreed with. The only initial problem I had was random connections to them while they\u2019re in the case and the tap to pause/change song was very unreliable as well as connecting them out the case (air pods seamlessly connect when you put them in your ear and these might take a few tries but with apple prices I expect that) but still useable. Now after a few weeks they have become almost unusable. Random disconnections are frequent, battery has already started draining, connecting them even seems more difficult but worst of all they have started to cut out and the only fix is to put them back in the case and then back in your ear after every 5-20 minutes (which is hard to do because I usually just keep one in under my hat at work and would probably be hard to do at school.) or tilting my head as far as I can to the side. It working when I tilt my head makes me believe it\u2019s a sensor issue not a connection which sucks because that would make these headphones almost useable if they just connected all the time"
+          },
+          {
+            "chunk_id": "b7503053cfce",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-01-17",
+            "text": "As you use one, the other is always charging. When the charging indicator reaches to about 20 percent left, I know to plug them in. On music these have excellent bass response which is usually the primary complaint with inexpensive earbuds. This pair is above average in every respect and for the money can\u2019t be beat. I got a second set as a gift for my brother and am now getting each of my parents a set ! Good battery life, great sound, good ease of use if you want to use them for placing calls, or listening to talk or music for hours on end. I recommend them highly."
+          },
+          {
+            "chunk_id": "c0e461af9de7",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2022-10-25",
+            "text": "Awesome earbuds!. I got these with an 80% discount and I cannot be more pleased with my purchase! The sound quality is great- they put any of my (previously favorite) skullcandy headphones to shame. Their connection stays strong even when I am moving about the house without my phone. Working out: no problems! I spend about an 1hr 30mns being an absolute sweat demon on my Bowflex and these don't shift even when I feel sweat pooling in my ears (sorry, TMI I know) Phone call quality is perfect. Everyone I have talked to with these say they hear me loud and clear as if I had the actual phone to my face (even when my phone is across the/in another room. The only two cons I could possibly think of is that the noise cancelation is subpar, which isn't necessarily a bad thing when you have them in to answer any sort of phone call while still being able to hear those around you. This con is only really annoying when you are trying to vacuum. The second con would be that they don't nearly get as loud as other ear buds. So, if you have hearing problems and need the sound louder, I would suggest looking into another set. Otherwise, these are awesome!"
+          },
+          {
+            "chunk_id": "4c62d43f7e16",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 2.0,
+            "verified": true,
+            "review_date": "2023-02-11",
+            "text": "phone. This was really annoying, but all I had to do was go into my phone settings and silence notifications and this solved the problem. Sometimes it almost feels like these ear buds will fall out of my ear, but I think this is an illusion. They have never really come close to falling out of my ear. As for noise cancellation, they are not perfect - I can still hear traffic noise while walking. But I suppose if I turned up the volume, they would be better at this. As for the battery, I noticed that it drains a little if left unplugged in the case, so I usually make sure to plug the case in before using these on walks. This is probably not necessary, but I do it anyway just to have maximum battery life. All and all I'm glad I bought these ear buds. They are really handy and cool. I don't see the point on spending more money on ear buds, as these seem to do the job just fine. Hope this helps. Thanks for reading, and good luck! *I forgot to add that when I put these earbuds away into the case, they still sometimes pair automatically with my phone while in the case. I don't think they're supposed to do this, and I think this might be why the charge drains slowly while they are resting"
+          },
+          {
+            "chunk_id": "3c362df74922",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 1.0,
+            "verified": true,
+            "review_date": "2023-01-31",
+            "text": "the side. It working when I tilt my head makes me believe it\u2019s a sensor issue not a connection which sucks because that would make these headphones almost useable if they just connected all the time out the case and got rid of the sensors that don\u2019t even work. Also they are always on sale, they\u2019re 20$ dollar headphone quality and never have been 130$ quality that\u2019s just to make you hurry up and buy before doing more research on them."
+          },
+          {
+            "chunk_id": "3a6c0a5631be",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-01-21",
+            "text": "controls are very sensitive and it does exactly per the instructions\u2026 sometimes to a fault. I get clumsy with my fingers when adjusting my buds that I often skip sound tracks or pause the music. I love the tap control to pause music. It\u2019s nice to tap and talk instead of removing a bud or two when carrying conversations in the gym. \u2022 Carrying case is small and fits in my pocket easily. No discomfort. I like the battery life indicator and the fast charge is super quick. I charge these in my car when driving to the gym and in the 15-20 minutes time, I get enough juice to last way beyond the 2-3hrs of gym time. \u2022 Durable. Plastic everything. Simple and light weight but it doesn\u2019t feel like anything within gets lose. I always end my gym set with 20-30 minutes in the dry sauna and the buds perform like normal. The plastic casing does not get hot or nearly as hot as my phone does. I take breaks from the sauna to cool off my phone and never had to do that for the buds. I don\u2019t think these are rated extremely high for sweat and water resistance but I haven\u2019t had any performance problems because of sweat. \u2022 BT connection is super easy and quick. Pairing is straightforward and once paired,"
+          },
+          {
+            "chunk_id": "a2fd3f63517e",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-01-21",
+            "text": "rated extremely high for sweat and water resistance but I haven\u2019t had any performance problems because of sweat. \u2022 BT connection is super easy and quick. Pairing is straightforward and once paired, they auto connect within 3-4 seconds. Nice! Range is great. When I walk to the water fountain or to the opposite side of the LA Fitness gym\u2026 it doesn\u2019t drop. Earbud battery life indication appears on my phone (Galaxy S20) and the case battery life appears dead center on the case. Each bud has its own meter. This feature is nice. I hate when 1 earbud goes out before the other. I like symmetrical performance. The buds go in and out the case with ease. It does have a magnet engagement that makes it simple to put back. Love that. It comes with the essentials. Various sized buds and charging cord. \u2022 The fit is excellent. I can wear these all day and it\u2019s comfortable. I never get ear fatigue. Fit and comfort is a priority for me. \u2022 Answering and talking is simple with the touch control. The voice clarity is good on my end but I have been told a couple times that clarity and volume on the receiving end sometimes sound distant or it picks up background noise. Being the type of buds, these are"
+          },
+          {
+            "chunk_id": "54d81efd86c8",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "rating": 4.0,
+            "verified": true,
+            "review_date": "2023-01-07",
+            "text": "An interesting upgrade. There are parts of this pair of earbuds that I really like, and parts I really don't. Pros: Type c charging Speedy charging Screen on case is convenient Touch controls work pretty well Cons: Case feels cheap Sound quality is maybe a 7/10. Could be better, especially for the proposed full price before sales Earbud shape is a bit odd and doesn't fit as well as others for me personally. The case: The screen on the case is very convenient. It's bright, the 'animation' is perfect and speedy, and it's easy to interpret. However the actual build quality is just okay. It's all plastic, and it's very lightweight. You are told to be careful not to drop them in the instructions, and when you do the earbuds fall out. I dropped them in the parking lot once and the black earbuds landed on the black pavement and I was worried I was doomed. So, since you're warned, I can't necessarily complain. Just keep it in mind if you happen to be clumsy. The buds: I'm not a huge fan of the shape. They don't stay in my ear as well as other buds I've owned in the past. If you're used to the buds that are wider and don't have the long stem, these might not be as comfortable. It took me a"
+          }
+        ],
+        "receipt": {
+          "tool": "search_reviews",
+          "inputs": {
+            "query": "complaints problems issues drawbacks",
+            "product_id": "B0BZ6XH3LC",
+            "category": "Headphones & Audio",
+            "k": 8
+          },
+          "chunk_ids": [
+            "2629e8578b14",
+            "b7503053cfce",
+            "c0e461af9de7",
+            "4c62d43f7e16",
+            "3c362df74922",
+            "3a6c0a5631be",
+            "a2fd3f63517e",
+            "54d81efd86c8"
+          ],
+          "embed_model": "BAAI/bge-small-en-v1.5",
+          "index_built_at": "2026-12-24T20:35:08+00:00",
+          "index_chunks": 78578
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "Some reviewers report unreliable connections, audio cutting out, and battery drain, including when the earbuds are in the case. [r:2629e8578b14] [r:4c62d43f7e16] Others say noise cancellation and maximum volume are underwhelming. [r:c0e461af9de7] Reviewers also mention touch controls that are unreliable or overly sensitive, a cheap-feeling case, and an awkward fit. [r:2629e8578b14] [r:3a6c0a5631be] [r:54d81efd86c8]\n\nThe evidence doesn\u2019t provide a snapshot date.",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 8337,
+      "output_tokens": 377
+    },
+    "cost_usd": 0.005002
+  }
+}

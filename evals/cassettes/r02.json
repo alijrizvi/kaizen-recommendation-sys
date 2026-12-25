@@ -1,0 +1,137 @@
+{
+  "id": "r02",
+  "question": "How is the battery life on headphones, according to reviewers?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:14:18+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_5af1049dfd7a4d769b0147f0f7059727",
+          "name": "search_reviews",
+          "args": {
+            "query": "headphones battery life reviewer comments longevity charge duration",
+            "category": "Headphones & Audio",
+            "k": 5
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 737,
+        "output_tokens": 37
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 2068,
+        "output_tokens": 5
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "Some reviewers say their headphones have impressive, long-lasting battery life [r:7798705d8771] [r:e768ea725eac]. Others report battery performance declining over time or running low even when the headphones were switched off [r:8e05701fe91a] [r:3ab7de40e3b4].",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 1554,
+        "output_tokens": 169
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_reviews",
+      "args": {
+        "query": "headphones battery life reviewer comments longevity charge duration",
+        "category": "Headphones & Audio",
+        "k": 5
+      },
+      "output": {
+        "ok": true,
+        "chunks": [
+          {
+            "chunk_id": "7798705d8771",
+            "product_id": "B082MXJVH3",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-03-02",
+            "text": "BATTERY LIFE LAST SO MUCH THAT IT FEELS LIKE WITCHCRAFT!. I don't usually write reviews but I am super impressed by the long lasting battery life on this headphones. I received them on Feb 7th and charged them to full that same night. Today is March 2nd and I have only CHARGED THEM ONCE AND THEY ARE STILL RUNNING! I can't believe how much battery lasts on these headphones. On average I been using them for about 2 HOURS PER DAY at mid-level volume (not the highest, not the lowest); that adds up to around 50 HOURS OF USE ON A SINGLE CHARGE (I might update the review later on when the battery runs up). I've bought several different headphones over the past and even thought they promise to last more than +30 hours on a single charge, they rarely live up to the promise. Now, not everything is the battery life obviously: SOUND QUALITY: Not high tier, but definitely good enough to enjoy whatever you will use them for. If you are an audiophile, you might probably be looking for a more expensive pair with greater specs, but if you are on a budget, this will be more than enough. For the regular human being, these will be a great pair to have around. PLEASE NOTE THAT THESE ARE NOT ACTIVE"
+          },
+          {
+            "chunk_id": "4d4ef8a39724",
+            "product_id": "B0BQCF4N32",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2021-03-06",
+            "text": "AMAZING! CHARGE THEM FULLY (1 1/2 hours) BEFORE YOU TURN THEM ON!. If you are a woman, please get the pearl/salmon color ones because I have had AMAZING results from those. I sleep with these all night, to listen to thunderstorms or Bible stories, and you won't believe the battery life! Last night I went to bed at 70% battery and when I woke up, 7 hours later, it had only gone down to 50% battery life. I am so freaking impressed by these super affordable headphones that I had to post this review. Just make sure you take the hour in a half to charge them FULLY before you turn them on! I honestly believe that has something to do with how good my battery life is."
+          },
+          {
+            "chunk_id": "e768ea725eac",
+            "product_id": "B0B8YC6MGW",
+            "category": "Headphones & Audio",
+            "rating": 5.0,
+            "verified": true,
+            "review_date": "2023-04-22",
+            "text": "Battery life last longer than i expected. Sound Quality: The sound quality of these Bluetooth headphones is outstanding. The audio is crisp, clear, and well-balanced, allowing me to enjoy my favorite music, movies, and podcasts with excellent clarity and depth. Comfortable Fit: These headphones are designed with comfort in mind. The over-ear design provides a snug fit without causing discomfort, and the cushioned ear cups and headband ensure extended wearing without any pressure points. I can wear them for hours without feeling any discomfort. Bluetooth Connectivity: The Bluetooth connectivity of these headphones is reliable and stable. They connect seamlessly to my devices without any lag or audio drops, allowing me to enjoy uninterrupted audio streaming from my phone, tablet, or other Bluetooth-enabled devices. Long Battery Life: The battery life of these headphones is impressive. They last for hours on a single charge, allowing me to use them for extended periods without having to worry about frequent recharging. The battery life indicator is also convenient for keeping track of the remaining battery power. Convenient Controls: The controls on these headphones are easy to use"
+          },
+          {
+            "chunk_id": "8e05701fe91a",
+            "product_id": "B01G8JO5F2",
+            "category": "Headphones & Audio",
+            "rating": 4.0,
+            "verified": true,
+            "review_date": "2019-03-12",
+            "text": "S8 too! Oh yeah, don't be stupid and assume that the battery life has a long duration like 8-240 hours. It might be like that when its new, but after a couple of months, you will see performance to drop as battery loses charge over time; it is also good to note that the duration of battery depends on usage. Overall, not bad!"
+          },
+          {
+            "chunk_id": "3ab7de40e3b4",
+            "product_id": "B0721MP41Q",
+            "category": "Headphones & Audio",
+            "rating": 2.0,
+            "verified": true,
+            "review_date": "2019-06-13",
+            "text": "Battery life was a concern. The sound profile for the headphones was decent but the main concern I had was battery life. It didn\u2019t even last 3hrs even when the headphones were not in use. After a full charge I will use it in the morning for around an hour then turn it off. In the evening when I try the headphone is running low on battery. Probably I received a bad batch and so returned it."
+          }
+        ],
+        "receipt": {
+          "tool": "search_reviews",
+          "inputs": {
+            "query": "headphones battery life reviewer comments longevity charge duration",
+            "product_id": null,
+            "category": "Headphones & Audio",
+            "k": 5
+          },
+          "chunk_ids": [
+            "7798705d8771",
+            "4d4ef8a39724",
+            "e768ea725eac",
+            "8e05701fe91a",
+            "3ab7de40e3b4"
+          ],
+          "embed_model": "BAAI/bge-small-en-v1.5",
+          "index_built_at": "2026-12-24T20:35:08+00:00",
+          "index_chunks": 78578
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "Some reviewers say their headphones have impressive, long-lasting battery life [r:7798705d8771] [r:e768ea725eac]. Others report battery performance declining over time or running low even when the headphones were switched off [r:8e05701fe91a] [r:3ab7de40e3b4].",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 4359,
+      "output_tokens": 211
+    },
+    "cost_usd": 0.002701
+  }
+}

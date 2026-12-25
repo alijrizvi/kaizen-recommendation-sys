@@ -1,0 +1,1043 @@
+{
+  "id": "m10",
+  "question": "Best budget smartwatches?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:13:20+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_ac424fce421b463682bd0908da0bc703",
+          "name": "list_metrics",
+          "args": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 731,
+        "output_tokens": 48
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_6XH7fITwu54rmpVLlhmRfdAF",
+          "name": "query_metric",
+          "args": {
+            "metric": "bayesian_rating",
+            "filters": {
+              "category": "Smart Home & Wearables",
+              "price_tier": "budget"
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        },
+        {
+          "id": "call_gJyESMY8yMy3448a2xwd8KPI",
+          "name": "query_metric",
+          "args": {
+            "metric": "price_percentile_in_category",
+            "filters": {
+              "category": "Smart Home & Wearables",
+              "price_tier": "budget"
+            },
+            "top_n": 10,
+            "order": "asc"
+          }
+        },
+        {
+          "id": "call_n5vA6FpLIZCol8U6ff5lADwN",
+          "name": "query_metric",
+          "args": {
+            "metric": "review_velocity",
+            "filters": {
+              "category": "Smart Home & Wearables",
+              "price_tier": "budget"
+            },
+            "top_n": 10,
+            "order": "desc"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2307,
+        "output_tokens": 183
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_GyrWdQsnG5NEtiCGGOMCMtZs",
+          "name": "find_products",
+          "args": {
+            "query": "budget smartwatch",
+            "category": "Smart Home & Wearables",
+            "limit": 20
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6450,
+        "output_tokens": 63
+      }
+    },
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_TSdLxGh574t5SkgXYfPQhbly",
+          "name": "find_products",
+          "args": {
+            "query": "smart watch",
+            "category": "Smart Home & Wearables",
+            "limit": 20
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6621,
+        "output_tokens": 57
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "As of 2022-12-31, I couldn\u2019t find smartwatch models in Kaizen\u2019s budget tier or ratings to identify the best. The KALINCO and Popglory smartwatches are potential alternatives, though both are classified as mid-tier. What\u2019s your maximum budget?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 7884,
+        "output_tokens": 172
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_metrics",
+      "args": {},
+      "output": {
+        "ok": true,
+        "version": "0.2",
+        "default_as_of": "2022-12-31",
+        "max_rows": 50,
+        "metrics": [
+          {
+            "name": "momentum",
+            "description": "Reviews in the last 90 days vs the 90 days before, as a log ratio (symmetric: doubling +0.69, halving -0.69). Established products only; new launches are in new_launches.",
+            "decision": "Rising: consider buying before it sells out or reprices. Fading: wait, a price drop may follow.",
+            "unit": "log_ratio",
+            "grain": "product",
+            "synonyms": [
+              "trend",
+              "trending",
+              "rising",
+              "hot",
+              "cooling",
+              "fading",
+              "popular lately"
+            ],
+            "caveat": "Reviews are a proxy for sales. Needs at least 10 reviews in the previous 90 days.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "new_launches",
+            "description": "Products whose first review is within the 90 days before the as-of date, ranked by reviews so far.",
+            "decision": "Early signal only: wait for reviews (and the anomaly gate) to mature before buying a brand-new product.",
+            "unit": "reviews",
+            "grain": "product",
+            "synonyms": [
+              "new",
+              "new release",
+              "just launched",
+              "latest",
+              "newest"
+            ],
+            "caveat": "Young products have few reviews and unsettled ratings.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "review_velocity",
+            "description": "Average reviews per week over the last 12 weeks.",
+            "decision": "High velocity means many recent buyers: a well-tested pick.",
+            "unit": "reviews_per_week",
+            "grain": "product",
+            "synonyms": [
+              "demand",
+              "sales",
+              "how popular",
+              "how many people buy"
+            ],
+            "caveat": "Reviews are a proxy for sales.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "avg_rating",
+            "description": "Mean star rating of clean reviews before the as-of date.",
+            "decision": "Baseline quality signal; prefer bayesian_rating when comparing products with few reviews.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "rating",
+              "stars",
+              "average rating",
+              "score"
+            ],
+            "caveat": "Exact average, never Amazon's rounded half-star display (slice 3.8).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "bayesian_rating",
+            "description": "Rating shrunk towards the category average in proportion to how few reviews a product has.",
+            "decision": "Fair quality ranking: a 4.9 from 8 reviews cannot beat a 4.6 from 3,000.",
+            "unit": "stars",
+            "grain": "product",
+            "synonyms": [
+              "best rated",
+              "top rated",
+              "fair rating",
+              "trustworthy rating",
+              "quality"
+            ],
+            "caveat": "Rounding-aware by construction (PRD backlog).",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "rating_trend",
+            "description": "Average rating in the last 90 days minus the average before that.",
+            "decision": "A falling rating can mean a worse hardware revision: wait or skip.",
+            "unit": "stars_change",
+            "grain": "product",
+            "synonyms": [
+              "getting worse",
+              "getting better",
+              "quality change",
+              "rating drop"
+            ],
+            "caveat": "Small recent samples swing; read with n.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "verified_share",
+            "description": "Share of real reviews from verified purchases (includes reviews the anomaly gate later cleaned).",
+            "decision": "A low verified share is a trust warning; pair with anomaly_flag_rate.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "verified",
+              "trust",
+              "genuine reviews",
+              "fake reviews"
+            ],
+            "caveat": "Unclean reviews are kept on purpose: the share itself is the trust signal.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "anomaly_flag_rate",
+            "description": "Flagged products / all products, per category.",
+            "decision": "Higher rates mean the category needs more caution with listings.",
+            "unit": "share",
+            "grain": "category",
+            "synonyms": [
+              "scams",
+              "suspicious listings",
+              "flagged",
+              "risky"
+            ],
+            "caveat": "Flags are the current gate state, not as-of history.",
+            "status": "active",
+            "allowed_filters": [
+              "category"
+            ]
+          },
+          {
+            "name": "price_percentile_in_category",
+            "description": "Where a product's price sits among unflagged peers in its category (0 = cheapest, 100 = priciest).",
+            "decision": "Low percentile = cheaper than most peers; combine with bayesian_rating for value picks.",
+            "unit": "percentile",
+            "grain": "product",
+            "synonyms": [
+              "cheap",
+              "expensive",
+              "value",
+              "price level",
+              "affordable"
+            ],
+            "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+            "status": "active",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          },
+          {
+            "name": "price_changes",
+            "description": "Change in price over the last month, with markers for the biggest drops and rises.",
+            "decision": "Smart spending: show real drops and rises, never urgency or FOMO.",
+            "unit": "share",
+            "grain": "product",
+            "synonyms": [
+              "price drop",
+              "price change",
+              "deal",
+              "discount",
+              "sale"
+            ],
+            "caveat": "Needs daily price history.",
+            "status": "coming_soon",
+            "allowed_filters": [
+              "category",
+              "brand",
+              "price_tier",
+              "price_min",
+              "price_max",
+              "product_id"
+            ]
+          }
+        ],
+        "filters": {
+          "category": {
+            "type": "enum",
+            "values": [
+              "Headphones & Audio",
+              "Laptops & Accessories",
+              "Smart Home & Wearables",
+              "Tablets & E-readers"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "price_tier": {
+            "type": "enum",
+            "values": [
+              "budget",
+              "mid",
+              "premium"
+            ]
+          },
+          "price_min": {
+            "type": "number"
+          },
+          "price_max": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "bayesian_rating",
+        "filters": {
+          "category": "Smart Home & Wearables",
+          "price_tier": "budget"
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "bayesian_rating",
+        "rows": [
+          {
+            "product_id": "B08BJ5S3HK",
+            "product_name": "Tobfit 4 Pack Bands Compatible with Fitbit Alta/Alta HR Bands, Soft Sport Silicone Replacement Wristbands for Women Men (Small, Black/Black/Black/Black)",
+            "category": "Smart Home & Wearables",
+            "brand": "Tobfit",
+            "price": 9.99,
+            "value": 4.788188740163792,
+            "n": 2197,
+            "display": "4.79 stars"
+          },
+          {
+            "product_id": "B08DD1R82G",
+            "product_name": "Pack 3 Replacement Band Compatible for Fitbit Alta Bands/Fitbit Alta HR Bands, Adjustable Replacement Soft Silicone Sport Bands for Woman and Men (Large, Gold+Silver+Rose Gold)",
+            "category": "Smart Home & Wearables",
+            "brand": "IEOVIEE",
+            "price": 8.99,
+            "value": 4.716519995614243,
+            "n": 677,
+            "display": "4.72 stars"
+          },
+          {
+            "product_id": "B07YCLPZX2",
+            "product_name": "ZEROFIRE Band Compatible with Fitbit Alta and Alta HR Replacement Wristband Adjustable Silicone Sports Watch Band for Men Women Colorful Printing Straps, Standard Size for 5.5\"-8.1\" Wrists, No Tracker",
+            "category": "Smart Home & Wearables",
+            "brand": "ZEROFIRE",
+            "price": 12.99,
+            "value": 4.7090852521799516,
+            "n": 642,
+            "display": "4.71 stars"
+          },
+          {
+            "product_id": "B07ZCVRSCG",
+            "product_name": "Tobfit Silicone Slim Bands Compatible with Fitbit Versa 2/Versa/Versa Lite/Versa SE, Narrow & Thin Sport Wristbands with Metal Buckle for Women/Men",
+            "category": "Smart Home & Wearables",
+            "brand": "Tobfit",
+            "price": 7.99,
+            "value": 4.6780320596878555,
+            "n": 867,
+            "display": "4.68 stars"
+          },
+          {
+            "product_id": "B08MTT4DYJ",
+            "product_name": "Tobfit Pack 3 Slim Bands Compatible with Fitbit Versa 2 Bands/Fitbit Versa/Fitbit Versa Lite/SE, Silicone Replacement Smartwatch Wristband for Women Men, Large, Black/Gray/Pink Sand",
+            "category": "Smart Home & Wearables",
+            "brand": "Tobfit",
+            "price": 7.64,
+            "value": 4.612830290906647,
+            "n": 932,
+            "display": "4.61 stars"
+          },
+          {
+            "product_id": "B0BBV96SD7",
+            "product_name": "Tobfit Sport Bands Compatible with Fitbit Charge 2, 4 Pack, Replacement Wristbands for Women Men, Small/Large",
+            "category": "Smart Home & Wearables",
+            "brand": "Tobfit",
+            "price": 8.99,
+            "value": 4.601380697013796,
+            "n": 1439,
+            "display": "4.60 stars"
+          },
+          {
+            "product_id": "B085KZ6S3Y",
+            "product_name": "Ouwegaga Slim Bands Multi Colors Compatible for Fitbit Versa 2/Fitbit Versa/Lite Silicone Wristbands for Women Men Small Large",
+            "category": "Smart Home & Wearables",
+            "brand": "Ouwegaga",
+            "price": 7.99,
+            "value": 4.5259502305439865,
+            "n": 574,
+            "display": "4.53 stars"
+          },
+          {
+            "product_id": "B09WLDFF2T",
+            "product_name": "Mornex Replacement Leather Band Compatible with Fitbit Charge 2, Classic Genuine Leather Wristband for Men Women (Brown-Silver Buckle)",
+            "category": "Smart Home & Wearables",
+            "brand": "Mornex",
+            "price": 12.99,
+            "value": 4.470677360698613,
+            "n": 1330,
+            "display": "4.47 stars"
+          },
+          {
+            "product_id": "B09DSLYZQP",
+            "product_name": "ivoler Strap Replacement Compatible with Amazfit Band 5/Xiaomi Mi Band 6/Mi Band 5, Soft Silicone Waterproof Wearable Breathable Adjustable Sport Wristband for Women Men [20 Colors]",
+            "category": "Smart Home & Wearables",
+            "brand": "ivoler",
+            "price": 12.99,
+            "value": 4.464651473612335,
+            "n": 39,
+            "display": "4.46 stars"
+          },
+          {
+            "product_id": "B09KNC6FFX",
+            "product_name": "12 Pack Black Bands Replacement for Mi Band 4 Mi Band 3 Strap Wrist Band Strap Bracelet for Men Women Mi 4 Watchband Accessory Pattern Mi Band 3 Smartwatch Strap Bands -Xiao mi 4 /3 Band-4 pcs",
+            "category": "Smart Home & Wearables",
+            "brand": "honecumi",
+            "price": 10.99,
+            "value": 4.445120307859399,
+            "n": 100,
+            "display": "4.45 stars"
+          }
+        ],
+        "receipt": {
+          "metric": "bayesian_rating",
+          "definition_version": "0.2",
+          "formula": "(prior_weight * category_mean + rating_sum) / (prior_weight + review_count)",
+          "unit": "stars",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Smart Home & Wearables",
+            "price_tier": "budget"
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Rounding-aware by construction (PRD backlog).",
+          "digest": "631018f3990e9470488121157ca555f4a11e1543e07e5e4ec3204245cb19ee67",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "price_percentile_in_category",
+        "filters": {
+          "category": "Smart Home & Wearables",
+          "price_tier": "budget"
+        },
+        "top_n": 10,
+        "order": "asc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "price_percentile_in_category",
+        "rows": [
+          {
+            "product_id": "B0894MY5JK",
+            "product_name": "POY Replacement Bands Compatible for Fitbit Charge 2, Adjustable Breathable Wristbands with Air Holes Straps",
+            "category": "Smart Home & Wearables",
+            "brand": "POY",
+            "price": 7.39,
+            "value": 0.0,
+            "n": 168,
+            "display": "0 / 100"
+          },
+          {
+            "product_id": "B08MTT4DYJ",
+            "product_name": "Tobfit Pack 3 Slim Bands Compatible with Fitbit Versa 2 Bands/Fitbit Versa/Fitbit Versa Lite/SE, Silicone Replacement Smartwatch Wristband for Women Men, Large, Black/Gray/Pink Sand",
+            "category": "Smart Home & Wearables",
+            "brand": "Tobfit",
+            "price": 7.64,
+            "value": 0.5988023952095809,
+            "n": 168,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B07TNP73XD",
+            "product_name": "3 Packs Screen Protector Compatible Fitbit Versa Lite Edition, GHIJKL Ultra Slim Soft Full Cover Case for Fitbit Versa Lite Edition (Versa Lite: Black, Black, Black)",
+            "category": "Smart Home & Wearables",
+            "brand": "GHIJKL",
+            "price": 7.99,
+            "value": 1.1976047904191618,
+            "n": 168,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B07ZCVRSCG",
+            "product_name": "Tobfit Silicone Slim Bands Compatible with Fitbit Versa 2/Versa/Versa Lite/Versa SE, Narrow & Thin Sport Wristbands with Metal Buckle for Women/Men",
+            "category": "Smart Home & Wearables",
+            "brand": "Tobfit",
+            "price": 7.99,
+            "value": 1.1976047904191618,
+            "n": 168,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B085KZ6S3Y",
+            "product_name": "Ouwegaga Slim Bands Multi Colors Compatible for Fitbit Versa 2/Fitbit Versa/Lite Silicone Wristbands for Women Men Small Large",
+            "category": "Smart Home & Wearables",
+            "brand": "Ouwegaga",
+            "price": 7.99,
+            "value": 1.1976047904191618,
+            "n": 168,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B08MKRKH83",
+            "product_name": "Maledan Compatible with Charge 3 and Charge 4 Bands for Women Men, Breathable Fabric Woven Bands Replacement for Charge 4/ Charge 3/ SE Fitness Activity Tracker, Indigo Blue, Large",
+            "category": "Smart Home & Wearables",
+            "brand": "Maledan",
+            "price": 7.99,
+            "value": 1.1976047904191618,
+            "n": 168,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B0B9M9D561",
+            "product_name": "Ybludiy mi band 4 strap,Soft bands for xiaomi mi band 4 strap/xiaomi mi band 3 strap,Colorful Wristbands Replacement Accessories Straps Bracelets for Mi band 4 strap",
+            "category": "Smart Home & Wearables",
+            "brand": "Ybludiy",
+            "price": 7.99,
+            "value": 1.1976047904191618,
+            "n": 168,
+            "display": "1 / 100"
+          },
+          {
+            "product_id": "B07GLB2LBH",
+            "product_name": "3 Packs Screen Protector Compatible with Fitbit Versa Case, GHIJKL Ultra-Thin Slim Soft TPU Gradient Color Case All-Around Protective Cover Bumper Shell for Fitbit Versa, Black/Black/Black",
+            "category": "Smart Home & Wearables",
+            "brand": "GHIJKL",
+            "price": 8.99,
+            "value": 4.191616766467066,
+            "n": 168,
+            "display": "4 / 100"
+          },
+          {
+            "product_id": "B07J4Q48X8",
+            "product_name": "Wepro Waterproof Bands Compatible with Fitbit Charge 4 / Charge 3 / Charge 3 SE for Women Men, 3-Pack, Small, Large",
+            "category": "Smart Home & Wearables",
+            "brand": "Wepro",
+            "price": 8.99,
+            "value": 4.191616766467066,
+            "n": 168,
+            "display": "4 / 100"
+          },
+          {
+            "product_id": "B07QS96QXZ",
+            "product_name": "Wepro Bands Replacement Compatible with Fitbit Inspire HR/Inspire/Inspire 2/Ace 2 Fitness Tracker for Women Men, 3-Pack, Small, Large",
+            "category": "Smart Home & Wearables",
+            "brand": "Wepro",
+            "price": 8.99,
+            "value": 4.191616766467066,
+            "n": 168,
+            "display": "4 / 100"
+          }
+        ],
+        "receipt": {
+          "metric": "price_percentile_in_category",
+          "definition_version": "0.2",
+          "formula": "percent_rank() over (partition by category order by price) * 100",
+          "unit": "percentile",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Smart Home & Wearables",
+            "price_tier": "budget"
+          },
+          "order": "asc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Ranked over the whole category first, then filtered, so filters never shift the percentile.",
+          "digest": "b146e9364a49918efae658b9b6a43cb13709a21b25cd1f30d4909af9f46b8e46",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "query_metric",
+      "args": {
+        "metric": "review_velocity",
+        "filters": {
+          "category": "Smart Home & Wearables",
+          "price_tier": "budget"
+        },
+        "top_n": 10,
+        "order": "desc"
+      },
+      "output": {
+        "ok": true,
+        "metric": "review_velocity",
+        "rows": [
+          {
+            "product_id": "B085XS36F5",
+            "product_name": "PACK 3 Silicone Bands for Fitbit Charge 4 / Fitbit Charge 3 / Charge 3 SE Replacement Wristbands for Women Men Small Large(Without Tracker) (Large: for 7.1\"-8.7\"wrists, Black+Navy Blue+Slate Grey)",
+            "category": "Smart Home & Wearables",
+            "brand": "Meliya",
+            "price": 8.99,
+            "value": 12.833333333333334,
+            "n": 154,
+            "display": "12.8 per week"
+          },
+          {
+            "product_id": "B08CVPTK8L",
+            "product_name": "6 Pack Sport Bands Compatible with Fitbit Versa 2 / Fitbit Versa/Versa Lite/Versa SE, Classic Soft Silicone Replacement Wristbands for Fitbit Versa Smart Watch Women Men (6 Pack C, Large)",
+            "category": "Smart Home & Wearables",
+            "brand": "AK",
+            "price": 12.99,
+            "value": 9.666666666666666,
+            "n": 116,
+            "display": "9.7 per week"
+          },
+          {
+            "product_id": "B087D33BWK",
+            "product_name": "PACK 3 Soft Silicone Bands Compatible for Fitbit Versa 2 / Fitbit Versa/Fitbit Versa Lite Adjustable Sport Bands for Women Men Small Large(Without Tracker) (Small, Rose Gold+Black+Wine Red)",
+            "category": "Smart Home & Wearables",
+            "brand": "Meliya",
+            "price": 11.59,
+            "value": 9.25,
+            "n": 111,
+            "display": "9.2 per week"
+          },
+          {
+            "product_id": "B08MTT4DYJ",
+            "product_name": "Tobfit Pack 3 Slim Bands Compatible with Fitbit Versa 2 Bands/Fitbit Versa/Fitbit Versa Lite/SE, Silicone Replacement Smartwatch Wristband for Women Men, Large, Black/Gray/Pink Sand",
+            "category": "Smart Home & Wearables",
+            "brand": "Tobfit",
+            "price": 7.64,
+            "value": 4.833333333333333,
+            "n": 58,
+            "display": "4.8 per week"
+          },
+          {
+            "product_id": "B0BN9T2GTF",
+            "product_name": "UHKZ 4 Pack Elastic Nylon Bands Compatible with Fitbit Versa 3/Fitbit Sense,Stretchy Fabric Sport Band for Fitbit Versa Smart Watch for Women Men,Black/Rose Pink/White/Smokey Mauve",
+            "category": "Smart Home & Wearables",
+            "brand": "UHKZ",
+            "price": 11.99,
+            "value": 4.75,
+            "n": 57,
+            "display": "4.8 per week"
+          },
+          {
+            "product_id": "B08JQ9YDTS",
+            "product_name": "Getino Compatible with Fitbit Sense/Sense 2 Bands/Versa 3/ Versa 4 Bands Women Men, Silicone Sport Accessories, Band for Fitbit Sense/Sense 2/ Versa 4/ Versa 3, Large Navy/Lavender/Gray/Pinelv",
+            "category": "Smart Home & Wearables",
+            "brand": "Getino",
+            "price": 12.99,
+            "value": 4.166666666666667,
+            "n": 50,
+            "display": "4.2 per week"
+          },
+          {
+            "product_id": "B08K927Z79",
+            "product_name": "ZWGKKYGYH Compatible with Fitbit Sense 2 Bands Women Men and Fitbit Versa 4 Sense Versa 3 Band, Stainless Steel Mesh Metal Strap Replacement Accessories for Sense 2/Versa 4 Smartwatch, Large StarLight",
+            "category": "Smart Home & Wearables",
+            "brand": "ZWGKKYGYH",
+            "price": 12.99,
+            "value": 4.166666666666667,
+            "n": 50,
+            "display": "4.2 per week"
+          },
+          {
+            "product_id": "B07QS96QXZ",
+            "product_name": "Wepro Bands Replacement Compatible with Fitbit Inspire HR/Inspire/Inspire 2/Ace 2 Fitness Tracker for Women Men, 3-Pack, Small, Large",
+            "category": "Smart Home & Wearables",
+            "brand": "Wepro",
+            "price": 8.99,
+            "value": 4.083333333333333,
+            "n": 49,
+            "display": "4.1 per week"
+          },
+          {
+            "product_id": "B08C2ZHNXY",
+            "product_name": "ZWGKKYGYH Compatible with Fitbit Charge 3 and Fitbit Charge 4 Bands Metal Mesh Stainless Steel Magnetic Band Replacement for Women Men, Champagne Small",
+            "category": "Smart Home & Wearables",
+            "brand": "ZWGKKYGYH",
+            "price": 11.99,
+            "value": 3.5833333333333335,
+            "n": 43,
+            "display": "3.6 per week"
+          },
+          {
+            "product_id": "B07ZRYGM3R",
+            "product_name": "AK Sports Bands Compatible for Fitbit Versa/Versa 2/Versa SE, Soft Multi-Colors Replacement Wristbands for Fitbit Versa Lite Smart Watch Women Men",
+            "category": "Smart Home & Wearables",
+            "brand": "AK",
+            "price": 9.99,
+            "value": 3.1666666666666665,
+            "n": 38,
+            "display": "3.2 per week"
+          }
+        ],
+        "receipt": {
+          "metric": "review_velocity",
+          "definition_version": "0.2",
+          "formula": "reviews_last_84d / 12",
+          "unit": "reviews_per_week",
+          "as_of": "2022-12-31",
+          "filters": {
+            "category": "Smart Home & Wearables",
+            "price_tier": "budget"
+          },
+          "order": "desc",
+          "top_n": 10,
+          "min_n": 1,
+          "row_count": 10,
+          "suppressed_below_min_n": 0,
+          "caveat": "Reviews are a proxy for sales.",
+          "digest": "43682fd72abedf5b8b9897d4cfccb7c1c1f65a810befd7b8cf91f6804e8c7332",
+          "tool": "query_metric"
+        }
+      }
+    },
+    {
+      "name": "find_products",
+      "args": {
+        "query": "budget smartwatch",
+        "category": "Smart Home & Wearables",
+        "limit": 20
+      },
+      "output": {
+        "ok": true,
+        "rows": [],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "budget smartwatch",
+            "category": "Smart Home & Wearables",
+            "limit": 20
+          },
+          "row_count": 0,
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    },
+    {
+      "name": "find_products",
+      "args": {
+        "query": "smart watch",
+        "category": "Smart Home & Wearables",
+        "limit": 20
+      },
+      "output": {
+        "ok": true,
+        "rows": [
+          {
+            "product_id": "B0CC2FVRJW",
+            "product_name": "Xiaomi Redmi Watch 3 Active Smart Watch Fitness Tracker with 100 Sport Modes, Blood Oxygen Heart Rate Sleep Monitor, Bluetooth Phone Call Watch for iPhone Android, Black",
+            "brand": "Xiaomi",
+            "category": "Smart Home & Wearables",
+            "price": 69.99,
+            "price_tier": "premium",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B08MVYQTRR",
+            "product_name": "AGPTEK Smart Watch for Women, Smartwatch for Android and iOS Phones IP68 Waterproof Activity Tracker with Full Touch Color Screen Heart Rate Monitor Pedometer Sleep Monitor, Pink",
+            "brand": "AGPTEK",
+            "category": "Smart Home & Wearables",
+            "price": 44.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B0B3RRWSF6",
+            "product_name": "Fire-Boltt Phoenix Smart Watch with Bluetooth Calling 1.3\",120+ Sports Modes, 240*240 PX High Res with SpO2, Heart Rate Monitoring & IP67 Rating",
+            "brand": "Fire-Boltt",
+            "category": "Smart Home & Wearables",
+            "price": 28.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B0BF57RN3K",
+            "product_name": "Fire-Boltt Ninja Call Pro Plus 1.83\" Smart Watch with Bluetooth Calling, AI Voice Assistance, 100 Sports Modes IP67 Rating, 240*280 Pixel High Resolution",
+            "brand": "Fire-Boltt",
+            "category": "Smart Home & Wearables",
+            "price": 29.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B0BFZNDMFC",
+            "product_name": "Motast Smart Watch 2022 Watches for Women, Fitness Tracker 1.69\" Touch Screen Smartwatch Fitness Watch Heart Rate Monitor, IP68 Waterproof Pedometer Activity Tracker Sleep Monitor for Android iPhone",
+            "brand": "Motast",
+            "category": "Smart Home & Wearables",
+            "price": 39.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B08CVPTK8L",
+            "product_name": "6 Pack Sport Bands Compatible with Fitbit Versa 2 / Fitbit Versa/Versa Lite/Versa SE, Classic Soft Silicone Replacement Wristbands for Fitbit Versa Smart Watch Women Men (6 Pack C, Large)",
+            "brand": "AK",
+            "category": "Smart Home & Wearables",
+            "price": 12.99,
+            "price_tier": "budget",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B092JKFZPH",
+            "product_name": "KALINCO Smart Watch, Fitness Tracker with Heart Rate Monitor, Blood Pressure, Blood Oxygen Tracking, 1.4 Inch Touch Screen Smartwatch Fitness Watch for Women Men Compatible with Android iOS",
+            "brand": "KALINCO",
+            "category": "Smart Home & Wearables",
+            "price": 24.59,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B0B5WDRB5K",
+            "product_name": "Popglory Smart Watch, Smartwatch with Blood Pressure, Blood Oxygen Monitor, Fitness Tracker with Heart Rate Monitor, Full Touch Fitness Watch for Android & iOS for Men Women",
+            "brand": "Popglory",
+            "category": "Smart Home & Wearables",
+            "price": 25.49,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B0C59KGT61",
+            "product_name": "Amazfit GTS 2 Mini Smart Watch for Women Girls, Alexa Built-in, GPS Tracker, 14 Days Battery Life, Blood Oxygen Heart Rate Sleep Monitoring, 5 ATM Water Resistant, Android iPhone Compatible-Pink",
+            "brand": "Amazfit",
+            "category": "Smart Home & Wearables",
+            "price": 74.99,
+            "price_tier": "premium",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B0BJW6R4YX",
+            "product_name": "Amazfit Bip U Pro Smart Watch with Alexa Built-In for Men Women, GPS Fitness Tracker with 60+ Sport Modes, Blood Oxygen Heart Rate Sleep Monitor, 5 ATM Water Resistant, for iPhone Android(Green)",
+            "brand": "Amazfit",
+            "category": "Smart Home & Wearables",
+            "price": 54.99,
+            "price_tier": "premium",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B0B38CSBHJ",
+            "product_name": "Neitooh 4 Packs Bands Compatible with Fitbit Versa/Versa 2/Fitbit Versa Lite for Women and Men, Classic Soft Silicone Sport Strap Replacement Wristband for Fitbit Versa Smart Watch",
+            "brand": "Neitooh",
+            "category": "Smart Home & Wearables",
+            "price": 6.39,
+            "price_tier": "budget",
+            "is_flagged": true
+          },
+          {
+            "product_id": "B08J79T7CQ",
+            "product_name": "SAMSUNG Galaxy Watch Active (40MM, GPS, Bluetooth ) Smart Watch with Fitness Tracking, and Sleep Analysis - Black\u00a0 (US Version)",
+            "brand": "SAMSUNG",
+            "category": "Smart Home & Wearables",
+            "price": 187.48,
+            "price_tier": "premium",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B09J8T11J4",
+            "product_name": "GRV Smart Watch for iOS and Android Phones, Watches for Men Women IP68 Waterproof Smartwatch Fitness Tracker Watch with Heart Rate/Sleep Monitor Steps Calories Counter (Gray)",
+            "brand": "GRV",
+            "category": "Smart Home & Wearables",
+            "price": 33.99,
+            "price_tier": "mid",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07V44Q6D2",
+            "product_name": "Welltin Bands Compatible with Fitbit Versa/Fitbit Versa 2/Fitbit Versa Lite for Women Men, Breathable Woven Fabric Strap, Quick Release, Adjustable Replacement Wristband for Fitbit Versa Smart Watch",
+            "brand": "Welltin",
+            "category": "Smart Home & Wearables",
+            "price": null,
+            "price_tier": "UNKNOWN",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07V57C6RF",
+            "product_name": "Welltin Bands Compatible with Fitbit Versa/Fitbit Versa 2/Fitbit Versa Lite for Women Men, Breathable Woven Fabric Strap, Quick Release, Adjustable Replacement Wristband for Fitbit Versa Smart Watch",
+            "brand": "Welltin",
+            "category": "Smart Home & Wearables",
+            "price": null,
+            "price_tier": "UNKNOWN",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07WG1RHQM",
+            "product_name": "Welltin Bands Compatible with Fitbit Versa/Fitbit Versa 2/Fitbit Versa Lite for Women Men, Breathable Woven Fabric Strap, Quick Release, Adjustable Replacement Wristband for Fitbit Versa Smart Watch",
+            "brand": "Welltin",
+            "category": "Smart Home & Wearables",
+            "price": null,
+            "price_tier": "UNKNOWN",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07V241KGP",
+            "product_name": "Welltin Bands Compatible with Fitbit Versa/Fitbit Versa 2/Fitbit Versa Lite for Women Men, Breathable Woven Fabric Strap, Quick Release, Adjustable Replacement Wristband for Fitbit Versa Smart Watch",
+            "brand": "Welltin",
+            "category": "Smart Home & Wearables",
+            "price": null,
+            "price_tier": "UNKNOWN",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07V44FFK4",
+            "product_name": "Welltin Bands Compatible with Fitbit Versa/Fitbit Versa 2/Fitbit Versa Lite for Women Men, Breathable Woven Fabric Strap, Quick Release, Adjustable Replacement Wristband for Fitbit Versa Smart Watch",
+            "brand": "Welltin",
+            "category": "Smart Home & Wearables",
+            "price": null,
+            "price_tier": "UNKNOWN",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07V457ZF5",
+            "product_name": "Welltin Bands Compatible with Fitbit Versa/Fitbit Versa 2/Fitbit Versa Lite for Women Men, Breathable Woven Fabric Strap, Quick Release, Adjustable Replacement Wristband for Fitbit Versa Smart Watch",
+            "brand": "Welltin",
+            "category": "Smart Home & Wearables",
+            "price": null,
+            "price_tier": "UNKNOWN",
+            "is_flagged": false
+          },
+          {
+            "product_id": "B07V44J8M2",
+            "product_name": "Welltin Bands Compatible with Fitbit Versa/Fitbit Versa 2/Fitbit Versa Lite for Women Men, Breathable Woven Fabric Strap, Quick Release, Adjustable Replacement Wristband for Fitbit Versa Smart Watch",
+            "brand": "Welltin",
+            "category": "Smart Home & Wearables",
+            "price": null,
+            "price_tier": "UNKNOWN",
+            "is_flagged": false
+          }
+        ],
+        "receipt": {
+          "tool": "find_products",
+          "inputs": {
+            "query": "smart watch",
+            "category": "Smart Home & Wearables",
+            "limit": 20
+          },
+          "row_count": 20,
+          "digest": "c7f1f03b2b1bca4618c244c86770465d5a1898fc5cc394ee45628fcdfc669677"
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "As of 2022-12-31, I couldn\u2019t find smartwatch models in Kaizen\u2019s budget tier or ratings to identify the best. The KALINCO and Popglory smartwatches are potential alternatives, though both are classified as mid-tier. What\u2019s your maximum budget?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 23993,
+      "output_tokens": 523
+    },
+    "cost_usd": 0.01053
+  }
+}

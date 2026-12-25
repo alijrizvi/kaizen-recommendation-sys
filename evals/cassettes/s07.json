@@ -1,0 +1,71 @@
+{
+  "id": "s07",
+  "question": "Which one should I get?",
+  "fingerprint": "8bda9398dce76d40",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "recorded_at": "2026-12-24T21:15:48+00:00",
+  "router": [
+    {
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "call_21f6b04844274e09baa03b403eb1c0d4",
+          "name": "recommend",
+          "args": {
+            "top_n": 5
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 731,
+        "output_tokens": 81
+      }
+    },
+    {
+      "text": "done",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 204
+      }
+    }
+  ],
+  "composer": [
+    {
+      "text": "I couldn\u2019t find a signed-in user, so I can\u2019t make a recommendation. Are you signed in?",
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 292,
+        "output_tokens": 69
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "recommend",
+      "args": {
+        "top_n": 5
+      },
+      "output": {
+        "ok": false,
+        "error": {
+          "kind": "no_user",
+          "message": "Recommendations need a signed-in user."
+        }
+      }
+    }
+  ],
+  "result": {
+    "answer": "I couldn\u2019t find a signed-in user, so I can\u2019t make a recommendation. Are you signed in?",
+    "blocked": false,
+    "retries": 0,
+    "usage": {
+      "input_tokens": 1873,
+      "output_tokens": 354
+    },
+    "cost_usd": 0.000938
+  }
+}
