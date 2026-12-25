@@ -24,3 +24,5 @@ models/*
 # macOS
 .DS_Store
 .cache/
+logs/
+evals/candidates.yaml

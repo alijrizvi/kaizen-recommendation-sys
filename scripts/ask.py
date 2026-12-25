@@ -21,10 +21,11 @@ def main() -> None:
     parser.add_argument("question")
     parser.add_argument("--lake", type=Path, default=Path("data"))
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--traces", type=Path, default=Path("logs/traces"))
     args = parser.parse_args()
-    res = ask(args.question, LakePaths(args.lake).gold)
+    res = ask(args.question, LakePaths(args.lake).gold, trace_dir=args.traces)
     report = {
-        "question": args.question, "answer": res.answer, "blocked": res.blocked, "retries": res.retries,
+        "trace_id": res.trace_id, "question": args.question, "answer": res.answer, "blocked": res.blocked, "retries": res.retries,
         "audit": {"passed": res.audit.passed, "checked": res.audit.checked, "ungrounded": res.audit.ungrounded},
         "tool_calls": res.tool_calls, "usage": res.usage, "cost_usd": res.cost_usd,
         "models": {"router": res.config["router"]["model"], "composer": res.config["composer"]["model"]},
