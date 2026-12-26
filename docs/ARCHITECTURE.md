@@ -255,7 +255,9 @@ review index · manual-only real-API jobs with budget guards · least-privilege 
 
 **Phase 5 (Azure):** where the lake lives between runs, Docker, weekly schedule, model registry
 with a promotion gate (INV-02), infrastructure as code, keyless deploys, monitoring and spend
-alerts. Designed in an ADR before building.
+alerts. Decided in **ADR-014**: resource group `rg-kaizen`, ADLS Gen2 lake, ACR, a weekly Container
+Apps Job (scale to zero, at night), Key Vault, managed identity, keyless GitHub OIDC deploys, Bicep,
+Azure Monitor alerts; the semantic layer stays in code; torn down after the free trial.
 
 ## 8. Architect's lens (filled in Phase 6)
 
