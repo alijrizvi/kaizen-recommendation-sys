@@ -18,6 +18,9 @@ trap 'echo; echo "Stopped at line ${LINENO}: ${BASH_COMMAND}"; echo "Fix the err
 RG="rg-kaizen"
 LOCATION="southcentralus"                       # San Antonio
 REPO="alijrizvi/kaizen-recommendation-sys"
+# GitHub's OIDC token names the repo by its permanent ids (owner@id/repo@id), so a deleted and
+# re-created repo with the same name can't inherit this trust. Ids: GitHub API /repos/<owner>/<repo>.
+REPO_WITH_IDS="alijrizvi@144070197/kaizen-recommendation-sys@1494598623"
 DEPLOYER="id-kaizen-github"                     # the identity GitHub Actions signs in as
 
 SUB_ID="$(az account show --query id -o tsv)"
@@ -47,11 +50,11 @@ CLIENT_ID="$(az identity show -g "$RG" -n "$DEPLOYER" --query clientId -o tsv)"
 PRINCIPAL_ID="$(az identity show -g "$RG" -n "$DEPLOYER" --query principalId -o tsv)"
 
 echo "Trusting GitHub Actions on the main branch only (keyless OIDC)..."
-if ! az identity federated-credential show -g "$RG" --identity-name "$DEPLOYER" --name github-main -o none 2>/dev/null; then
+if ! az identity federated-credential show -g "$RG" --identity-name "$DEPLOYER" --name github-main-ids -o none 2>/dev/null; then
   az identity federated-credential create \
-    --resource-group "$RG" --identity-name "$DEPLOYER" --name github-main \
+    --resource-group "$RG" --identity-name "$DEPLOYER" --name github-main-ids \
     --issuer "https://token.actions.githubusercontent.com" \
-    --subject "repo:${REPO}:ref:refs/heads/main" \
+    --subject "repo:${REPO_WITH_IDS}:ref:refs/heads/main" \
     --audiences "api://AzureADTokenExchange" -o none
 fi
 
