@@ -12,8 +12,10 @@ stored key. Nothing to install on your laptop.
 
 **First time (about 10 minutes):**
 1. Open https://shell.azure.com in the browser, choose **Bash**.
-2. Paste `bootstrap.sh` and press Enter.
-3. Copy the 3 ids it prints to GitHub → Settings → Secrets and variables → Actions → **Variables** tab.
+2. Run it as a file (don't paste the script itself):
+   `curl -fsSL https://raw.githubusercontent.com/alijrizvi/kaizen-recommendation-sys/main/infra/bootstrap.sh -o bootstrap.sh && bash bootstrap.sh`
+3. Copy the 3 ids it prints to GitHub → Settings → Secrets and variables → Actions → **Variables** tab →
+   **New repository variable** (repository variables, not environment variables).
 4. Actions → **Azure infrastructure** → Run workflow.
 
 **Tests:** `tests/test_infra.py` compiles `main.bicep` and checks ADR-014's rules (keyless storage,

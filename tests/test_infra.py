@@ -123,3 +123,15 @@ def test_teardown_needs_typed_confirmation():
     assert set(trigger) == {"workflow_dispatch"}                           # never automatic
     job = next(iter(wf["jobs"].values()))
     assert "inputs.confirm == 'rg-kaizen'" in job["if"]
+
+
+def test_bootstrap_is_run_as_a_file_and_is_rerunnable():
+    """Cloud Shell, 2026-12-28: pasted with `set -e`, the first error closed the session."""
+    script = (INFRA / "bootstrap.sh").read_text()
+    assert "bash bootstrap.sh" in script and "trap " in script                 # run as a file, show the error
+    assert "az provider register" in script                                   # new subscriptions need it
+    lines = script.splitlines()
+    for create in ("az identity create", "az identity federated-credential create", "az role assignment create"):
+        for i, line in enumerate(lines):
+            if line.strip().startswith(create):
+                assert lines[i - 1].strip().startswith("if ! "), f"unguarded: {create}"   # skip if it exists
