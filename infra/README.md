@@ -20,3 +20,7 @@ stored key. Nothing to install on your laptop.
 
 **Tests:** `tests/test_infra.py` compiles `main.bicep` and checks ADR-014's rules (keyless storage,
 no public access, soft delete, RBAC Key Vault, only two narrow roles, tags, region).
+
+**Lake persistence (5.2):** after a successful pipeline run, Silver, Gold and the review index are
+pushed to the lake (`scripts/lake_sync.py`, keyless); the next run pulls the index back and reuses it.
+The GitHub deploy identity gets Storage Blob Data Contributor on the lake only.

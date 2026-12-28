@@ -70,8 +70,12 @@ def test_key_vault_uses_rbac_not_access_policies(arm):
 def test_job_identity_gets_only_two_narrow_roles(arm):
     roles = _of(arm, "Microsoft.Authorization/roleAssignments")
     defs = sorted(r["properties"]["roleDefinitionId"] for r in roles)
-    assert len(roles) == 2
-    assert any(BLOB_DATA_CONTRIBUTOR in d for d in defs) and any(KV_SECRETS_USER in d for d in defs)
+    # job: lake + secrets; deployer (5.2, only if its id is given): lake only
+    assert len(roles) == 3
+    assert sum(BLOB_DATA_CONTRIBUTOR in d for d in defs) == 2 and sum(KV_SECRETS_USER in d for d in defs) == 1
+    deployer = [r for r in roles if "deployerPrincipalId" in r["properties"]["principalId"]]
+    assert len(deployer) == 1 and BLOB_DATA_CONTRIBUTOR in deployer[0]["properties"]["roleDefinitionId"]
+    assert "empty(parameters('deployerPrincipalId'))" in deployer[0]["condition"]
     assert not any(b in d for d in defs for b in BROAD_ROLES)
     assert all(r["properties"]["principalType"] == "ServicePrincipal" for r in roles)
     scopes = {r.get("scope", "") for r in roles}

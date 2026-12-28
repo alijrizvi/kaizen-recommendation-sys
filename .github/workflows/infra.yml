@@ -34,13 +34,18 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Look up the deploy identity (so the pipeline may use the lake)
+        run: echo "DEPLOYER_ID=$(az identity show -g rg-kaizen -n id-kaizen-github --query principalId -o tsv)" >> "$GITHUB_ENV"
+
       - name: Preview changes (what-if)
-        run: az deployment group what-if --resource-group rg-kaizen --template-file infra/main.bicep
+        run: |
+          az deployment group what-if --resource-group rg-kaizen --template-file infra/main.bicep \
+            --parameters deployerPrincipalId="$DEPLOYER_ID"
 
       - name: Deploy
         run: |
           az deployment group create --resource-group rg-kaizen --template-file infra/main.bicep \
-            --name "kaizen-${{ github.run_id }}" --query properties.outputs -o json | tee outputs.json
+            --parameters deployerPrincipalId="$DEPLOYER_ID" --name "kaizen-${{ github.run_id }}" --query properties.outputs -o json | tee outputs.json
 
       - name: Summary
         run: |

@@ -120,8 +120,9 @@ How it runs (slice 3.4, `kaizen.anomaly`):
 - **Embeddings + index + reranking:** per ADR-010. **Build once, reuse:** the index stores a
   content fingerprint (chunk ids + text + model); a cached index is reused only if it
   matches, otherwise rebuilt. Builds log progress per batch and stop after the first batch
-  if the measured speed can't finish within the time budget. Once the lake persists
-  (Phase 5), re-embed only new or changed chunks (keyed by `chunk_id`).
+  if the measured speed can't finish within the time budget. The lake persists in Azure
+  since Phase 5.2 (`kaizen.cloud`): the index is pulled before a run and pushed after a successful one;
+  only changed files move (content hashes in `_sync.json`).
 - **Filters:** synthetic chunks are never indexed and are filtered again at query time (INV-08).
 - **Checks every run:** known-answer self-retrieval hit rate@5 on 200 chunks, timings and
   throughput in `reports/review_index.json`.
