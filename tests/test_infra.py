@@ -20,6 +20,7 @@ BICEP = os.environ.get("KAIZEN_BICEP") or shutil.which("bicep")
 
 BLOB_DATA_CONTRIBUTOR = "ba92f5b4-2d11-453d-a403-e96b0029c9fe"
 KV_SECRETS_USER = "4633458b-17de-408a-b874-0445c86b69e6"
+ACR_PUSH = "8311e382-0749-4cb8-b61a-304f252e45ec"
 BROAD_ROLES = {"8e3af657-a8ff-443c-a75c-2fe8c4bcb635",   # Owner
                "b24988ac-6180-42a0-ab88-20f7382dd24c",   # Contributor
                "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9"}   # User Access Administrator
@@ -70,16 +71,17 @@ def test_key_vault_uses_rbac_not_access_policies(arm):
 def test_job_identity_gets_only_two_narrow_roles(arm):
     roles = _of(arm, "Microsoft.Authorization/roleAssignments")
     defs = sorted(r["properties"]["roleDefinitionId"] for r in roles)
-    # job: lake + secrets; deployer (5.2, only if its id is given): lake only
-    assert len(roles) == 3
+    # job: lake + secrets + image pull; deployer (only if its id is given): lake + image push
+    assert len(roles) == 5
     assert sum(BLOB_DATA_CONTRIBUTOR in d for d in defs) == 2 and sum(KV_SECRETS_USER in d for d in defs) == 1
     deployer = [r for r in roles if "deployerPrincipalId" in r["properties"]["principalId"]]
-    assert len(deployer) == 1 and BLOB_DATA_CONTRIBUTOR in deployer[0]["properties"]["roleDefinitionId"]
-    assert "empty(parameters('deployerPrincipalId'))" in deployer[0]["condition"]
+    assert sorted(BLOB_DATA_CONTRIBUTOR in r["properties"]["roleDefinitionId"] for r in deployer) == [False, True]
+    assert sum(ACR_PUSH in r["properties"]["roleDefinitionId"] for r in deployer) == 1
+    assert all("empty(parameters('deployerPrincipalId'))" in r["condition"] for r in deployer)
     assert not any(b in d for d in defs for b in BROAD_ROLES)
     assert all(r["properties"]["principalType"] == "ServicePrincipal" for r in roles)
     scopes = {r.get("scope", "") for r in roles}
-    assert all("storageAccounts" in s or "vaults" in s for s in scopes)   # scoped to one resource each
+    assert all("storageAccounts" in s or "vaults" in s or "registries" in s for s in scopes)   # one resource each
 
 
 def test_defaults_tags_and_outputs(arm):
@@ -107,7 +109,7 @@ def test_deployer_can_only_grant_the_narrow_data_roles():
     assert '--role "Role Based Access Control Administrator"' in script and "--condition-version \"2.0\"" in script
     allowed = script.split('ALLOWED="')[1].split('"')[0]
     assert {g.strip() for g in allowed.split(",")} == {BLOB_DATA_CONTRIBUTOR, KV_SECRETS_USER,
-                                                       "7f951dda-4ed3-4680-a7ca-43fe172d538d"}
+                                                       "7f951dda-4ed3-4680-a7ca-43fe172d538d", ACR_PUSH}
     assert not any(b in allowed for b in BROAD_ROLES)
 
 
@@ -136,7 +138,22 @@ def test_bootstrap_is_run_as_a_file_and_is_rerunnable():
     assert "bash bootstrap.sh" in script and "trap " in script                 # run as a file, show the error
     assert "az provider register" in script                                   # new subscriptions need it
     lines = script.splitlines()
+    assert "az role assignment delete --ids $OLD_ADMIN" in script                  # self-heals an older list
     for create in ("az identity create", "az identity federated-credential create", "az role assignment create"):
         for i, line in enumerate(lines):
             if line.strip().startswith(create):
                 assert lines[i - 1].strip().startswith("if ! "), f"unguarded: {create}"   # skip if it exists
+
+
+# --- 5.3: container registry -----------------------------------------------------------
+ACR_PULL = "7f951dda-4ed3-4680-a7ca-43fe172d538d"
+
+
+def test_registry_has_no_admin_password_and_is_pulled_by_identity(arm):
+    (acr,) = _of(arm, "Microsoft.ContainerRegistry/registries")
+    assert acr["sku"]["name"] == "Basic" and acr["properties"]["adminUserEnabled"] is False
+    pulls = [r for r in _of(arm, "Microsoft.Authorization/roleAssignments")
+             if ACR_PULL in r["properties"]["roleDefinitionId"]]
+    assert len(pulls) == 1 and "registries" in pulls[0]["scope"]
+    assert "id-kaizen-job" in pulls[0]["properties"]["principalId"]           # the job's identity, nobody else
+    assert {"registryName", "registryLoginServer"} <= set(arm["outputs"])

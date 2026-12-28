@@ -92,6 +92,44 @@ resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
   }
 }
 
+// Container images for the pipeline job (5.3). No admin user: GitHub pushes with AcrPush, the job
+// pulls with AcrPull (registries in RBAC mode honor only these data roles, not Contributor).
+resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
+  name: 'acrkaizen${suffix}'
+  location: location
+  tags: tags
+  sku: {
+    name: 'Basic' // cheapest tier; plenty for one weekly image
+  }
+  properties: {
+    adminUserEnabled: false // no shared registry password
+  }
+}
+
+// The job may pull images, and only from this registry.
+resource jobCanPullImages 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: registry
+  name: guid(registry.id, jobIdentity.id, 'acr-pull')
+  properties: {
+    // AcrPull (built-in role id, same in every tenant)
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')
+    principalId: jobIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// GitHub Actions may push images, and only to this registry (5.3).
+resource deployerCanPushImages 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(deployerPrincipalId)) {
+  scope: registry
+  name: guid(registry.id, deployerPrincipalId, 'acr-push')
+  properties: {
+    // AcrPush (built-in role id, same in every tenant)
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '8311e382-0749-4cb8-b61a-304f252e45ec')
+    principalId: deployerPrincipalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 // The job may read and write lake data, and only in this storage account.
 resource jobCanUseLake 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: lake
@@ -131,3 +169,5 @@ resource deployerCanUseLake 'Microsoft.Authorization/roleAssignments@2022-04-01'
 output storageAccountName string = lake.name
 output keyVaultName string = vault.name
 output jobIdentityClientId string = jobIdentity.properties.clientId
+output registryName string = registry.name
+output registryLoginServer string = registry.properties.loginServer

@@ -1,0 +1,64 @@
+# Builds the pipeline image and smoke-tests it on every PR; on main, pushes it to Azure Container
+# Registry, keyless (ADR-014, Phase 5.3). Tags: the commit SHA (traceable) and `latest`.
+name: Pipeline image
+
+on:
+  pull_request:
+    paths: ["Dockerfile", ".dockerignore", "pyproject.toml", "uv.lock", "src/**", "scripts/**",
+            "config/**", "semantic/**", "docs/SPEC.yaml", ".github/workflows/image.yml"]
+  push:
+    branches: [main]
+    paths: ["Dockerfile", ".dockerignore", "pyproject.toml", "uv.lock", "src/**", "scripts/**",
+            "config/**", "semantic/**", "docs/SPEC.yaml", ".github/workflows/image.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      IMAGE: kaizen-pipeline
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build --tag "$IMAGE:$IMAGE_TAG" .
+
+      - name: Smoke test (imports, non-root user, Azure sync skips cleanly without an account)
+        run: |
+          docker run --rm "$IMAGE:$IMAGE_TAG"
+          test "$(docker run --rm "$IMAGE:$IMAGE_TAG" id -u)" != "0"
+          docker run --rm "$IMAGE:$IMAGE_TAG" python scripts/lake_sync.py push --layer gold
+          docker image ls "$IMAGE:$IMAGE_TAG" --format 'Image size: {{.Size}}'
+
+      - name: Sign in to Azure (OIDC, no stored key)
+        if: ${{ github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != '' }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Push to Azure Container Registry
+        if: ${{ github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != '' }}
+        run: |
+          ACR="$(az acr list -g rg-kaizen --query '[0].name' -o tsv)"
+          test -n "$ACR" || { echo "No registry yet: run the Azure infrastructure workflow first"; exit 1; }
+          az acr login --name "$ACR"
+          SERVER="$ACR.azurecr.io"
+          for TAG in "$IMAGE_TAG" latest; do
+            docker tag "$IMAGE:$IMAGE_TAG" "$SERVER/$IMAGE:$TAG"
+            docker push "$SERVER/$IMAGE:$TAG"
+          done
+          echo "Pushed $SERVER/$IMAGE:$IMAGE_TAG" >> "$GITHUB_STEP_SUMMARY"

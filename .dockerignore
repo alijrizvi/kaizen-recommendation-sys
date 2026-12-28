@@ -1,0 +1,22 @@
+# Nothing secret, no data and nothing the job doesn't need goes into the image (Phase 5.3).
+.env
+.env.*
+data
+models
+logs
+.cache
+.git
+.github
+.venv
+evals/candidates.yaml
+evals
+notebooks
+tests
+reports
+**/__pycache__
+**/*.pyc
+.ruff_cache
+.pytest_cache
+*.duckdb
+*.duckdb.wal
+.DS_Store
