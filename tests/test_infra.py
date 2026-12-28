@@ -1,0 +1,125 @@
+"""Phase 5.1: Azure foundations as code (ADR-014). The Bicep is compiled to ARM JSON and checked
+against the ADR's security and cost rules, so a careless edit can't open storage, add keys or
+widen roles. Skips locally when the Bicep CLI is missing; CI installs it.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+INFRA = ROOT / "infra"
+BICEP = os.environ.get("KAIZEN_BICEP") or shutil.which("bicep")
+
+BLOB_DATA_CONTRIBUTOR = "ba92f5b4-2d11-453d-a403-e96b0029c9fe"
+KV_SECRETS_USER = "4633458b-17de-408a-b874-0445c86b69e6"
+BROAD_ROLES = {"8e3af657-a8ff-443c-a75c-2fe8c4bcb635",   # Owner
+               "b24988ac-6180-42a0-ab88-20f7382dd24c",   # Contributor
+               "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9"}   # User Access Administrator
+
+
+@pytest.fixture(scope="module")
+def arm(tmp_path_factory):
+    if not BICEP:
+        pytest.skip("Bicep CLI not installed (CI installs it; or set KAIZEN_BICEP)")
+    out = tmp_path_factory.mktemp("arm") / "main.json"
+    subprocess.run([BICEP, "build", str(INFRA / "main.bicep"), "--outfile", str(out)], check=True)
+    return json.loads(out.read_text())
+
+
+def _of(arm, rtype):
+    res = arm["resources"]
+    items = res.values() if isinstance(res, dict) else res
+    return [r for r in items if r["type"].lower() == rtype.lower()]
+
+
+def test_storage_is_a_private_keyless_data_lake(arm):
+    (sa,) = _of(arm, "Microsoft.Storage/storageAccounts")
+    p = sa["properties"]
+    assert p["isHnsEnabled"] is True                       # ADLS Gen2
+    assert p["allowSharedKeyAccess"] is False              # Entra sign-in only, no account keys
+    assert p["allowBlobPublicAccess"] is False
+    assert p["minimumTlsVersion"] == "TLS1_2" and p["supportsHttpsTrafficOnly"] is True
+    assert sa["sku"]["name"] == "Standard_LRS"             # cheapest redundancy (cost pillar)
+
+
+def test_lake_containers_and_soft_delete(arm):
+    names = [c["name"] for c in _of(arm, "Microsoft.Storage/storageAccounts/blobServices/containers")]
+    assert len(names) == 3 and all(any(f"'{layer}'" in n for n in names) for layer in ("bronze", "silver", "gold"))
+    for c in _of(arm, "Microsoft.Storage/storageAccounts/blobServices/containers"):
+        assert c["properties"]["publicAccess"] == "None"
+    (svc,) = _of(arm, "Microsoft.Storage/storageAccounts/blobServices")
+    assert svc["properties"]["deleteRetentionPolicy"]["enabled"] is True
+    assert svc["properties"]["deleteRetentionPolicy"]["days"] >= 7
+
+
+def test_key_vault_uses_rbac_not_access_policies(arm):
+    (kv,) = _of(arm, "Microsoft.KeyVault/vaults")
+    p = kv["properties"]
+    assert p["enableRbacAuthorization"] is True and not p.get("accessPolicies")
+    assert p["softDeleteRetentionInDays"] == 7             # short, so teardown frees the name sooner
+
+
+def test_job_identity_gets_only_two_narrow_roles(arm):
+    roles = _of(arm, "Microsoft.Authorization/roleAssignments")
+    defs = sorted(r["properties"]["roleDefinitionId"] for r in roles)
+    assert len(roles) == 2
+    assert any(BLOB_DATA_CONTRIBUTOR in d for d in defs) and any(KV_SECRETS_USER in d for d in defs)
+    assert not any(b in d for d in defs for b in BROAD_ROLES)
+    assert all(r["properties"]["principalType"] == "ServicePrincipal" for r in roles)
+    scopes = {r.get("scope", "") for r in roles}
+    assert all("storageAccounts" in s or "vaults" in s for s in scopes)   # scoped to one resource each
+
+
+def test_defaults_tags_and_outputs(arm):
+    assert arm["parameters"]["location"]["defaultValue"] == "southcentralus"   # San Antonio region
+    tagged = [r for r in _of(arm, "Microsoft.Storage/storageAccounts") + _of(arm, "Microsoft.KeyVault/vaults")
+              + _of(arm, "Microsoft.ManagedIdentity/userAssignedIdentities")]
+    assert len(tagged) == 3 and all(r.get("tags") == "[parameters('tags')]" for r in tagged)
+    assert arm["parameters"]["tags"]["defaultValue"]["project"] == "kaizen"
+    assert {"storageAccountName", "keyVaultName", "jobIdentityClientId"} <= set(arm["outputs"])
+
+
+def test_bootstrap_scopes_github_to_one_resource_group():
+    script = (INFRA / "bootstrap.sh").read_text()
+    assert 'REPO="alijrizvi/kaizen-recommendation-sys"' in script
+    assert 'repo:${REPO}:ref:refs/heads/main' in script                                # only main can deploy
+    assert 'RG="rg-kaizen"' in script and 'resourceGroups/${RG}' in script and "--role Owner" not in script
+    assert "--scope \"$SCOPE\"" in script and "/subscriptions/${SUB_ID}\"" not in script
+    assert "client-secret" not in script and "password" not in script.lower()       # keyless
+
+
+def test_deployer_can_only_grant_the_narrow_data_roles():
+    """Review finding: unconditioned 'RBAC Administrator' could grant Owner inside the group."""
+    script = (INFRA / "bootstrap.sh").read_text()
+    assert '--role "Role Based Access Control Administrator"' in script and "--condition-version \"2.0\"" in script
+    allowed = script.split('ALLOWED="')[1].split('"')[0]
+    assert {g.strip() for g in allowed.split(",")} == {BLOB_DATA_CONTRIBUTOR, KV_SECRETS_USER,
+                                                       "7f951dda-4ed3-4680-a7ca-43fe172d538d"}
+    assert not any(b in allowed for b in BROAD_ROLES)
+
+
+def test_infra_workflow_is_keyless_previews_first_and_skips_without_setup():
+    wf = yaml.safe_load((ROOT / ".github/workflows/infra.yml").read_text())
+    job = next(iter(wf["jobs"].values()))
+    assert job["permissions"] == {"id-token": "write", "contents": "read"}
+    assert "vars.AZURE_CLIENT_ID" in job["if"]                            # no setup yet → skipped, not failed
+    runs = " ".join(s.get("run", "") for s in job["steps"])
+    assert "what-if" in runs and runs.index("what-if") < runs.index("deployment group create")
+    login = next(s for s in job["steps"] if "azure/login" in s.get("uses", ""))
+    assert "secrets." not in json.dumps(login)                           # ids are variables, not secrets
+
+
+def test_teardown_needs_typed_confirmation():
+    wf = yaml.safe_load((ROOT / ".github/workflows/infra-teardown.yml").read_text())
+    trigger = wf.get("on", wf.get(True))
+    assert set(trigger) == {"workflow_dispatch"}                           # never automatic
+    job = next(iter(wf["jobs"].values()))
+    assert "inputs.confirm == 'rg-kaizen'" in job["if"]

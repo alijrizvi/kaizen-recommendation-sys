@@ -1,0 +1,34 @@
+# Deletes EVERYTHING in rg-kaizen (ADR-014: one-command teardown). Manual only, and only when the
+# owner types the resource group's name. The lake can be rebuilt from Bronze; the repo keeps
+# working without Azure (LAKE=local). Re-create later with infra/bootstrap.sh + the infra workflow.
+name: Azure teardown (deletes rg-kaizen)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type rg-kaizen to delete every Azure resource of this project"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  teardown:
+    if: ${{ inputs.confirm == 'rg-kaizen' && vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Sign in to Azure (OIDC, no stored key)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Delete the resource group
+        run: az group delete --name rg-kaizen --yes
