@@ -17,6 +17,9 @@ param tags object = {
   managedBy: 'bicep'
 }
 
+@description('Object id of the GitHub deploy identity (id-kaizen-github). The pipeline on GitHub reads and writes the lake as this identity. Empty = skip.')
+param deployerPrincipalId string = ''
+
 var suffix = uniqueString(resourceGroup().id)
 
 
@@ -109,6 +112,18 @@ resource jobCanReadSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' 
     // Key Vault Secrets User (built-in role id, same in every tenant)
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6')
     principalId: jobIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// GitHub Actions (the pipeline) may read and write lake data too, and only in this storage account (5.2).
+resource deployerCanUseLake 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(deployerPrincipalId)) {
+  scope: lake
+  name: guid(lake.id, deployerPrincipalId, 'blob-data-contributor')
+  properties: {
+    // Storage Blob Data Contributor (built-in role id, same in every tenant)
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')
+    principalId: deployerPrincipalId
     principalType: 'ServicePrincipal'
   }
 }

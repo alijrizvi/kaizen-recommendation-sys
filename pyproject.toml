@@ -18,6 +18,8 @@ dependencies = [
     "openai>=3.76.0",
     "lancedb>=0.42.1",
     "fastembed>=0.10.0",
+    "adlfs>=2026.8.0",
+    "azure-identity>=1.27.1",
 ]
 
 [project.scripts]

@@ -60,10 +60,27 @@ jobs:
   pipeline:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write          # keyless Azure sign-in (OIDC) for the lake; no stored key anywhere
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --no-dev
+
+      # Phase 5.2 (ADR-014): the lake lives in Azure between runs. Skipped until Azure is set up,
+      # so the pipeline still runs exactly as before without it (LAKE local).
+      - name: Sign in to Azure (OIDC, no stored key)
+        if: ${{ vars.AZURE_CLIENT_ID != '' }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Find the Azure lake
+        if: ${{ vars.AZURE_CLIENT_ID != '' }}
+        run: echo "AZURE_STORAGE_ACCOUNT=$(az storage account list -g rg-kaizen --query '[0].name' -o tsv)" >> "$GITHUB_ENV"
 
       - name: Restore filtered source data
         id: cache
@@ -124,7 +141,14 @@ jobs:
 
       # Build once, then reuse: the index carries a content fingerprint, so a restored index
       # is used only if it matches today's chunks and model; otherwise it is rebuilt.
-      - name: Restore review index
+      - name: Pull the review index from the Azure lake (reused if unchanged)
+        id: lake_index
+        if: ${{ env.AZURE_STORAGE_ACCOUNT != '' }}
+        continue-on-error: true      # no access yet or a network blip: fall back to the GitHub cache
+        run: uv run python scripts/lake_sync.py pull --layer index
+
+      - name: Restore review index (GitHub cache, fallback when the Azure lake had nothing)
+        if: ${{ steps.lake_index.outputs.missing != 'false' }}
         id: index_cache
         uses: actions/cache/restore@v4
         with:
@@ -139,7 +163,7 @@ jobs:
         run: uv run python scripts/build_review_index.py --budget-minutes 85 --out reports/review_index.json
 
       - name: Save review index (right away, even if a later step fails)
-        if: steps.index_cache.outputs.cache-hit != 'true'
+        if: ${{ steps.lake_index.outputs.missing != 'false' && steps.index_cache.outputs.cache-hit != 'true' }}
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -181,6 +205,13 @@ jobs:
           export KAIZEN_AS_OF="${SHAPE_YEAR}-12-31"
           uv run --group analysis jupyter nbconvert --to html --execute notebooks/02_phase3_analytics.ipynb \
             --output-dir reports --ExecutePreprocessor.timeout=900
+
+      - name: Push Silver, Gold and the review index to the Azure lake (only after a successful run)
+        if: ${{ success() && env.AZURE_STORAGE_ACCOUNT != '' }}
+        run: |
+          uv run python scripts/lake_sync.py push --layer silver
+          uv run python scripts/lake_sync.py push --layer gold
+          uv run python scripts/lake_sync.py push --layer index
 
       - name: Upload Gold tables and evaluation report
         uses: actions/upload-artifact@v4
