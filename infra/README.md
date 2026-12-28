@@ -1,0 +1,20 @@
+# Azure infrastructure (Phase 5, ADR-014)
+
+Everything Kaizen runs in Azure is defined here as code and deployed by GitHub Actions without any
+stored key. Nothing to install on your laptop.
+
+| File | What it does |
+|---|---|
+| `main.bicep` | The resources: ADLS Gen2 lake (bronze/silver/gold), Key Vault, the pipeline job's identity + its two roles |
+| `bootstrap.sh` | One-time owner setup in Azure Cloud Shell: resource group, GitHub's deploy identity, OIDC trust, roles on the group only |
+| `../.github/workflows/infra.yml` | Previews (what-if), then deploys `main.bicep`; runs on merge when `infra/` changes, or by hand |
+| `../.github/workflows/infra-teardown.yml` | Deletes `rg-kaizen` and everything in it; manual, and only if you type `rg-kaizen` |
+
+**First time (about 10 minutes):**
+1. Open https://shell.azure.com in the browser, choose **Bash**.
+2. Paste `bootstrap.sh` and press Enter.
+3. Copy the 3 ids it prints to GitHub → Settings → Secrets and variables → Actions → **Variables** tab.
+4. Actions → **Azure infrastructure** → Run workflow.
+
+**Tests:** `tests/test_infra.py` compiles `main.bicep` and checks ADR-014's rules (keyless storage,
+no public access, soft delete, RBAC Key Vault, only two narrow roles, tags, region).

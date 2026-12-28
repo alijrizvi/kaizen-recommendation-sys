@@ -1,0 +1,48 @@
+# Deploys infra/main.bicep into rg-kaizen (ADR-014). Keyless: GitHub signs in to Azure with OIDC
+# as id-kaizen-github, which has roles on rg-kaizen only. Runs on merge when infra/ changes, or
+# by hand. Skipped (not failed) until the owner has run infra/bootstrap.sh and added the 3 ids.
+name: Azure infrastructure
+
+on:
+  push:
+    branches: [main]
+    paths: ["infra/**", ".github/workflows/infra.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azure-infra
+  cancel-in-progress: false        # never cut a deployment off halfway
+
+jobs:
+  deploy:
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write              # lets GitHub mint the short-lived OIDC token
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to Azure (OIDC, no stored key)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Preview changes (what-if)
+        run: az deployment group what-if --resource-group rg-kaizen --template-file infra/main.bicep
+
+      - name: Deploy
+        run: |
+          az deployment group create --resource-group rg-kaizen --template-file infra/main.bicep \
+            --name "kaizen-${{ github.run_id }}" --query properties.outputs -o json | tee outputs.json
+
+      - name: Summary
+        run: |
+          echo "### Azure foundations deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat outputs.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"

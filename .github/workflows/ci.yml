@@ -21,5 +21,13 @@ jobs:
       - name: Lint
         run: uv run ruff check .
 
+      - name: Install Bicep CLI (infra tests compile infra/main.bicep)
+        run: |
+          curl -sSL -o /usr/local/bin/bicep https://github.com/Azure/bicep/releases/latest/download/bicep-linux-x64
+          chmod +x /usr/local/bin/bicep && bicep --version
+
+      - name: Lint Bicep
+        run: bicep lint infra/main.bicep
+
       - name: Test
         run: uv run pytest

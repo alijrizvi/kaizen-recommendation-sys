@@ -18,6 +18,7 @@ elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Riz
 - Build the review index (RAG): `uv run python scripts/build_review_index.py`
 - Golden evals: replayed in `uv run pytest` (free); record with `scripts/record_evals.py` (real API, by hand; see `evals/README.md`)
 - Feedback: `uv run python scripts/feedback.py rate <trace_id> up|down "note"` · `... report --drafts evals/candidates.yaml`
+- Azure (ADR-014): infra as code in `infra/` (Bicep), deployed by `.github/workflows/infra.yml` with OIDC; see `infra/README.md`. Never put Azure keys anywhere.
 - Ask the agent (real API, needs `OPENAI_API_KEY` in env; provider in `config/agent.yaml`): `uv run python scripts/ask.py "question"`
 
 ## Rules
