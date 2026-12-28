@@ -89,8 +89,9 @@ def test_defaults_tags_and_outputs(arm):
 
 def test_bootstrap_scopes_github_to_one_resource_group():
     script = (INFRA / "bootstrap.sh").read_text()
-    assert 'REPO="alijrizvi/kaizen-recommendation-sys"' in script
-    assert 'repo:${REPO}:ref:refs/heads/main' in script                                # only main can deploy
+    # GitHub's token names the repo by permanent ids (first real sign-in, 2026-12-28: AADSTS700213)
+    assert 'REPO_WITH_IDS="alijrizvi@144070197/kaizen-recommendation-sys@1494598623"' in script
+    assert 'repo:${REPO_WITH_IDS}:ref:refs/heads/main' in script                       # only main can deploy
     assert 'RG="rg-kaizen"' in script and 'resourceGroups/${RG}' in script and "--role Owner" not in script
     assert "--scope \"$SCOPE\"" in script and "/subscriptions/${SUB_ID}\"" not in script
     assert "client-secret" not in script and "password" not in script.lower()       # keyless
