@@ -36,3 +36,8 @@ never retried silently. Logs go to `log-kaizen-…` (30 days, 0.1 GB/day cap). T
 Actions → **Weekly job (run now)** → Run workflow; it waits and prints each step's time, peak memory
 and free disk. Cost: the Consumption free grant (180,000 vCPU-s / month) covers ~50 runs.
 
+**Alerts (5.6):** add a repository **secret** (Settings → Secrets and variables → Actions → *Secrets*)
+named `ALERT_EMAIL` with your personal email, then re-run **Azure infrastructure**. Azure then emails you
+when the weekly job fails or a model is held (one metric alert, inside the free allowance). Without the
+secret, no alert is created. What to do when it fires: [docs/RUNBOOK.md](../docs/RUNBOOK.md).
+

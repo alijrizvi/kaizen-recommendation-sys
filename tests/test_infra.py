@@ -218,3 +218,40 @@ def test_run_now_workflow_is_manual_keyless_and_waits():
     assert len(logins) == 2 and logins[-1] == query - 1
     assert "execution" in doc[True]["workflow_dispatch"]["inputs"]               # re-read a past run's log
     assert "ContainerAppConsoleLogs, AzureDiagnostics" in wf                     # first live query found 0 rows
+
+
+# --- 5.6: alerts + runbook ---
+
+def test_failed_or_held_weekly_job_emails_the_owner(arm):
+    (group,) = _of(arm, "Microsoft.Insights/actionGroups")
+    (alert,) = _of(arm, "Microsoft.Insights/metricAlerts")
+    for r in (group, alert):
+        assert "empty(parameters('alertEmail'))" in r["condition"]       # no email given -> no alert resources
+    assert arm["parameters"]["alertEmail"]["type"] == "securestring"     # kept out of deployment history
+    (receiver,) = group["properties"]["emailReceivers"]
+    assert receiver["emailAddress"] == "[parameters('alertEmail')]"
+    assert "smsReceivers" not in group["properties"] and "webhookReceivers" not in group["properties"]
+    (crit,) = alert["properties"]["criteria"]["allOf"]
+    assert crit["metricName"] == "Executions" and crit["metricNamespace"] == "Microsoft.App/jobs"
+    assert crit["dimensions"] == [{"name": "state", "operator": "Include", "values": ["Failed"]}]
+    assert crit["operator"] == "GreaterThan" and crit["threshold"] == 0 and crit["timeAggregation"] == "Total"
+    assert "job-kaizen-weekly" in json.dumps(alert["properties"]["scopes"]) or "weeklyJob" in json.dumps(alert)
+
+
+def test_alert_email_comes_from_a_secret_never_the_repo():
+    wf = (ROOT / ".github/workflows/infra.yml").read_text()
+    assert "secrets.ALERT_EMAIL" in wf and wf.count('alertEmail="$ALERT_EMAIL"') == 2   # what-if and deploy
+    assert "@" not in (ROOT / "infra/main.bicep").read_text().split("param alertEmail")[1].split("\n")[0]
+
+
+def test_fire_drill_fails_on_purpose_and_expects_it():
+    doc = __import__("yaml").safe_load((ROOT / ".github/workflows/weekly-job.yml").read_text())
+    assert "drill" in doc[True]["workflow_dispatch"]["inputs"]
+    wf = (ROOT / ".github/workflows/weekly-job.yml").read_text()
+    assert "fire drill" in wf and "--command" in wf
+
+
+def test_runbook_covers_every_alert():
+    book = (ROOT / "docs/RUNBOOK.md").read_text().lower()
+    for case in ("weekly job failed", "model held", "drift", "cost", "teardown", "exit code 3", "fire drill"):
+        assert case in book, case

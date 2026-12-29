@@ -23,6 +23,10 @@ param deployerPrincipalId string = ''
 @description('Image tag the weekly job runs. The image workflow pins each new commit SHA after a push.')
 param jobImageTag string = 'latest'
 
+@secure()
+@description('Owner email for alerts (5.6). From the ALERT_EMAIL GitHub secret; empty = no alerts.')
+param alertEmail string = ''
+
 var suffix = uniqueString(resourceGroup().id)
 
 
@@ -283,6 +287,71 @@ resource weeklyJob 'Microsoft.App/jobs@2024-03-01' = {
     jobCanPullImages
     jobCanUseLake
   ]
+}
+
+// --- 5.6: an email when the weekly job fails or a model is held (exit 3 also counts as Failed) ---
+
+resource ownerEmail 'Microsoft.Insights/actionGroups@2023-01-01' = if (!empty(alertEmail)) {
+  name: 'ag-kaizen-owner'
+  location: 'global'
+  tags: tags
+  properties: {
+    groupShortName: 'kaizen'
+    enabled: true
+    emailReceivers: [
+      {
+        name: 'owner'
+        emailAddress: alertEmail
+        useCommonAlertSchema: true
+      }
+    ]
+  }
+}
+
+// One metric time series (failed executions of one job): inside the free monthly allowance.
+resource jobFailedAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (!empty(alertEmail)) {
+  name: 'alert-kaizen-weekly-failed'
+  location: 'global'
+  tags: tags
+  properties: {
+    description: 'Weekly job failed or the promotion gate held the model. See docs/RUNBOOK.md.'
+    severity: 2
+    enabled: true
+    scopes: [
+      weeklyJob.id
+    ]
+    evaluationFrequency: 'PT15M'
+    windowSize: 'PT1H'
+    autoMitigate: true
+    criteria: {
+      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
+      allOf: [
+        {
+          name: 'failed-executions'
+          criterionType: 'StaticThresholdCriterion'
+          metricNamespace: 'Microsoft.App/jobs'
+          metricName: 'Executions'
+          dimensions: [
+            {
+              name: 'state'
+              operator: 'Include'
+              values: [
+                'Failed'
+              ]
+            }
+          ]
+          operator: 'GreaterThan'
+          threshold: 0
+          timeAggregation: 'Total'
+        }
+      ]
+    }
+    actions: [
+      {
+        actionGroupId: ownerEmail.id
+      }
+    ]
+  }
 }
 
 output storageAccountName string = lake.name

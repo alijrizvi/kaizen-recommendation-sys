@@ -38,14 +38,18 @@ jobs:
         run: echo "DEPLOYER_ID=$(az identity show -g rg-kaizen -n id-kaizen-github --query principalId -o tsv)" >> "$GITHUB_ENV"
 
       - name: Preview changes (what-if)
+        env:
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}   # a secret: masked in logs, never in the repo
         run: |
           az deployment group what-if --resource-group rg-kaizen --template-file infra/main.bicep \
-            --parameters deployerPrincipalId="$DEPLOYER_ID"
+            --parameters deployerPrincipalId="$DEPLOYER_ID" alertEmail="$ALERT_EMAIL"
 
       - name: Deploy
+        env:
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
         run: |
           az deployment group create --resource-group rg-kaizen --template-file infra/main.bicep \
-            --parameters deployerPrincipalId="$DEPLOYER_ID" --name "kaizen-${{ github.run_id }}" --query properties.outputs -o json | tee outputs.json
+            --parameters deployerPrincipalId="$DEPLOYER_ID" alertEmail="$ALERT_EMAIL" --name "kaizen-${{ github.run_id }}" --query properties.outputs -o json | tee outputs.json
 
       - name: Summary
         run: |
