@@ -20,8 +20,11 @@ invariants:
     rule: "A weekly refresh may not promote a model whose primary metric (NDCG@5) or any tracked predictive metric drops by more than 10% relative to the current champion."
     params:
       max_relative_drop: 0.10
+      # owner 2026-12-29: both measure "how good are the picks" for the model that serves;
+      # calibration stays governed by INV-10 (it already hides the % when it fails)
+      tracked_metrics: ["ndcg@5", "precision@5"]
     on_violation: hold_champion_and_quarantine_batch
-    note: "The incoming batch is quarantined and flagged for human review; the champion keeps serving."
+    note: "The incoming batch is quarantined and flagged for human review; the champion keeps serving. Owner 2026-12-29: 'batch' = the whole weekly refresh, so nothing live changes that week; the candidate's scores and picks go to gold/quarantine/."
 
   - id: INV-03
     name: no_flagged_items_in_top_k

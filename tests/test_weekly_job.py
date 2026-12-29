@@ -22,7 +22,7 @@ def test_lean_refresh_runs_the_production_steps_in_order():
     assert names[0] == "download"
     assert names.index("pipeline") < names.index("score_recommendations") < names.index("build_review_index")
     assert names.index("pull_index") < names.index("build_review_index")    # reuse the index, don't rebuild
-    assert names[-3:] == ["push_silver", "push_gold", "push_index"]         # the lake moves last
+    assert names[-4:] == ["push_silver", "push_gold", "push_index", "push_registry"]   # the lake moves last
 
 
 def test_research_steps_stay_on_github():

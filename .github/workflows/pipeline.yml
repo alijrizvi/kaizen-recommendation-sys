@@ -206,14 +206,22 @@ jobs:
           uv run --group analysis jupyter nbconvert --to html --execute notebooks/02_phase3_analytics.ipynb \
             --output-dir reports --ExecutePreprocessor.timeout=900
 
+      - name: Promotion gate (INV-02, a weaker model never replaces the champion)
+        timeout-minutes: 5
+        run: |
+          if [ -n "$AZURE_STORAGE_ACCOUNT" ]; then uv run python scripts/lake_sync.py pull --layer registry || true; fi
+          uv run python scripts/promotion_gate.py --eval reports/recs_eval.json --out reports/promotion.json
+
       - name: Push Silver, Gold and the review index to the Azure lake (only after a successful run)
         if: ${{ success() && env.AZURE_STORAGE_ACCOUNT != '' }}
         run: |
           uv run python scripts/lake_sync.py push --layer silver
           uv run python scripts/lake_sync.py push --layer gold
           uv run python scripts/lake_sync.py push --layer index
+          uv run python scripts/lake_sync.py push --layer registry
 
       - name: Upload Gold tables and evaluation report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: kaizen-gold-${{ env.REPLAY_UNTIL }}

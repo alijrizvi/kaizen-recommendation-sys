@@ -95,3 +95,8 @@ Container Apps Job → 5.5 model promotion gate (INV-02) → 5.6 alerts + runboo
   to Phase 6 (the API that answers questions). The vault exists, empty, and the job can read it.
 - **Logs are keyless.** The environment sends logs through a diagnostic setting (`azure-monitor`),
   not the Log Analytics shared key; 30-day retention and a 0.1 GB/day cap keep it free.
+- **Promotion gate (5.5, INV-02).** The champion's scores live in `gold/registry/champion.json`;
+  every refresh (weekly job and GitHub pipeline) evaluates the served model, and NDCG@5 or
+  precision@5 dropping more than 10% holds the champion: nothing live is pushed that week, the
+  candidate's scores and picks go to `gold/quarantine/`, and the run fails (exit 3) for review.
+  The registry is pushed last, so a champion is crowned only after the lake it describes.
