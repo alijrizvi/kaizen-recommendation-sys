@@ -211,6 +211,7 @@ resource jobsEnvLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' 
   name: 'to-log-analytics'
   properties: {
     workspaceId: logs.id
+    logAnalyticsDestinationType: 'Dedicated' // own tables (ContainerAppConsoleLogs), not the legacy AzureDiagnostics
     logs: [
       {
         categoryGroup: 'allLogs'
