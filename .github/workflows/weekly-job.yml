@@ -5,6 +5,10 @@ name: Weekly job (run now)
 on:
   workflow_dispatch:
     inputs:
+      drill:
+        description: "Fire drill: start a run that fails on purpose, to test the alert email (5.6)"
+        type: boolean
+        default: false
       execution:
         description: "Only show the log of this past run (e.g. job-kaizen-weekly-h25fnwq); leave empty to start a new run"
         required: false
@@ -37,7 +41,15 @@ jobs:
         if: ${{ inputs.execution == '' }}
         run: |
           az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
-          RUN="$(az containerapp job start -n job-kaizen-weekly -g rg-kaizen --query name -o tsv)"
+          if [ "${{ inputs.drill }}" = "true" ]; then
+            # fire drill: same job, same image, a command that exits 1 at once (seconds of compute)
+            IMG="$(az containerapp job show -n job-kaizen-weekly -g rg-kaizen --query 'properties.template.containers[0].image' -o tsv)"
+            PULLER="$(az identity show -g rg-kaizen -n id-kaizen-job --query id -o tsv)"
+            RUN="$(az containerapp job start -n job-kaizen-weekly -g rg-kaizen --image "$IMG" --registry-identity "$PULLER" \
+              --command python --args -c "raise SystemExit('fire drill: this run fails on purpose (5.6)')" --query name -o tsv)"
+          else
+            RUN="$(az containerapp job start -n job-kaizen-weekly -g rg-kaizen --query name -o tsv)"
+          fi
           echo "Execution: $RUN"
           echo "RUN=$RUN" >> "$GITHUB_ENV"
           for i in $(seq 1 200); do
@@ -84,5 +96,9 @@ jobs:
           echo "$OUT"
 
       - name: Fail if the job failed
-        if: ${{ inputs.execution == '' }}
+        if: ${{ inputs.execution == '' && !inputs.drill }}
         run: test "$STATUS" = "Succeeded"
+
+      - name: Fire drill must fail (and the alert email should arrive within ~15 min)
+        if: ${{ inputs.drill }}
+        run: test "$STATUS" = "Failed"

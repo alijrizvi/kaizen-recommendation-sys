@@ -22,6 +22,7 @@ elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Riz
 - Pipeline image: `docker build -t kaizen-pipeline .` (built + smoke-tested on every PR by `image.yml`; pushed to ACR from main). Never copy `.env` or `data/` into an image (`.dockerignore`).
 - Weekly Azure job (lean refresh, ADR-014): `python scripts/weekly_job.py` in the image; run it now from Actions → "Weekly job (run now)".
 - Promotion gate (INV-02): `uv run python scripts/promotion_gate.py --eval reports/recs_eval.json` (exit 3 = champion held, batch quarantined).
+- Alerts + what to do (5.6): `docs/RUNBOOK.md`. Alert email comes from the `ALERT_EMAIL` GitHub secret; fire drill = Weekly job (run now) with `drill` ticked.
 - Ask the agent (real API, needs `OPENAI_API_KEY` in env; provider in `config/agent.yaml`): `uv run python scripts/ask.py "question"`
 
 ## Rules

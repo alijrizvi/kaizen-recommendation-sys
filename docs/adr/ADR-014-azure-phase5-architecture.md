@@ -100,3 +100,8 @@ Container Apps Job → 5.5 model promotion gate (INV-02) → 5.6 alerts + runboo
   precision@5 dropping more than 10% holds the champion: nothing live is pushed that week, the
   candidate's scores and picks go to `gold/quarantine/`, and the run fails (exit 3) for review.
   The registry is pushed last, so a champion is crowned only after the lake it describes.
+- **Alerts (5.6).** One metric alert on the job's failed executions (a held model also fails the run)
+  emails the owner through an action group; the address is a GitHub secret passed as a `@secure()`
+  parameter, never in the repo or deployment history. Activity-log and budget alerts stay free; this
+  rule monitors one time series. `docs/RUNBOOK.md` says what to do for each alert.
+
