@@ -248,7 +248,8 @@ def test_fire_drill_fails_on_purpose_and_expects_it():
     doc = __import__("yaml").safe_load((ROOT / ".github/workflows/weekly-job.yml").read_text())
     assert "drill" in doc[True]["workflow_dispatch"]["inputs"]
     wf = (ROOT / ".github/workflows/weekly-job.yml").read_text()
-    assert "fire drill" in wf and "--command" in wf
+    assert "fire drill" in wf and "--command /bin/false" in wf
+    assert "--args -c" not in wf          # live failure: az's parser read "-c" as one of its own flags
 
 
 def test_runbook_covers_every_alert():

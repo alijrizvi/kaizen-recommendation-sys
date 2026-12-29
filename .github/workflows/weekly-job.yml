@@ -42,11 +42,11 @@ jobs:
         run: |
           az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
           if [ "${{ inputs.drill }}" = "true" ]; then
-            # fire drill: same job, same image, a command that exits 1 at once (seconds of compute)
+            # fire drill: same job, same image, `/bin/false` exits 1 at once (seconds of compute)
             IMG="$(az containerapp job show -n job-kaizen-weekly -g rg-kaizen --query 'properties.template.containers[0].image' -o tsv)"
             PULLER="$(az identity show -g rg-kaizen -n id-kaizen-job --query id -o tsv)"
             RUN="$(az containerapp job start -n job-kaizen-weekly -g rg-kaizen --image "$IMG" --registry-identity "$PULLER" \
-              --command python --args -c "raise SystemExit('fire drill: this run fails on purpose (5.6)')" --query name -o tsv)"
+              --command /bin/false --query name -o tsv)"   # exits 1 at once; no dash-args for az to misread
           else
             RUN="$(az containerapp job start -n job-kaizen-weekly -g rg-kaizen --query name -o tsv)"
           fi
