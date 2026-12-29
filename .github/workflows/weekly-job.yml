@@ -1,0 +1,60 @@
+# Starts the weekly Azure job now and waits for it (Phase 5.4). Manual only: the real schedule lives
+# in Azure (Sunday 3 AM Chicago). Keyless: GitHub's identity can start the job, not read its data.
+name: Weekly job (run now)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-job
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Sign in to Azure (OIDC, no stored key)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Start the job and wait (90-min cap in Azure)
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
+          RUN="$(az containerapp job start -n job-kaizen-weekly -g rg-kaizen --query name -o tsv)"
+          echo "Execution: $RUN"
+          echo "RUN=$RUN" >> "$GITHUB_ENV"
+          for i in $(seq 1 200); do
+            STATUS="$(az containerapp job execution show -n job-kaizen-weekly -g rg-kaizen --job-execution-name "$RUN" --query properties.status -o tsv || echo Unknown)"
+            echo "$(date -u +%H:%M) $STATUS"
+            case "$STATUS" in Succeeded) break ;; Failed|Stopped|Degraded) break ;; esac
+            sleep 30
+          done
+          echo "STATUS=$STATUS" >> "$GITHUB_ENV"
+          echo "Weekly job $RUN: $STATUS" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Show the job's step log (Log Analytics; arrives a few minutes late)
+        if: always() && env.RUN != ''
+        continue-on-error: true
+        run: |
+          WS="$(az monitor log-analytics workspace list -g rg-kaizen --query '[0].customerId' -o tsv)"
+          Q="ContainerAppConsoleLogs | where TimeGenerated > ago(3h) | where Log has '\"step\"' or Log has 'weekly_job' or Log has 'Traceback' or Log has 'Error' | order by TimeGenerated asc | project TimeGenerated, Log"
+          for i in $(seq 1 10); do
+            OUT="$(az monitor log-analytics query -w "$WS" --analytics-query "$Q" -o table 2>&1 || true)"
+            echo "$OUT" | grep -q weekly_job && break
+            sleep 60
+          done
+          echo "$OUT"
+
+      - name: Fail if the job failed
+        run: test "$STATUS" = "Succeeded"

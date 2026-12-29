@@ -82,3 +82,16 @@ endpoints and per-tenant isolation; a model registry service.
 5.1 Foundations (Bicep: resource group, storage, Key Vault, identity; OIDC set up once by the owner
 in Azure Cloud Shell) → 5.2 lake persistence (`LAKE=adls`) → 5.3 Docker image + ACR → 5.4 weekly
 Container Apps Job → 5.5 model promotion gate (INV-02) → 5.6 alerts + runbook → 5.7 teardown + docs.
+
+## Amendments (owner, 2026-12-28, slices 5.3-5.4)
+- **Registry push uses AcrPush, not Contributor.** Registries in RBAC mode honor only the AcrPush /
+  AcrPull data roles for images, so the GitHub identity got AcrPush on the registry and the
+  deployer's allowed-roles condition grew from 3 to 4 roles.
+- **The weekly job is a lean refresh.** The job gets at most 4 vCPU / 8 GiB (workload-profiles
+  Consumption; consumption-only environments stop at 2 / 4), so it runs only production steps:
+  download, Bronze/Silver/Gold, category audit, drift, batch scores, review index, lake push.
+  Research steps (ablation, synthetic attacks, causal study, notebook) stay on GitHub's runner.
+- **No secret in Key Vault yet.** The weekly pipeline never calls an LLM, so the OpenAI key moves
+  to Phase 6 (the API that answers questions). The vault exists, empty, and the job can read it.
+- **Logs are keyless.** The environment sends logs through a diagnostic setting (`azure-monitor`),
+  not the Log Analytics shared key; 30-day retention and a 0.1 GB/day cap keep it free.
