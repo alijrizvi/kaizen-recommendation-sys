@@ -9,6 +9,12 @@ on:
     paths: ["infra/**", ".github/workflows/infra.yml"]
   workflow_dispatch:
 
+# bash -eo pipefail: a failed command inside a pipe (az ... | tee) fails the step. Without it,
+# three deployments "succeeded" while Azure had rejected part of them (found by the 5.6 fire drill).
+defaults:
+  run:
+    shell: bash
+
 permissions:
   contents: read
 

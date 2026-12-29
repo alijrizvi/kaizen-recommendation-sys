@@ -31,7 +31,7 @@ SCOPE="/subscriptions/${SUB_ID}/resourceGroups/${RG}"
 # ("MissingSubscriptionRegistration" otherwise). Registering is free and idempotent.
 echo "Registering the Azure services Kaizen uses (first time can take a few minutes)..."
 for NS in Microsoft.ManagedIdentity Microsoft.Storage Microsoft.KeyVault \
-          Microsoft.ContainerRegistry Microsoft.App Microsoft.OperationalInsights; do
+          Microsoft.ContainerRegistry Microsoft.App Microsoft.OperationalInsights Microsoft.Insights; do
   STATE="$(az provider show --namespace "$NS" --query registrationState -o tsv 2>/dev/null || echo NotRegistered)"
   if [ "$STATE" != "Registered" ]; then
     echo "  - $NS"
