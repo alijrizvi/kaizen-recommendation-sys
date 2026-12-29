@@ -32,3 +32,13 @@ jobs:
 
       - name: Delete the resource group
         run: az group delete --name rg-kaizen --yes
+
+      - name: Confirm it's gone, and say what to switch off next
+        run: |
+          test "$(az group exists --name rg-kaizen)" = "false"
+          {
+            echo "### rg-kaizen deleted"
+            echo "Next (Ali): Settings -> Secrets and variables -> Actions -> Variables ->"
+            echo "delete AZURE_CLIENT_ID (Azure steps then skip; the repo runs on GitHub only)."
+            echo "Check Cost Management shows no new charges the next day."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -83,9 +83,16 @@ run the teardown (section 5); everything can be rebuilt from code.
 
 ## 5. Teardown (before the free credit ends, ~Jan 23, 2027)
 
-Actions → **Azure teardown** → Run workflow → type `rg-kaizen` to confirm. This deletes the whole
-resource group (lake, registry, job, logs, vault). Check $0 the next day in Cost Management. The project
-keeps working locally and on GitHub (`LAKE=local`).
+1. Actions → **Azure teardown** → Run workflow → type `rg-kaizen` to confirm. It deletes the whole
+   resource group (lake, registry, job, logs, vault, alert, both identities) and then checks it's gone.
+2. Settings → Secrets and variables → Actions → *Variables* → delete the `AZURE_CLIENT_ID` repository variable.
+   Every Azure step in every workflow is gated on it (a test checks this), so the pipeline, image
+   and CI keep running on GitHub only. The `ALERT_EMAIL` secret can go too.
+3. The next day, Cost Management should show no new charges. The Key Vault stays recoverable for
+   7 days and the log workspace for 14; nothing runs in either.
+
+To rebuild later: run `infra/bootstrap.sh` in Cloud Shell, re-add the variables, merge or re-run
+**Azure infrastructure**. Everything is code, so the same resources come back.
 
 ---
 

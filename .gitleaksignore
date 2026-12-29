@@ -1,0 +1,3 @@
+# Known false positives (gitleaks). Each line: commit:file:rule:line
+# Azure built-in role id (Key Vault Secrets User): a public constant, the same in every tenant.
+8fb5e0fe89927c9b7c2a55b0158072e8aa0bd821:tests/test_infra.py:generic-api-key:22

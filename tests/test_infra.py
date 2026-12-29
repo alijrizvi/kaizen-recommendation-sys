@@ -271,3 +271,46 @@ def test_bootstrap_registers_every_provider_main_bicep_uses():
     used.discard("Microsoft.Authorization")               # always registered
     for ns in used:
         assert ns in script, ns
+
+
+# --- 5.7: teardown + "still runs without Azure" ---
+
+def _azure_steps():
+    import re
+
+    import yaml
+    for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        doc = yaml.safe_load(wf.read_text())
+        for job_name, job in doc["jobs"].items():
+            for step in job.get("steps", []):
+                run, uses = step.get("run") or "", step.get("uses") or ""
+                if "azure/login" in uses or re.search(r"(^|\s|\()az\s", run) or "lake_sync.py" in run:
+                    yield wf.name, job, step
+
+
+def test_every_azure_step_is_skipped_when_azure_is_not_configured():
+    # after teardown (and in any fork) removing the AZURE_CLIENT_ID variable must switch Azure off cleanly
+    steps = list(_azure_steps())
+    assert len(steps) >= 15                                                  # the audit saw the real steps
+    gates = ("AZURE_CLIENT_ID", "AZURE_STORAGE_ACCOUNT", "inputs.confirm", "env.RUN")
+    for name, job, step in steps:
+        guard = f"{job.get('if', '')} {step.get('if', '')}"
+        assert any(g in guard for g in gates) or "AZURE_STORAGE_ACCOUNT" in (step.get("run") or ""), \
+            f"{name}: {step.get('name')}"
+
+
+def test_teardown_confirms_deletion_and_says_what_to_switch_off():
+    wf = (ROOT / ".github/workflows/infra-teardown.yml").read_text()
+    assert "az group exists --name rg-kaizen" in wf                          # proves it's gone, not just asked
+    doc = __import__("yaml").safe_load(wf)
+    last = doc["jobs"]["teardown"]["steps"][-1]["run"]
+    assert "GITHUB_STEP_SUMMARY" in last and "delete AZURE_CLIENT_ID" in last   # next step for the owner
+    book = (ROOT / "docs/RUNBOOK.md").read_text()
+    assert "delete the `AZURE_CLIENT_ID` repository variable" in book
+
+
+def test_no_secrets_in_history_scan_is_configured():
+    # owner's done check 1: gitleaks over the whole history; only documented false positives ignored
+    ignore = (ROOT / ".gitleaksignore").read_text()
+    entries = [ln for ln in ignore.splitlines() if ln and not ln.startswith("#")]
+    assert entries and all(":generic-api-key:" in e for e in entries)
