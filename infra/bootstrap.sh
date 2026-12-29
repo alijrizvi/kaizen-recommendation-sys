@@ -70,9 +70,17 @@ if ! has_role "Contributor"; then
 fi
 
 # It may hand out ONLY the narrow data roles main.bicep needs, never Owner or anything broad:
-#   ba92f5b4... Storage Blob Data Contributor · 4633458b... Key Vault Secrets User · 7f951dda... AcrPull
-ALLOWED="ba92f5b4-2d11-453d-a403-e96b0029c9fe, 4633458b-17de-408a-b874-0445c86b69e6, 7f951dda-4ed3-4680-a7ca-43fe172d538d"
+#   ba92f5b4... Storage Blob Data Contributor · 4633458b... Key Vault Secrets User
+#   7f951dda... AcrPull (job pulls images) · 8311e382... AcrPush (GitHub pushes images, 5.3)
+ALLOWED="ba92f5b4-2d11-453d-a403-e96b0029c9fe, 4633458b-17de-408a-b874-0445c86b69e6, 7f951dda-4ed3-4680-a7ca-43fe172d538d, 8311e382-0749-4cb8-b61a-304f252e45ec"
 CONDITION="((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${ALLOWED}})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${ALLOWED}}))"
+# An older setup may carry a narrower list (before AcrPush, 5.3): replace that assignment.
+OLD_ADMIN="$(az role assignment list --assignee "$PRINCIPAL_ID" --role "Role Based Access Control Administrator" \
+  --scope "$SCOPE" --query "[?!contains(condition, '8311e382-0749-4cb8-b61a-304f252e45ec')].id" -o tsv)"
+if [ -n "$OLD_ADMIN" ]; then
+  echo "Updating the allowed-roles list (adds AcrPush)..."
+  az role assignment delete --ids $OLD_ADMIN -o none
+fi
 if ! has_role "Role Based Access Control Administrator"; then
   az role assignment create --assignee-object-id "$PRINCIPAL_ID" --assignee-principal-type ServicePrincipal \
     --role "Role Based Access Control Administrator" --scope "$SCOPE" \

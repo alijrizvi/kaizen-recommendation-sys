@@ -1,6 +1,9 @@
-# Local orchestration. Add services here as the project grows.
+# Run the pipeline image locally (Phase 5.3). The lake folder is mounted from your machine;
+# without AZURE_STORAGE_ACCOUNT the Azure lake sync steps are skipped.
 services:
-  trainer:
+  pipeline:
     build: .
     volumes:
-      - ./models:/app/models
+      - ./data:/app/data
+    environment:
+      - AZURE_STORAGE_ACCOUNT

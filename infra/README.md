@@ -24,3 +24,8 @@ no public access, soft delete, RBAC Key Vault, only two narrow roles, tags, regi
 **Lake persistence (5.2):** after a successful pipeline run, Silver, Gold and the review index are
 pushed to the lake (`scripts/lake_sync.py`, keyless); the next run pulls the index back and reuses it.
 The GitHub deploy identity gets Storage Blob Data Contributor on the lake only.
+
+**Pipeline image (5.3):** `Dockerfile` + `.github/workflows/image.yml` build and smoke-test the image on
+every PR; on main it's pushed to the registry (`acrkaizen…`) tagged with the commit SHA and `latest`.
+GitHub pushes with **AcrPush**, the job pulls with **AcrPull**: registries in RBAC mode honor only these
+data roles, so Contributor alone can't push. No registry admin password exists.
