@@ -4,6 +4,11 @@ name: Weekly job (run now)
 
 on:
   workflow_dispatch:
+    inputs:
+      execution:
+        description: "Only show the log of this past run (e.g. job-kaizen-weekly-h25fnwq); leave empty to start a new run"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -29,6 +34,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Start the job and wait (90-min cap in Azure)
+        if: ${{ inputs.execution == '' }}
         run: |
           az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
           RUN="$(az containerapp job start -n job-kaizen-weekly -g rg-kaizen --query name -o tsv)"
@@ -43,12 +49,27 @@ jobs:
           echo "STATUS=$STATUS" >> "$GITHUB_ENV"
           echo "Weekly job $RUN: $STATUS" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Use the past run (log only)
+        if: ${{ inputs.execution != '' }}
+        run: |
+          echo "RUN=${{ inputs.execution }}" >> "$GITHUB_ENV"
+          echo "STATUS=Succeeded" >> "$GITHUB_ENV"
+
+      # GitHub's sign-in token lasts only 5 minutes; a long run outlives it, so sign in again for the logs.
+      - name: Sign in to Azure again (fresh token for the log query)
+        if: always() && env.RUN != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
       - name: Show the job's step log (Log Analytics; arrives a few minutes late)
         if: always() && env.RUN != ''
         continue-on-error: true
         run: |
           WS="$(az monitor log-analytics workspace list -g rg-kaizen --query '[0].customerId' -o tsv)"
-          Q="ContainerAppConsoleLogs | where TimeGenerated > ago(3h) | where Log has '\"step\"' or Log has 'weekly_job' or Log has 'Traceback' or Log has 'Error' | order by TimeGenerated asc | project TimeGenerated, Log"
+          Q="ContainerAppConsoleLogs | where TimeGenerated > ago(2d) | where Log has '\"step\"' or Log has 'weekly_job' or Log has 'Traceback' or Log has 'Error' | order by TimeGenerated asc | project TimeGenerated, Log"
           for i in $(seq 1 10); do
             OUT="$(az monitor log-analytics query -w "$WS" --analytics-query "$Q" -o table 2>&1 || true)"
             echo "$OUT" | grep -q weekly_job && break
@@ -57,4 +78,5 @@ jobs:
           echo "$OUT"
 
       - name: Fail if the job failed
+        if: ${{ inputs.execution == '' }}
         run: test "$STATUS" = "Succeeded"

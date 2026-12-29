@@ -210,3 +210,9 @@ def test_run_now_workflow_is_manual_keyless_and_waits():
     assert doc["jobs"]["run"]["permissions"] == {"id-token": "write", "contents": "read"}
     assert "az containerapp job start" in wf and "az containerapp job execution show" in wf
     assert "secrets." not in wf
+    # OIDC tokens expire after 5 min: a fresh sign-in must come right before the log query (live failure, 5.4)
+    steps = doc["jobs"]["run"]["steps"]
+    logins = [i for i, s in enumerate(steps) if str(s.get("uses", "")).startswith("azure/login")]
+    query = next(i for i, s in enumerate(steps) if "log-analytics query" in s.get("run", ""))
+    assert len(logins) == 2 and logins[-1] == query - 1
+    assert "execution" in doc[True]["workflow_dispatch"]["inputs"]               # re-read a past run's log
