@@ -3,7 +3,7 @@
     main()      # inside the container: run every step, stop at the first failure, push only if all passed
 
 Lean on purpose (owner, 2026-12-28): the job has 8 GiB of memory, so it runs only the production
-steps (fresh data, quality checks, batch scores, review index). Heavy research (ablation, synthetic
+steps (fresh data, quality checks, batch scores, promotion gate, review index). Heavy research (ablation, synthetic
 attacks, causal study, notebook report) stays on GitHub's 16 GB runner, which runs on every merge.
 Each step logs one JSON line (time, peak memory, free disk) so Log Analytics shows where a run hurt.
 """
@@ -45,12 +45,18 @@ def lean_steps(env: dict[str, str]) -> list[Step]:
         Step("drift", [py, "scripts/check_drift.py", "--as-of", until, "--out", "reports/drift.json"], 10),
         Step("score_recommendations",
              [py, "scripts/score_recommendations.py", "--as-of", cutoff, "--out", "reports/recommendations.json"], 20),
+        Step("evaluate", [py, "scripts/evaluate_recs.py", "--cutoff", cutoff, "--out", "reports/recs_eval.json"], 20),
+        Step("pull_registry", sync + ["pull", "--layer", "registry"], 5, required=False),  # first run: no champion
+        # INV-02: exit 3 holds the champion; the run stops here, so nothing live is pushed this week
+        Step("promotion_gate",
+             [py, "scripts/promotion_gate.py", "--eval", "reports/recs_eval.json", "--out", "reports/promotion.json"], 5),
         Step("pull_index", sync + ["pull", "--layer", "index"], 10, required=False),   # first run: nothing there yet
         Step("build_review_index",
              [py, "scripts/build_review_index.py", "--budget-minutes", "60", "--out", "reports/review_index.json"], 65),
         Step("push_silver", sync + ["push", "--layer", "silver"], 15),
         Step("push_gold", sync + ["push", "--layer", "gold"], 15),
         Step("push_index", sync + ["push", "--layer", "index"], 15),
+        Step("push_registry", sync + ["push", "--layer", "registry"], 5),   # crown the champion last
     ]
 
 

@@ -21,6 +21,7 @@ elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Riz
 - Azure (ADR-014): infra as code in `infra/` (Bicep), deployed by `.github/workflows/infra.yml` with OIDC; see `infra/README.md`. Never put Azure keys anywhere.
 - Pipeline image: `docker build -t kaizen-pipeline .` (built + smoke-tested on every PR by `image.yml`; pushed to ACR from main). Never copy `.env` or `data/` into an image (`.dockerignore`).
 - Weekly Azure job (lean refresh, ADR-014): `python scripts/weekly_job.py` in the image; run it now from Actions → "Weekly job (run now)".
+- Promotion gate (INV-02): `uv run python scripts/promotion_gate.py --eval reports/recs_eval.json` (exit 3 = champion held, batch quarantined).
 - Ask the agent (real API, needs `OPENAI_API_KEY` in env; provider in `config/agent.yaml`): `uv run python scripts/ask.py "question"`
 
 ## Rules

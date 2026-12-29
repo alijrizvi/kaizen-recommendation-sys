@@ -23,8 +23,12 @@ __all__ = ["LAYERS", "adls_fs", "pull", "push"]
 # layer -> where it lives locally (under the lake root) and in the Bicep containers
 LAYERS: dict[str, dict] = {
     "silver": {"local": lambda p: p.silver, "container": "silver", "prefix": "", "exclude": ()},
-    "gold": {"local": lambda p: p.gold, "container": "gold", "prefix": "", "exclude": ("review_index",)},
+    "gold": {"local": lambda p: p.gold, "container": "gold", "prefix": "",
+             "exclude": ("review_index", "registry", "quarantine")},
     "index": {"local": lambda p: p.gold / "review_index", "container": "gold", "prefix": "review_index", "exclude": ()},
+    # INV-02: the champion's scores (moved last, only after a passed gate) and held candidates
+    "registry": {"local": lambda p: p.gold / "registry", "container": "gold", "prefix": "registry", "exclude": ()},
+    "quarantine": {"local": lambda p: p.gold / "quarantine", "container": "gold", "prefix": "quarantine", "exclude": ()},
 }
 _MANIFEST = "_sync.json"
 

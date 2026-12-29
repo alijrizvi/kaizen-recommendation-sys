@@ -71,7 +71,7 @@ def test_pull_from_an_empty_lake_is_not_an_error(remote, tmp_path):
 
 
 def test_layers_map_to_the_bicep_containers():
-    assert set(LAYERS) == {"silver", "gold", "index"}
+    assert set(LAYERS) == {"silver", "gold", "index", "registry", "quarantine"}   # last two: INV-02 (5.5)
     assert {spec["container"] for spec in LAYERS.values()} <= {"bronze", "silver", "gold"}
 
 
