@@ -36,4 +36,4 @@ USER kaizen
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Default: prove the image works. The scheduled job (5.4) passes its own command.
-CMD ["python", "-c", "import kaizen, kaizen.cloud, kaizen.rag, kaizen.agent; print('kaizen image ok')"]
+CMD ["python", "-c", "import kaizen, kaizen.cloud, kaizen.cloud.weekly, kaizen.rag, kaizen.agent; print('kaizen image ok')"]

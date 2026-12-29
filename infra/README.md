@@ -29,3 +29,10 @@ The GitHub deploy identity gets Storage Blob Data Contributor on the lake only.
 every PR; on main it's pushed to the registry (`acrkaizen…`) tagged with the commit SHA and `latest`.
 GitHub pushes with **AcrPush**, the job pulls with **AcrPull**: registries in RBAC mode honor only these
 data roles, so Contributor alone can't push. No registry admin password exists.
+
+**Weekly job (5.4):** `job-kaizen-weekly` runs the lean refresh (`scripts/weekly_job.py`) every Sunday
+at 09:00 UTC (3 AM in Chicago in winter, 4 AM in summer), 4 vCPU / 8 GiB, stopped after 90 minutes,
+never retried silently. Logs go to `log-kaizen-…` (30 days, 0.1 GB/day cap). To run it now:
+Actions → **Weekly job (run now)** → Run workflow; it waits and prints each step's time, peak memory
+and free disk. Cost: the Consumption free grant (180,000 vCPU-s / month) covers ~50 runs.
+

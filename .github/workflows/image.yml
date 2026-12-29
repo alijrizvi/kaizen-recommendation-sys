@@ -40,6 +40,9 @@ jobs:
           docker run --rm "$IMAGE:$IMAGE_TAG"
           test "$(docker run --rm "$IMAGE:$IMAGE_TAG" id -u)" != "0"
           docker run --rm "$IMAGE:$IMAGE_TAG" python scripts/lake_sync.py push --layer gold
+          # the weekly job's start button exists and refuses to run without a lake
+          ! docker run --rm "$IMAGE:$IMAGE_TAG" python scripts/weekly_job.py > job.out 2>&1
+          grep -q AZURE_STORAGE_ACCOUNT job.out
           docker image ls "$IMAGE:$IMAGE_TAG" --format 'Image size: {{.Size}}'
 
       - name: Sign in to Azure (OIDC, no stored key)
@@ -62,3 +65,15 @@ jobs:
             docker push "$SERVER/$IMAGE:$TAG"
           done
           echo "Pushed $SERVER/$IMAGE:$IMAGE_TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "SERVER=$SERVER" >> "$GITHUB_ENV"
+
+      - name: Point the weekly job at this exact image (provenance; skipped until the job exists)
+        if: ${{ github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != '' }}
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt --only-show-errors
+          if az containerapp job show -n job-kaizen-weekly -g rg-kaizen -o none 2>/dev/null; then
+            az containerapp job update -n job-kaizen-weekly -g rg-kaizen --image "$SERVER/$IMAGE:$IMAGE_TAG" -o none
+            echo "Weekly job now runs $IMAGE:$IMAGE_TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No weekly job yet (the infra workflow creates it)"
+          fi

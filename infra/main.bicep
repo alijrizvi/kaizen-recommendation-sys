@@ -20,6 +20,9 @@ param tags object = {
 @description('Object id of the GitHub deploy identity (id-kaizen-github). The pipeline on GitHub reads and writes the lake as this identity. Empty = skip.')
 param deployerPrincipalId string = ''
 
+@description('Image tag the weekly job runs. The image workflow pins each new commit SHA after a push.')
+param jobImageTag string = 'latest'
+
 var suffix = uniqueString(resourceGroup().id)
 
 
@@ -166,8 +169,125 @@ resource deployerCanUseLake 'Microsoft.Authorization/roleAssignments@2022-04-01'
   }
 }
 
+// --- 5.4: the weekly job (lean refresh), its building and its black-box recorder ---
+
+// Where the job's logs land. Capped twice: 30-day retention and a 0.1 GB daily ingestion limit.
+resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: 'log-kaizen-${suffix}'
+  location: location
+  tags: tags
+  properties: {
+    sku: {
+      name: 'PerGB2018'
+    }
+    retentionInDays: 30
+    workspaceCapping: {
+      dailyQuotaGb: json('0.1')
+    }
+  }
+}
+
+// The "building" jobs run in. Workload profiles + the Consumption profile: pay per second, free grant,
+// and up to 4 vCPU / 8 GiB (consumption-only environments stop at 2 / 4).
+resource jobsEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
+  name: 'cae-kaizen-${suffix}'
+  location: location
+  tags: tags
+  properties: {
+    appLogsConfiguration: {
+      destination: 'azure-monitor' // routed by the diagnostic setting below; no workspace key involved
+    }
+    workloadProfiles: [
+      {
+        name: 'Consumption'
+        workloadProfileType: 'Consumption'
+      }
+    ]
+  }
+}
+
+resource jobsEnvLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
+  scope: jobsEnv
+  name: 'to-log-analytics'
+  properties: {
+    workspaceId: logs.id
+    logs: [
+      {
+        categoryGroup: 'allLogs'
+        enabled: true
+      }
+    ]
+  }
+}
+
+// The weekly lean refresh: Sunday 09:00 UTC = 3 AM in Chicago (CST). Runs our image with the job's
+// own identity (pull from the registry, read/write the lake). No secrets, no passwords.
+resource weeklyJob 'Microsoft.App/jobs@2024-03-01' = {
+  name: 'job-kaizen-weekly'
+  location: location
+  tags: tags
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: {
+      '${jobIdentity.id}': {}
+    }
+  }
+  properties: {
+    environmentId: jobsEnv.id
+    workloadProfileName: 'Consumption'
+    configuration: {
+      triggerType: 'Schedule'
+      replicaTimeout: 5400 // 90 minutes, then it's stopped (cost and hang guard)
+      replicaRetryLimit: 0 // a failure is reported, not silently retried
+      scheduleTriggerConfig: {
+        cronExpression: '0 9 * * 0'
+        parallelism: 1
+        replicaCompletionCount: 1
+      }
+      registries: [
+        {
+          server: registry.properties.loginServer
+          identity: jobIdentity.id
+        }
+      ]
+    }
+    template: {
+      containers: [
+        {
+          name: 'pipeline'
+          image: '${registry.properties.loginServer}/kaizen-pipeline:${jobImageTag}'
+          command: [
+            'python'
+            'scripts/weekly_job.py'
+          ]
+          resources: {
+            cpu: json('4.0')
+            memory: '8Gi'
+          }
+          env: [
+            {
+              name: 'AZURE_STORAGE_ACCOUNT'
+              value: lake.name
+            }
+            {
+              name: 'AZURE_CLIENT_ID' // tells the Azure SDK which managed identity to sign in as
+              value: jobIdentity.properties.clientId
+            }
+          ]
+        }
+      ]
+    }
+  }
+  dependsOn: [
+    jobCanPullImages
+    jobCanUseLake
+  ]
+}
+
 output storageAccountName string = lake.name
 output keyVaultName string = vault.name
 output jobIdentityClientId string = jobIdentity.properties.clientId
 output registryName string = registry.name
 output registryLoginServer string = registry.properties.loginServer
+output weeklyJobName string = weeklyJob.name
+output logWorkspaceId string = logs.properties.customerId

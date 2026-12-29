@@ -157,3 +157,56 @@ def test_registry_has_no_admin_password_and_is_pulled_by_identity(arm):
     assert len(pulls) == 1 and "registries" in pulls[0]["scope"]
     assert "id-kaizen-job" in pulls[0]["properties"]["principalId"]           # the job's identity, nobody else
     assert {"registryName", "registryLoginServer"} <= set(arm["outputs"])
+
+
+# --- 5.4: weekly Container Apps Job (ADR-014) ---
+
+def test_logs_are_capped_and_keyless(arm):
+    (ws,) = _of(arm, "Microsoft.OperationalInsights/workspaces")
+    assert ws["properties"]["retentionInDays"] == 30
+    quota = ws["properties"]["workspaceCapping"]["dailyQuotaGb"]                 # Bicep compiles 0.1 as json('0.1')
+    assert float(str(quota).removeprefix("[json('").removesuffix("')]")) <= 0.1   # well under the free 5 GB/month
+    (env,) = _of(arm, "Microsoft.App/managedEnvironments")
+    assert env["properties"]["appLogsConfiguration"]["destination"] == "azure-monitor"   # no workspace shared key
+    assert "listKeys" not in json.dumps(arm)
+    (diag,) = _of(arm, "Microsoft.Insights/diagnosticSettings")
+    assert diag["properties"]["logs"][0]["categoryGroup"] == "allLogs"
+
+
+def test_environment_can_give_the_job_8_gib(arm):
+    # consumption-only environments stop at 2 vCPU / 4 GiB; the workload-profiles Consumption profile allows 4 / 8
+    (env,) = _of(arm, "Microsoft.App/managedEnvironments")
+    assert env["properties"]["workloadProfiles"] == [{"name": "Consumption", "workloadProfileType": "Consumption"}]
+
+
+def test_weekly_job_is_scheduled_bounded_and_keyless(arm):
+    (job,) = _of(arm, "Microsoft.App/jobs")
+    conf = job["properties"]["configuration"]
+    assert conf["triggerType"] == "Schedule"
+    assert conf["scheduleTriggerConfig"]["cronExpression"] == "0 9 * * 0"   # Sunday 3 AM Chicago (CST), UTC cron
+    assert conf["replicaTimeout"] == 5400 and conf["replicaRetryLimit"] == 0   # 90 min cap; no silent re-runs
+    (reg,) = conf["registries"]
+    assert "id-kaizen-job" in reg["identity"] and "passwordSecretRef" not in reg  # pulls with its identity
+    assert "secrets" not in conf                                               # no secrets in 5.4 (owner)
+    assert "id-kaizen-job" in json.dumps(job["identity"]["userAssignedIdentities"])
+    (box,) = job["properties"]["template"]["containers"]
+    assert box["resources"] == {"cpu": "[json('4.0')]", "memory": "8Gi"}
+    assert box["command"] == ["python", "scripts/weekly_job.py"]
+    names = {e["name"] for e in box["env"]}
+    assert names == {"AZURE_STORAGE_ACCOUNT", "AZURE_CLIENT_ID"}               # identity + lake, nothing secret
+    assert "kaizen-pipeline:" in box["image"]
+    assert "weeklyJobName" in arm["outputs"] and "logWorkspaceId" in arm["outputs"]
+
+
+def test_image_workflow_pins_the_job_to_the_pushed_sha():
+    wf = (ROOT / ".github/workflows/image.yml").read_text()
+    assert "az containerapp job update" in wf and '--image "$SERVER/$IMAGE:$IMAGE_TAG"' in wf
+
+
+def test_run_now_workflow_is_manual_keyless_and_waits():
+    wf = (ROOT / ".github/workflows/weekly-job.yml").read_text()
+    doc = __import__("yaml").safe_load(wf)
+    assert set(doc[True]) == {"workflow_dispatch"}                             # never on push
+    assert doc["jobs"]["run"]["permissions"] == {"id-token": "write", "contents": "read"}
+    assert "az containerapp job start" in wf and "az containerapp job execution show" in wf
+    assert "secrets." not in wf
