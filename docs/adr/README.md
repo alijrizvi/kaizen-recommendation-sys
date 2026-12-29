@@ -17,4 +17,4 @@ One file per decision. Format: **Status · Context · Decision · Why · Trade-o
 | [ADR-011](ADR-011-three-level-quality-gates.md) | Three quality gates at three levels: row, batch, model | Accepted (2026-12-19) |
 | [ADR-012](ADR-012-model-lineup.md) | Model lineup: one job per model, common industry methods only | Accepted (2026-12-19) |
 | [ADR-013](ADR-013-agent-router-composer-receipt-auditor.md) | Agent: one router + composer, checked by a deterministic Receipt Auditor | Accepted (2026-12-22) |
-| [ADR-014](ADR-014-azure-phase5-architecture.md) | Phase 5 on Azure: lean, keyless, scale-to-zero, torn down after the trial | Accepted (2026-12-26) |
+| [ADR-014](ADR-014-azure-phase5-architecture.md) | Phase 5 on Azure: lean, keyless, scale-to-zero, torn down after the trial | Accepted (2026-12-26), built (2026-12-29) |

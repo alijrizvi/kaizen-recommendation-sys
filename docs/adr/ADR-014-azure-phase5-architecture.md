@@ -1,6 +1,6 @@
 # ADR-014 · Phase 5 on Azure: lean, keyless, scale-to-zero, torn down after the trial
 
-- **Status:** Accepted (2026-12-26). Owner's design review of 2026-12-24/26; resolves the open
+- **Status:** Accepted (2026-12-26); built 2026-12-28/29 (slices 5.1-5.7, see ARCHITECTURE §7). Owner's design review of 2026-12-24/26; resolves the open
   "where does the lake live between runs" question from Phase 2.
 - **Goal:** run the weekly pipeline in Azure on a schedule and keep the lake between runs, with no
   stored keys and a $0 bill (Azure free account, $200 credit until about 2027-01-23).

@@ -247,17 +247,60 @@ _Source: `docs/diagrams/02_data_flow.mmd`_
 7. The router picks `recommend`; tools return ranked products + receipts.
 8. The auditor verifies the numbers → **"Buy now: 18% below its 30-day average."**
 
-## 7. MLOps & LLMOps (Phase 5)
+## 7. MLOps on Azure (as built, Phase 5)
 
-**In place (Phases 2-4):** CI on every PR (ruff, pytest, golden evals replayed from recordings) ·
-data pipeline on every merge (GitHub Actions) with drift and category audits · cached models and
-review index · manual-only real-API jobs with budget guards · least-privilege workflow tokens.
+**Decided in ADR-014, built in slices 5.1-5.7 (2026-12-28/29).** Everything below is Bicep in
+`infra/main.bicep`, deployed by GitHub Actions with OIDC. No key exists in code, logs or Azure.
 
-**Phase 5 (Azure):** where the lake lives between runs, Docker, weekly schedule, model registry
-with a promotion gate (INV-02), infrastructure as code, keyless deploys, monitoring and spend
-alerts. Decided in **ADR-014**: resource group `rg-kaizen`, ADLS Gen2 lake, ACR, a weekly Container
-Apps Job (scale to zero, at night), Key Vault, managed identity, keyless GitHub OIDC deploys, Bicep,
-Azure Monitor alerts; the semantic layer stays in code; torn down after the free trial.
+```
+ GitHub (merge to main)                         Azure: resource group rg-kaizen (South Central US)
+ ├─ CI: ruff, pytest, golden evals, Bicep lint
+ ├─ infra.yml ── OIDC (id-kaizen-github) ──────▶ Bicep what-if → deploy
+ ├─ image.yml ── build + smoke ── AcrPush ─────▶ ACR acrkaizen…  (image tagged with the commit SHA)
+ └─ pipeline.yml (full research run) ──────────▶ ADLS Gen2 lake  bronze / silver / gold
+                                                   gold/registry (champion) · gold/quarantine (held)
+ Sunday 3 AM Chicago:
+   Container Apps Job job-kaizen-weekly (4 vCPU / 8 GiB, 90-min cap, no retries)
+   identity id-kaizen-job: AcrPull (image) · Blob Data Contributor (lake) · KV Secrets User (vault)
+   lean refresh → promotion gate (INV-02) → push lake → crown champion last
+   logs → diagnostic setting → Log Analytics (30 days, 0.1 GB/day cap)
+   failed or held → metric alert → action group → owner's email (docs/RUNBOOK.md)
+```
+
+| Piece | Azure service | Key choice |
+|---|---|---|
+| Lake | ADLS Gen2 (Standard LRS) | Shared keys off, no public access, 7-day soft delete; sync only changed files (content hashes) |
+| Images | Container Registry Basic | No admin user; push = AcrPush (GitHub), pull = AcrPull (job) |
+| Compute | Container Apps Job, workload-profiles Consumption | Scale to zero; pay per second inside the free grant |
+| Identity | 2 user-assigned managed identities | GitHub deploys via a federated credential; the deployer may grant only 4 named data roles (ABAC condition) |
+| Secrets | Key Vault (RBAC mode) | Empty on purpose: the pipeline never calls an LLM; the OpenAI key arrives with the Phase 6 API |
+| Model governance | `gold/registry` + `gold/quarantine` | NDCG@5 or precision@5 dropping >10% holds the champion and freezes the week's lake |
+| Monitoring | Log Analytics + one metric alert | Keyless log routing; one monitored series; email only |
+| Cost guard | Budget "smoke_detector" ($1, alerts at 1%) | Fired at $0.02 on day 5 (the registry), as designed |
+
+**Two security planes.** *Admin plane:* only the owner (Cloud Shell, bootstrap once) and the
+GitHub workflow identity (scoped to one resource group, acting only on merged code). *Data plane:*
+only the job's managed identity and the deployer's narrow data roles. No AI coding agent holds
+Azure credentials.
+
+**Owner's done checks (status 2026-12-29):** (1) no secrets: gitleaks over the whole history finds
+none (one documented false positive: a public Azure role id); GitHub secret scanning + push
+protection on. (2) A run writes Gold to ADLS and the next one reuses it: verified on the 2026-12-29 pipeline
+run (review index pulled from Azure, 20 files, reused as-is, 0 bytes re-uploaded); the weekly job
+succeeded on a manual run; its first scheduled run is Sunday 2027-01-03. (3) $0 billed: $0.02 of credit used by day 5, about $4 expected by teardown.
+
+**Lessons the cloud taught (each is now a test):** OIDC subjects use ids, not names · the
+deploy identity needs AcrPush, not Contributor · a 5-minute OIDC token outlives no long wait ·
+every provider a template uses must be registered · `az … | tee` hides failures without
+pipefail · the az CLI misreads dash-arguments.
+
+**What we chose not to build (and why):** private endpoints (no VNet needed for one weekly job;
+cost) · Azure SQL / Fabric semantic model (the semantic layer stays in code, one definition) ·
+ACR Tasks (may be paused on free credit) · Application Insights (no web app yet; Phase 6) ·
+zone-redundant storage (a rebuildable lake; LRS is enough).
+
+**After the trial:** the teardown workflow deletes `rg-kaizen`; removing the `AZURE_CLIENT_ID`
+variable turns every Azure step off, and the project keeps running on GitHub and locally.
 
 ## 8. Architect's lens (filled in Phase 6)
 
