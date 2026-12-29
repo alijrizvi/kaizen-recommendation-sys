@@ -256,3 +256,18 @@ def test_runbook_covers_every_alert():
     book = (ROOT / "docs/RUNBOOK.md").read_text().lower()
     for case in ("weekly job failed", "model held", "drift", "cost", "teardown", "exit code 3", "fire drill"):
         assert case in book, case
+
+
+def test_deploy_failures_cannot_hide_behind_a_pipe():
+    # live: `az deployment group create ... | tee` exited 0 for 3 runs while Azure reported DeploymentFailed
+    doc = __import__("yaml").safe_load((ROOT / ".github/workflows/infra.yml").read_text())
+    assert doc["defaults"]["run"]["shell"] == "bash"       # GitHub's `bash` = bash -eo pipefail
+
+
+def test_bootstrap_registers_every_provider_main_bicep_uses():
+    # live: Microsoft.Insights (diagnostic settings, alerts) was never registered -> no logs, no alert
+    script = (ROOT / "infra/bootstrap.sh").read_text()
+    used = {t.split("/")[0] for t in __import__("re").findall(r"'(Microsoft\.[A-Za-z]+/[A-Za-z]+)@", (ROOT / "infra/main.bicep").read_text())}
+    used.discard("Microsoft.Authorization")               # always registered
+    for ns in used:
+        assert ns in script, ns
