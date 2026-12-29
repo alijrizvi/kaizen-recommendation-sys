@@ -171,6 +171,7 @@ def test_logs_are_capped_and_keyless(arm):
     assert "listKeys" not in json.dumps(arm)
     (diag,) = _of(arm, "Microsoft.Insights/diagnosticSettings")
     assert diag["properties"]["logs"][0]["categoryGroup"] == "allLogs"
+    assert diag["properties"]["logAnalyticsDestinationType"] == "Dedicated"     # queryable tables, not AzureDiagnostics
 
 
 def test_environment_can_give_the_job_8_gib(arm):
@@ -216,3 +217,4 @@ def test_run_now_workflow_is_manual_keyless_and_waits():
     query = next(i for i, s in enumerate(steps) if "log-analytics query" in s.get("run", ""))
     assert len(logins) == 2 and logins[-1] == query - 1
     assert "execution" in doc[True]["workflow_dispatch"]["inputs"]               # re-read a past run's log
+    assert "ContainerAppConsoleLogs, AzureDiagnostics" in wf                     # first live query found 0 rows

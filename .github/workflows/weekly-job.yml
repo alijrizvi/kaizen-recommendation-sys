@@ -69,10 +69,16 @@ jobs:
         continue-on-error: true
         run: |
           WS="$(az monitor log-analytics workspace list -g rg-kaizen --query '[0].customerId' -o tsv)"
-          Q="ContainerAppConsoleLogs | where TimeGenerated > ago(2d) | where Log has '\"step\"' or Log has 'weekly_job' or Log has 'Traceback' or Log has 'Error' | order by TimeGenerated asc | project TimeGenerated, Log"
+          # Where did logs land? (resource-specific tables or the legacy AzureDiagnostics table)
+          az monitor log-analytics query -w "$WS" -o table --analytics-query \
+            "union withsource=Table * | where TimeGenerated > ago(2d) | summarize rows=count() by Table" || true
+          Q="union isfuzzy=true ContainerAppConsoleLogs, AzureDiagnostics | where TimeGenerated > ago(2d) | extend Line = coalesce(column_ifexists('Log', ''), column_ifexists('Log_s', '')) | where Line has 'step' or Line has 'weekly_job' or Line has 'Traceback' | order by TimeGenerated asc | project TimeGenerated, Line"
           for i in $(seq 1 10); do
             OUT="$(az monitor log-analytics query -w "$WS" --analytics-query "$Q" -o table 2>&1 || true)"
             echo "$OUT" | grep -q weekly_job && break
+            sleep 60
+          done
+          echo "$OUT" | grep -q weekly_job && break
             sleep 60
           done
           echo "$OUT"
