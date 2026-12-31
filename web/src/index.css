@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light dark;
+  --card: light-dark(#ffffff, #1f2328);
+  --line: light-dark(#d5d9de, #3a4048);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  background: light-dark(#f5f6f8, #14171a);
+  color: light-dark(#1c2024, #e8eaed);
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+select {
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+}
+
+article {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+article h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere; /* Amazon product names can be very long */
+}
+
+article p {
+  margin: 0;
+}
