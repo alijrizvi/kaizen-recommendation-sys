@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Advice from './Advice'
 import { getProduct } from './api/client'
 import type { ProductPage } from './api/client'
+import GeoArt from './GeoArt'
 import ReviewsChart from './ReviewsChart'
 
 const stars = (value: number | null) => (value === null ? 'Not enough data' : `${value.toFixed(2)} out of 5`)
@@ -39,7 +40,8 @@ export default function Product({ productId }: { productId: string }) {
       {error && <p role="alert">Something went wrong: {error}</p>}
       {!error && !page && <p>Loading…</p>}
       {page && (
-        <article>
+        <article className="product">
+          <GeoArt seed={page.product_id} columns={6} rows={1} />
           <h2>{page.product_name}</h2>
           <p>{`${page.brand ?? 'Unknown brand'} · ${page.category}`}</p>
           <p>{page.price === null ? 'Price unavailable' : `$${page.price.toFixed(2)} as of ${page.as_of}`}</p>
@@ -51,16 +53,26 @@ export default function Product({ productId }: { productId: string }) {
             <p>Ratings are hidden because this listing looks suspicious.</p>
           ) : (
             <dl>
-              <dt>Average rating</dt>
-              <dd>{stars(page.avg_rating)}</dd>
-              <dt>Fair rating</dt>
-              <dd>{stars(page.fair_rating)}</dd>
-              <dt>Reviews</dt>
-              <dd>{page.review_count === null ? 'Not enough data' : page.review_count.toLocaleString('en-US')}</dd>
-              <dt>Verified purchases</dt>
-              <dd>{percent(page.verified_share)}</dd>
-              <dt>Price level</dt>
-              <dd>{priceLevel(page.price_percentile)}</dd>
+              <div>
+                <dt>Average rating</dt>
+                <dd>{stars(page.avg_rating)}</dd>
+              </div>
+              <div>
+                <dt>Fair rating</dt>
+                <dd>{stars(page.fair_rating)}</dd>
+              </div>
+              <div>
+                <dt>Reviews</dt>
+                <dd>{page.review_count === null ? 'Not enough data' : page.review_count.toLocaleString('en-US')}</dd>
+              </div>
+              <div>
+                <dt>Verified purchases</dt>
+                <dd>{percent(page.verified_share)}</dd>
+              </div>
+              <div>
+                <dt>Price level</dt>
+                <dd>{priceLevel(page.price_percentile)}</dd>
+              </div>
             </dl>
           )}
           <ReviewsChart months={page.monthly_reviews} />

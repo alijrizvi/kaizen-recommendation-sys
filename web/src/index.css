@@ -1,106 +1,250 @@
+/* Look: geometric abstract art. Flat color, hard edges, everything on an 8px (0.5rem) grid. */
 :root {
   color-scheme: light dark;
-  --card: light-dark(#ffffff, #1f2328);
-  --line: light-dark(#d5d9de, #3a4048);
-  font-family: system-ui, sans-serif;
+
+  --red: #ff0033;
+  --ochre: #d0a900;
+  --navy: #3a4060;
+  --ink: #0b0e1b;
+  --mist: #e1e0ea;
+  --peach: #fbcba3;
+
+  --page: light-dark(var(--peach), var(--ink));
+  --card: light-dark(#ffffff, #1b2036);
+  --text: light-dark(var(--ink), #f1f0f6);
+  --quiet: light-dark(#4b4f63, #b3b5c6);
+  --line: light-dark(var(--ink), #59607f);
+
+  font-family: 'Avenir Next', Avenir, 'Century Gothic', 'Segoe UI', system-ui, sans-serif;
   line-height: 1.5;
-  background: light-dark(#f5f6f8, #14171a);
-  color: light-dark(#1c2024, #e8eaed);
+  background: var(--page);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
 }
 
 main {
-  max-width: 40rem;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 2rem 1.5rem 4rem;
+}
+
+h1,
+h2,
+figcaption {
+  font-family: Futura, 'Century Gothic', 'Avenir Next', system-ui, sans-serif;
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* --- Header --- */
+header {
+  display: grid;
+  grid-template-columns: 1fr 24rem;
+  align-items: end;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--line);
+}
+
+header > div {
+  padding-bottom: 1rem;
+}
+
+header p {
+  margin: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 3.5rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* --- Art tiles --- */
+.art {
+  display: block;
+  width: 100%;
+}
+
+.red {
+  fill: var(--red);
+}
+.ochre {
+  fill: var(--ochre);
+}
+.navy {
+  fill: var(--navy);
+}
+.ink {
+  fill: var(--ink);
+}
+.mist {
+  fill: var(--mist);
+}
+
+/* --- Home --- */
+.shopper {
+  font-weight: 600;
 }
 
 select {
+  margin-left: 0.5rem;
+  padding: 0.5rem 1rem;
   font: inherit;
-  padding: 0.25rem 0.5rem;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 0;
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
 }
 
 article {
-  margin: 1rem 0;
-  padding: 1rem 1.25rem;
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-}
-
-article h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.1rem;
-  overflow-wrap: anywhere; /* Amazon product names can be very long */
+  border: 2px solid var(--line);
 }
 
 article p {
   margin: 0;
 }
 
-.advice {
-  padding: 0.1rem 0.6rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 0.9rem;
+article h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere; /* Amazon product names can be very long */
 }
 
-.advice[data-decision='Strong Buy'],
-.advice[data-decision='Buy'] {
-  color: light-dark(#17693a, #7bd89d);
+.pick {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: start;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+/* The best pick gets the full width and bigger art. */
+.pick:first-child {
+  grid-column: 1 / -1;
+  grid-template-columns: 15rem 1fr;
+  align-items: center;
+  gap: 2rem;
+}
+
+.pick:first-child h2 {
+  font-size: 1.75rem;
+}
+
+/* --- Advice label: always color plus words --- */
+.advice-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 0.5rem;
+}
+
+.advice {
+  flex: none;
+  padding: 0.125rem 0.75rem;
+  color: var(--ink);
+  border: 2px solid transparent;
 }
 
 .advice[data-decision='Strong Buy'] {
-  color: light-dark(#ffffff, #0f2417);
-  background: light-dark(#17693a, #7bd89d);
+  background: var(--ochre);
+}
+
+.advice[data-decision='Buy'] {
+  color: inherit;
+  border-color: var(--ochre);
 }
 
 .advice[data-decision='Wait'] {
-  color: light-dark(#855000, #f0bd62);
+  color: #ffffff;
+  background: var(--navy);
 }
 
 .advice[data-decision='Skip'] {
-  color: light-dark(#a82323, #ff9d96);
+  background: var(--red);
 }
 
-a {
-  color: inherit;
+/* --- Product --- */
+.product > :not(.art) {
+  margin-inline: 2rem;
+}
+
+.product h2 {
+  margin-top: 1.5rem;
+  font-size: 1.75rem;
+}
+
+.product > :last-child {
+  margin-bottom: 2rem;
 }
 
 dl {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.25rem 1.5rem;
+}
+
+dl > div {
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--line);
 }
 
 dd {
   margin: 0;
+  font-weight: 600;
 }
 
 .muted,
 dt {
-  color: light-dark(#5c5c5c, #a8a8a8);
+  color: var(--quiet);
 }
 
+.muted {
+  font-size: 0.9rem;
+}
+
+/* --- Chart --- */
 figure {
-  margin: 1.25rem 0;
-}
-
-figcaption {
-  font-weight: 600;
-}
-
-svg {
-  display: block;
-  width: 100%;
+  max-width: 40rem;
+  margin-block: 2rem;
 }
 
 svg text {
-  fill: light-dark(#5c5c5c, #a8a8a8);
+  fill: var(--quiet);
   font-size: 13px;
 }
 
 .bar {
-  fill: light-dark(#257de0, #338ced);
+  fill: light-dark(var(--navy), var(--ochre));
 }
 
 .bar.dim {
@@ -108,11 +252,46 @@ svg text {
 }
 
 .baseline {
-  stroke: light-dark(#c2c2c2, #474747);
+  stroke: var(--line);
 }
 
 th,
 td {
   padding-right: 1.5rem;
   text-align: left;
+}
+
+@media (max-width: 48rem) {
+  main {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  header,
+  .picks {
+    grid-template-columns: 1fr;
+  }
+
+  header {
+    gap: 0;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .pick,
+  .pick:first-child {
+    grid-template-columns: 6rem 1fr;
+    align-items: start;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .pick:first-child h2 {
+    font-size: 1.25rem;
+  }
+
+  .product > :not(.art) {
+    margin-inline: 1rem;
+  }
 }
