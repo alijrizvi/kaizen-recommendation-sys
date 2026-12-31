@@ -10,13 +10,16 @@ never reach the browser, and identity comes from the server (INV-05, ADR-013).
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
 from kaizen import tools
 from kaizen._duck import gold_connection
-from kaizen.api._schemas import DemoUser, DemoUsers, Health, Pick, Recommendations
+from kaizen.api._schemas import DemoUser, DemoUsers, Health, Pick, ProductPage, Recommendations
+from kaizen.decision import decide
+from kaizen.product import product_page
 
 __all__ = ["create_app", "openapi_schema"]
 
@@ -31,9 +34,24 @@ LIMIT $n
 """
 
 
-def _demo_ids(gold_dir: Path) -> list[str]:
+def _require_scored(gold_dir: Path) -> None:
     if not (gold_dir / "fact_recommendation.parquet").exists():
         raise HTTPException(503, "Recommendations haven't been scored yet.")
+
+
+def _snapshot_date(gold_dir: Path) -> date:
+    """The date the served picks were scored for, so every page shows the same snapshot."""
+    _require_scored(gold_dir)
+    con = gold_connection(gold_dir, ("fact_recommendation",))
+    as_of = con.execute("SELECT max(CAST(as_of AS DATE)) FROM gold.fact_recommendation").fetchall()[0][0]
+    con.close()
+    if as_of is None:
+        raise HTTPException(503, "Recommendations haven't been scored yet.")
+    return as_of
+
+
+def _demo_ids(gold_dir: Path) -> list[str]:
+    _require_scored(gold_dir)
     con = gold_connection(gold_dir, ("dim_product", "fact_recommendation"))
     ids = [row[0] for row in con.execute(_DEMO_SQL, {"n": DEMO_USERS}).fetchall()]
     con.close()
@@ -66,13 +84,25 @@ def create_app(gold_dir: Path | str) -> FastAPI:
             kind = out["error"]["kind"]
             raise HTTPException(503 if kind == "not_ready" else 404, out["error"]["message"])
         rows = out["rows"]
+        advice = decide(gold_dir, [r["product_id"] for r in rows], date.fromisoformat(str(rows[0]["as_of"])[:10]))
+        # Skips go last (INV-17); the sort is stable, so the rest keep the model's order.
+        rows = sorted(rows, key=lambda r: advice[r["product_id"]].label == "Skip")
         return Recommendations(
             user=user,
             as_of=str(rows[0]["as_of"]),
             model_version=rows[0]["model_version"],
             percentage_shown=out["receipt"]["percentage_shown"],
-            picks=[Pick(**{k: r[k] for k in Pick.model_fields}) for r in rows],
+            picks=[Pick(**{k: v for k, v in r.items() if k in Pick.model_fields} | {"rank": position},
+                        decision=advice[r["product_id"]].label,
+                        decision_reason=advice[r["product_id"]].reason) for position, r in enumerate(rows, start=1)],
         )
+
+    @app.get("/products/{product_id}", response_model=ProductPage)
+    def product(product_id: str) -> ProductPage:
+        page = product_page(gold_dir, product_id, _snapshot_date(gold_dir))
+        if page is None:
+            raise HTTPException(404, "Unknown product.")
+        return ProductPage(**page)
 
     return app
 

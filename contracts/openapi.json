@@ -61,6 +61,24 @@
         "title": "Health",
         "type": "object"
       },
+      "MonthlyReviews": {
+        "properties": {
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "reviews"
+        ],
+        "title": "MonthlyReviews",
+        "type": "object"
+      },
       "Pick": {
         "properties": {
           "best_match_pct": {
@@ -87,6 +105,20 @@
           },
           "category": {
             "title": "Category",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "Strong Buy",
+              "Buy",
+              "Wait",
+              "Skip"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "decision_reason": {
+            "title": "Decision Reason",
             "type": "string"
           },
           "price": {
@@ -120,9 +152,155 @@
           "brand",
           "category",
           "price",
-          "best_match_pct"
+          "best_match_pct",
+          "decision",
+          "decision_reason"
         ],
         "title": "Pick",
+        "type": "object"
+      },
+      "ProductPage": {
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "avg_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Rating"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "Strong Buy",
+              "Buy",
+              "Wait",
+              "Skip"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "decision_reason": {
+            "title": "Decision Reason",
+            "type": "string"
+          },
+          "fair_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fair Rating"
+          },
+          "monthly_reviews": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyReviews"
+            },
+            "title": "Monthly Reviews",
+            "type": "array"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_percentile": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Percentile"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "review_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Count"
+          },
+          "verified_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Share"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "brand",
+          "category",
+          "price",
+          "as_of",
+          "decision",
+          "decision_reason",
+          "avg_rating",
+          "fair_rating",
+          "review_count",
+          "verified_share",
+          "price_percentile",
+          "warnings",
+          "monthly_reviews"
+        ],
+        "title": "ProductPage",
         "type": "object"
       },
       "Recommendations": {
@@ -244,6 +422,45 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/products/{product_id}": {
+      "get": {
+        "operationId": "product_products__product_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Product"
       }
     },
     "/recommendations/{user}": {

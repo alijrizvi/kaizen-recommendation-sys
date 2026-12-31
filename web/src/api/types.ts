@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/products/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Product */
+        get: operations["product_products__product_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recommendations/{user}": {
         parameters: {
             query?: never;
@@ -81,6 +98,13 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** MonthlyReviews */
+        MonthlyReviews: {
+            /** Month */
+            month: string;
+            /** Reviews */
+            reviews: number;
+        };
         /** Pick */
         Pick: {
             /** Best Match Pct */
@@ -89,6 +113,13 @@ export interface components {
             brand: string | null;
             /** Category */
             category: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "Strong Buy" | "Buy" | "Wait" | "Skip";
+            /** Decision Reason */
+            decision_reason: string;
             /** Price */
             price: number | null;
             /** Product Id */
@@ -97,6 +128,42 @@ export interface components {
             product_name: string;
             /** Rank */
             rank: number;
+        };
+        /** ProductPage */
+        ProductPage: {
+            /** As Of */
+            as_of: string;
+            /** Avg Rating */
+            avg_rating: number | null;
+            /** Brand */
+            brand: string | null;
+            /** Category */
+            category: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "Strong Buy" | "Buy" | "Wait" | "Skip";
+            /** Decision Reason */
+            decision_reason: string;
+            /** Fair Rating */
+            fair_rating: number | null;
+            /** Monthly Reviews */
+            monthly_reviews: components["schemas"]["MonthlyReviews"][];
+            /** Price */
+            price: number | null;
+            /** Price Percentile */
+            price_percentile: number | null;
+            /** Product Id */
+            product_id: string;
+            /** Product Name */
+            product_name: string;
+            /** Review Count */
+            review_count: number | null;
+            /** Verified Share */
+            verified_share: number | null;
+            /** Warnings */
+            warnings: string[];
         };
         /** Recommendations */
         Recommendations: {
@@ -169,6 +236,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    product_products__product_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

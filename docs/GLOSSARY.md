@@ -6,7 +6,7 @@
 | Term | Meaning |
 |---|---|
 | **Kaizen** | Continuous improvement: small, steady, affordable upgrades. The project's philosophy. |
-| **Buy / Wait / Skip** | The three decisions Kaizen recommends for a user–product pair. |
+| **Strong Buy / Buy / Wait / Skip** | Kaizen's advice on a product, with a reason (SPEC INV-17). It informs the shopper's decision; it doesn't make it. |
 | **Bronze / Silver / Gold** | Raw immutable data · cleaned and conformed data · business-ready star schema. |
 | **Semantic layer** | The one place where metrics, dimensions and joins are defined (`semantic/metrics.yml`). |
 | **Anomaly gate** | The step that flags suspicious listings or reviews before they reach Gold, training or recommendations. |
