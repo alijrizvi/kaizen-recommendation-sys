@@ -51,6 +51,9 @@ jobs:
       - name: Install dependencies (exactly the lockfile)
         run: npm ci
 
+      - name: API types match the contract (stale? run `npm run generate:api`)
+        run: npm run check:api
+
       - name: Lint
         run: npm run lint
 
