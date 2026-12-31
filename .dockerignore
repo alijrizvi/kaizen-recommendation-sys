@@ -12,6 +12,7 @@ evals/candidates.yaml
 evals
 notebooks
 tests
+web
 reports
 **/__pycache__
 **/*.pyc
