@@ -5,6 +5,8 @@ Public interface:
 - ``query_metric(gold_dir, metric, filters, as_of, top_n, order)``: compile the governed
   definition into bound, row-limited SQL on read-only Gold views; returns rows + a receipt
   (SQL, params, definition version, digest) that the Receipt Auditor checks later.
+- ``metric_values(gold_dir, metrics, product_ids, as_of)``: the same definitions for a known
+  set of products (used by the INV-17 decision rule); returns {metric: {product_id: {value, n}}}.
 
 Errors: ``InvalidRequestError`` (unknown metric/filter/value: ask, don't guess) and
 ``ComingSoonError`` (defined, but its data doesn't exist yet: say so, never estimate).
@@ -15,10 +17,10 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from kaizen.semantic._compiler import ComingSoonError, InvalidRequestError, MetricResult, run_metric
+from kaizen.semantic._compiler import ComingSoonError, InvalidRequestError, MetricResult, run_metric, run_metric_values
 from kaizen.semantic._model import load_model
 
-__all__ = ["ComingSoonError", "InvalidRequestError", "MetricResult", "catalog", "query_metric"]
+__all__ = ["ComingSoonError", "InvalidRequestError", "MetricResult", "catalog", "metric_values", "query_metric"]
 
 
 def catalog() -> dict:
@@ -59,3 +61,8 @@ def query_metric(
     model = load_model()
     as_of = as_of or date.fromisoformat(model.default_as_of)
     return run_metric(model, Path(gold_dir), metric, filters, as_of, top_n, order)
+
+
+def metric_values(gold_dir: Path, metrics: tuple[str, ...], product_ids: list[str],
+                  as_of: date) -> dict[str, dict[str, dict]]:
+    return run_metric_values(load_model(), Path(gold_dir), metrics, product_ids, as_of)

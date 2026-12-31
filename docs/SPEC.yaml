@@ -143,6 +143,19 @@ invariants:
     on_violation: fail_ci
     note: "Owner decision 2026-12-24 (strict core, 90% rest). An LLM judge for review faithfulness comes later, validated on human labels."
 
+  - id: INV-17
+    name: decision_policy
+    rule: "Every pick carries one label and its reason, from the first rule that matches: (1) Skip if flagged by the anomaly gate or the fair rating (bayesian_rating) is below the skip cutoff; (2) Wait if first reviewed in the last 90 days (new_launches), or it has too few reviews, or its recent rating fell by the drop cutoff or more (rating_trend), or its reviews fell by the review-drop share or more (momentum); (3) Strong Buy if avg_rating is above the strong cutoff and the last 90 days' average is at least the recent cutoff; (4) otherwise Buy."
+    params:                               # all HYPOTHESIS: starting points to tune with evidence
+      skip_below_fair_rating: 3.5         # stars out of 5
+      min_reviews: 20
+      wait_rating_drop: 0.5               # stars: last 90 days vs the average before
+      wait_review_drop: 0.5               # share: last 90 days vs the 90 days before (0.5 = halved)
+      strong_buy_above_avg_rating: 4.5
+      strong_buy_min_recent_rating: 4.0
+    on_violation: suppress_label
+    note: "Owner decision 2026-12-31. Labels are advice, not a purchase decision, and the app says so. 'Wait' never promises a price drop (no price history, ADR-009). Affordability (INV-01) is not included until the app asks for savings."
+
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."
   - "A change would touch data/01_raw, .env, or any secret."

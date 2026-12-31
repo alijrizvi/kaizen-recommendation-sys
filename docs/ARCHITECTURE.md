@@ -148,7 +148,8 @@ means the same thing everywhere. `docs/GLOSSARY.md` is the human-readable view.
 - **Demand elasticity:** price vs demand proxy by category and season (method depends on
   ADR-003).
 - **Causal inference:** effect of discounts and sale events on demand (product level).
-- **Decision policy:** Buy / Wait / Skip, filtered by SPEC invariants and guardrails.
+- **Decision policy** (`kaizen.decision`, SPEC INV-17): Strong Buy / Buy / Wait / Skip plus a
+  reason, from fixed rules over the semantic layer. Advice only; the shopper decides.
 
 ## 5. Agentic analytics architecture (as built, Phase 4)
 

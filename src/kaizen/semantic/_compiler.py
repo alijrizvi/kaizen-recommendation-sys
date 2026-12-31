@@ -100,6 +100,24 @@ def _clean(value):
     return value
 
 
+def run_metric_values(model: SemanticModel, gold_dir: Path, names: tuple[str, ...], product_ids: list[str],
+                      as_of: date) -> dict[str, dict[str, dict]]:
+    """{metric: {product_id: {"value", "n"}}} for chosen products; rows below min_n are left out."""
+    con = gold_connection(gold_dir, ("dim_product", "fact_review"))
+    out = {}
+    for name in names:
+        _, _, params, metric = compile_metric(model, name, None, as_of)
+        if metric.grain != "product":
+            raise InvalidRequestError(f"'{name}' is not a per-product metric.")
+        body = metric.template_path.read_text().replace(_PLACEHOLDER, "")
+        sql = (f"SELECT product_id, value, n FROM (\n{body}\n) AS m\n"
+               "WHERE n >= $min_n AND product_id IN (SELECT unnest($product_ids))")
+        rows = con.execute(sql, _bound(sql, params | {"product_ids": product_ids})).fetchall()
+        out[name] = {pid: {"value": float(value), "n": int(n)} for pid, value, n in rows}
+    con.close()
+    return out
+
+
 def run_metric(model: SemanticModel, gold_dir: Path, name: str, filters: dict | None, as_of: date,
                top_n: int = 10, order: str = "desc") -> MetricResult:
     query, suppressed_sql, params, metric = compile_metric(model, name, filters, as_of, top_n, order)

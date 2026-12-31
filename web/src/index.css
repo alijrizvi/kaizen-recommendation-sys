@@ -36,3 +36,28 @@ article h2 {
 article p {
   margin: 0;
 }
+
+.advice {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.advice[data-decision='Strong Buy'],
+.advice[data-decision='Buy'] {
+  color: light-dark(#17693a, #7bd89d);
+}
+
+.advice[data-decision='Strong Buy'] {
+  color: light-dark(#ffffff, #0f2417);
+  background: light-dark(#17693a, #7bd89d);
+}
+
+.advice[data-decision='Wait'] {
+  color: light-dark(#855000, #f0bd62);
+}
+
+.advice[data-decision='Skip'] {
+  color: light-dark(#a82323, #ff9d96);
+}

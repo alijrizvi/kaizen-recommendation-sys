@@ -35,6 +35,11 @@ def gold(tmp_path: Path) -> Path:
             rows.append(f"('{_uid(n)}', {rank}, '{pid}', 72.5, 'rf-v1', DATE '2023-01-01')")
     con.execute("CREATE TABLE r AS SELECT * FROM (VALUES " + ",".join(rows) +
                 ") AS t(user_id, rank, product_id, best_match_pct, model_version, as_of)")
+    con.execute("""CREATE TABLE v AS                       -- P1: 40 older + 10 recent five-star reviews; P2: none
+        SELECT 'P1' AS product_id, 5.0 AS rating, true AS is_clean, false AS is_synthetic, true AS verified,
+               TIMESTAMP '2022-12-20' - INTERVAL (CASE WHEN i < 10 THEN 0 ELSE 200 END) DAY AS review_ts
+        FROM range(50) AS t(i)""")
+    con.execute(f"COPY v TO '{gold / 'fact_review.parquet'}' (FORMAT parquet)")
     con.execute(f"COPY p TO '{gold / 'dim_product.parquet'}' (FORMAT parquet)")
     con.execute(f"COPY r TO '{gold / 'fact_recommendation.parquet'}' (FORMAT parquet)")
     return gold
@@ -63,6 +68,12 @@ def test_recommendations_for_a_demo_user(client):
     assert picks[0]["product_name"] == "Quiet Headphones" and picks[0]["best_match_pct"] == 72.5
     assert body["as_of"] == "2023-01-01" and body["model_version"] == "rf-v1"   # every pick dated (INV-04)
     assert "user_id" not in json.dumps(body) and _uid(1) not in json.dumps(body)
+
+
+def test_every_pick_carries_advice_and_a_reason(client):
+    picks = client.get("/recommendations/shopper-1").json()["picks"]
+    assert [(p["decision"], p["decision_reason"]) for p in picks] == [
+        ("Strong Buy", "Highly rated, lately too"), ("Wait", "Too few reviews to judge")]     # INV-17
 
 
 def test_unknown_demo_user_is_404_and_raw_ids_are_refused(client):

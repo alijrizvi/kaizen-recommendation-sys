@@ -12,6 +12,8 @@ const pick: ProductPick = {
   category: 'Headphones & Audio',
   price: 199.99,
   best_match_pct: 72.5,
+  decision: 'Strong Buy',
+  decision_reason: 'Highly rated, lately too',
 }
 
 test('shows the rank, name and brand', () => {
@@ -46,4 +48,11 @@ test('rounds the match % to one decimal', () => {
   render(<PickCard pick={{ ...pick, best_match_pct: 1.2000000000000002 }} asOf="2023-01-01" percentageShown />)
 
   expect(screen.getByText('1.2% match')).toBeInTheDocument()
+})
+
+test('shows the advice with its reason (INV-17)', () => {
+  render(<PickCard pick={pick} asOf="2023-01-01" percentageShown />)
+
+  expect(screen.getByText('Strong Buy')).toBeInTheDocument()
+  expect(screen.getByText('Highly rated, lately too')).toBeInTheDocument()
 })

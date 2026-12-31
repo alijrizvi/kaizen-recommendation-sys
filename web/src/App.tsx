@@ -61,6 +61,7 @@ export default function App() {
       {recs?.picks.map((p) => (
         <PickCard key={p.product_id} pick={p} asOf={recs.as_of} percentageShown={recs.percentage_shown} />
       ))}
+      {recs && <p>Labels are advice based on reviews, not on your budget. The decision is yours.</p>}
       {recs?.percentage_shown && (
         <p>Match % is the estimated chance of buying within 90 days, based on reviews, not actual purchases.</p>
       )}

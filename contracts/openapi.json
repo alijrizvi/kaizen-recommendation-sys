@@ -89,6 +89,20 @@
             "title": "Category",
             "type": "string"
           },
+          "decision": {
+            "enum": [
+              "Strong Buy",
+              "Buy",
+              "Wait",
+              "Skip"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "decision_reason": {
+            "title": "Decision Reason",
+            "type": "string"
+          },
           "price": {
             "anyOf": [
               {
@@ -120,7 +134,9 @@
           "brand",
           "category",
           "price",
-          "best_match_pct"
+          "best_match_pct",
+          "decision",
+          "decision_reason"
         ],
         "title": "Pick",
         "type": "object"

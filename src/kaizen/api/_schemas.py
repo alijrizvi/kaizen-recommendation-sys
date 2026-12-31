@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
+from kaizen.decision import Label
+
 
 class Health(BaseModel):
     status: str
@@ -26,6 +28,8 @@ class Pick(BaseModel):
     category: str
     price: float | None
     best_match_pct: float | None  # only when that run's calibration passed (INV-10)
+    decision: Label               # advice, not a verdict (INV-17)
+    decision_reason: str
 
 
 class Recommendations(BaseModel):

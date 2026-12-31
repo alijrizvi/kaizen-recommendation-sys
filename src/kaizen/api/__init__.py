@@ -10,6 +10,7 @@ never reach the browser, and identity comes from the server (INV-05, ADR-013).
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -17,6 +18,7 @@ from fastapi import FastAPI, HTTPException
 from kaizen import tools
 from kaizen._duck import gold_connection
 from kaizen.api._schemas import DemoUser, DemoUsers, Health, Pick, Recommendations
+from kaizen.decision import decide
 
 __all__ = ["create_app", "openapi_schema"]
 
@@ -66,12 +68,15 @@ def create_app(gold_dir: Path | str) -> FastAPI:
             kind = out["error"]["kind"]
             raise HTTPException(503 if kind == "not_ready" else 404, out["error"]["message"])
         rows = out["rows"]
+        advice = decide(gold_dir, [r["product_id"] for r in rows], date.fromisoformat(str(rows[0]["as_of"])[:10]))
         return Recommendations(
             user=user,
             as_of=str(rows[0]["as_of"]),
             model_version=rows[0]["model_version"],
             percentage_shown=out["receipt"]["percentage_shown"],
-            picks=[Pick(**{k: r[k] for k in Pick.model_fields}) for r in rows],
+            picks=[Pick(**{k: v for k, v in r.items() if k in Pick.model_fields},
+                        decision=advice[r["product_id"]].label,
+                        decision_reason=advice[r["product_id"]].reason) for r in rows],
         )
 
     return app

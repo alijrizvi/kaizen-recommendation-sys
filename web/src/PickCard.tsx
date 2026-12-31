@@ -12,6 +12,12 @@ export default function PickCard({ pick, asOf, percentageShown }: Props) {
   return (
     <article>
       <h2>{`#${pick.rank} ${pick.product_name}`}</h2>
+      <p>
+        <strong className="advice" data-decision={pick.decision}>
+          {pick.decision}
+        </strong>{' '}
+        <span>{pick.decision_reason}</span>
+      </p>
       <p>{`${pick.brand ?? 'Unknown brand'} · ${pick.category}`}</p>
       <p>{price}</p>
       {percentageShown && pick.best_match_pct !== null && <p>{`${pick.best_match_pct.toFixed(1)}% match`}</p>}

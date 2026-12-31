@@ -89,6 +89,13 @@ export interface components {
             brand: string | null;
             /** Category */
             category: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "Strong Buy" | "Buy" | "Wait" | "Skip";
+            /** Decision Reason */
+            decision_reason: string;
             /** Price */
             price: number | null;
             /** Product Id */
