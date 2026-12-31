@@ -1,6 +1,7 @@
 """The Kaizen web API (Phase 6, ADR-015): thin, read-only routes over the tested Python core.
 
     app = create_app(gold_dir)      # uvicorn serves it; tests use FastAPI's TestClient
+    openapi_schema()                # the contract, committed as contracts/openapi.json (6.2)
 
 Routes only translate HTTP <-> the read-only tools (`kaizen.tools`), so the API, the MCP server
 and the agent all read Gold the same way. Demo users are aliases ("shopper-1"…): hashed ids
@@ -17,7 +18,7 @@ from kaizen import tools
 from kaizen._duck import gold_connection
 from kaizen.api._schemas import DemoUser, DemoUsers, Health, Pick, Recommendations
 
-__all__ = ["create_app"]
+__all__ = ["create_app", "openapi_schema"]
 
 DEMO_USERS = 5
 _DEMO_SQL = """
@@ -74,3 +75,8 @@ def create_app(gold_dir: Path | str) -> FastAPI:
         )
 
     return app
+
+
+def openapi_schema() -> dict:
+    """The API contract (6.2), built without touching data: the source for the TypeScript types."""
+    return create_app(Path("unused")).openapi()

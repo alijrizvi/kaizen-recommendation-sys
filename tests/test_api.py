@@ -90,3 +90,19 @@ def test_openapi_schema_types_every_response(client):
     assert {"Pick", "Recommendations", "DemoUsers", "DemoUser", "Health"} <= names
     pick = schema["components"]["schemas"]["Pick"]["properties"]
     assert {"rank", "product_id", "product_name", "brand", "category", "price", "best_match_pct"} <= set(pick)
+
+
+# --- 6.2: the contract file the TypeScript types are generated from ---
+
+def test_committed_openapi_contract_is_fresh():
+    from kaizen.api import openapi_schema
+
+    committed = json.loads((ROOT / "contracts/openapi.json").read_text())
+    assert committed == openapi_schema(), (
+        "contracts/openapi.json is stale: run `uv run python scripts/export_openapi.py`")
+
+
+def test_contract_needs_no_data_to_build(tmp_path):
+    from kaizen.api import openapi_schema
+
+    assert openapi_schema()["info"]["title"] == "Kaizen API"                 # CI has no lake

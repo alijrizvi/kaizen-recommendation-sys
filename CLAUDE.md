@@ -23,7 +23,7 @@ elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Riz
 - Weekly Azure job (lean refresh, ADR-014): `python scripts/weekly_job.py` in the image; run it now from Actions → "Weekly job (run now)".
 - Promotion gate (INV-02): `uv run python scripts/promotion_gate.py --eval reports/recs_eval.json` (exit 3 = champion held, batch quarantined).
 - Alerts + what to do (5.6): `docs/RUNBOOK.md`. Alert email comes from the `ALERT_EMAIL` GitHub secret; fire drill = Weekly job (run now) with `drill` ticked.
-- Web API (Phase 6, ADR-015): `uv run python scripts/serve_api.py` → http://127.0.0.1:8000/docs (read-only; logic in `kaizen.api`).
+- Web API (Phase 6, ADR-015): `uv run python scripts/serve_api.py` → http://127.0.0.1:8000/docs (read-only; logic in `kaizen.api`). After any API change: `uv run python scripts/export_openapi.py` (CI fails if `contracts/openapi.json` is stale).
 - Ask the agent (real API, needs `OPENAI_API_KEY` in env; provider in `config/agent.yaml`): `uv run python scripts/ask.py "question"`
 
 ## Rules
