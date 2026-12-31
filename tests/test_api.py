@@ -39,6 +39,9 @@ def gold(tmp_path: Path) -> Path:
         SELECT 'P1' AS product_id, 5.0 AS rating, true AS is_clean, false AS is_synthetic, true AS verified,
                TIMESTAMP '2022-12-20' - INTERVAL (CASE WHEN i < 10 THEN 0 ELSE 200 END) DAY AS review_ts
         FROM range(50) AS t(i)""")
+    con.execute("CREATE TABLE f AS SELECT 'P3' AS product_id, 'suspicious_low_price' AS reason, 0.1 AS score, "
+                "CAST(NULL AS DATE) AS flagged_on")
+    con.execute(f"COPY f TO '{gold / 'fact_anomaly_flag.parquet'}' (FORMAT parquet)")
     con.execute(f"COPY v TO '{gold / 'fact_review.parquet'}' (FORMAT parquet)")
     con.execute(f"COPY p TO '{gold / 'dim_product.parquet'}' (FORMAT parquet)")
     con.execute(f"COPY r TO '{gold / 'fact_recommendation.parquet'}' (FORMAT parquet)")
@@ -117,3 +120,38 @@ def test_contract_needs_no_data_to_build(tmp_path):
     from kaizen.api import openapi_schema
 
     assert openapi_schema()["info"]["title"] == "Kaizen API"                 # CI has no lake
+
+
+# --- 6.4: the product page ---
+
+def test_product_page_shows_governed_numbers_and_advice(client):
+    body = client.get("/products/P1").json()
+    assert body["product_name"] == "Quiet Headphones" and body["price"] == 199.99
+    assert body["as_of"] == "2023-01-01"                                      # the price is dated (INV-04)
+    assert (body["decision"], body["decision_reason"]) == ("Strong Buy", "Highly rated, lately too")
+    assert body["avg_rating"] == 5.0 and body["review_count"] == 50
+    assert body["verified_share"] == 1.0 and body["warnings"] == []
+
+
+def test_product_page_counts_reviews_for_the_last_12_months_with_gaps_as_zero(client):
+    months = client.get("/products/P1").json()["monthly_reviews"]
+    assert len(months) == 12 and months[0]["month"] == "2022-01" and months[-1]["month"] == "2022-12"
+    counts = {m["month"]: m["reviews"] for m in months}
+    assert counts["2022-12"] == 10 and counts["2022-06"] == 40 - counts["2022-05"] and counts["2022-08"] == 0
+
+
+def test_flagged_product_page_says_skip_and_why(client):
+    body = client.get("/products/P3").json()
+    assert body["decision"] == "Skip" and body["avg_rating"] is None          # flagged: no metrics shown
+    assert any("scam" in w for w in body["warnings"])
+
+
+def test_product_without_enough_reviews_has_no_rating(client):
+    body = client.get("/products/P2").json()
+    assert body["avg_rating"] is None and body["review_count"] is None and body["decision"] == "Wait"
+
+
+def test_unknown_product_is_404_and_unscored_lake_is_503(client, tmp_path):
+    assert client.get("/products/NOPE").status_code == 404
+    assert client.get("/products/bad%20id!").status_code == 404
+    assert TestClient(create_app(tmp_path)).get("/products/P1").status_code == 503

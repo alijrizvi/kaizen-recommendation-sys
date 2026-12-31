@@ -1,4 +1,6 @@
+import Advice from './Advice'
 import type { ProductPick } from './api/client'
+import { productLink } from './route'
 
 type Props = {
   pick: ProductPick
@@ -11,13 +13,10 @@ export default function PickCard({ pick, asOf, percentageShown }: Props) {
 
   return (
     <article>
-      <h2>{`#${pick.rank} ${pick.product_name}`}</h2>
-      <p>
-        <strong className="advice" data-decision={pick.decision}>
-          {pick.decision}
-        </strong>{' '}
-        <span>{pick.decision_reason}</span>
-      </p>
+      <h2>
+        <a href={productLink(pick.product_id)}>{`#${pick.rank} ${pick.product_name}`}</a>
+      </h2>
+      <Advice label={pick.decision} reason={pick.decision_reason} />
       <p>{`${pick.brand ?? 'Unknown brand'} · ${pick.category}`}</p>
       <p>{price}</p>
       {percentageShown && pick.best_match_pct !== null && <p>{`${pick.best_match_pct.toFixed(1)}% match`}</p>}
