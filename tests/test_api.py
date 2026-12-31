@@ -1,0 +1,92 @@
+"""Phase 6.1: the FastAPI backend (ADR-015). Thin, read-only, typed, no raw ids in the browser."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import duckdb
+import pytest
+from fastapi.testclient import TestClient
+
+from kaizen.api import create_app
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _uid(n: int) -> str:
+    return hashlib.sha256(f"user-{n}".encode()).hexdigest()
+
+
+@pytest.fixture
+def gold(tmp_path: Path) -> Path:
+    gold = tmp_path / "gold"
+    gold.mkdir()
+    con = duckdb.connect()
+    con.execute("""CREATE TABLE p AS SELECT * FROM (VALUES
+        ('P1', 'Quiet Headphones', 'Acme', 'Headphones', 199.99, false),
+        ('P2', 'Fast Laptop', 'Bolt', 'Laptops', 999.00, false),
+        ('P3', 'Scam Earbuds', 'Shady', 'Headphones', 9.99, true))
+        AS t(product_id, product_name, brand, category, price, is_flagged)""")
+    rows = []
+    for n in range(1, 8):                                   # 7 shoppers, 3 picks each
+        for rank, pid in enumerate(["P1", "P3", "P2"], start=1):
+            rows.append(f"('{_uid(n)}', {rank}, '{pid}', 72.5, 'rf-v1', DATE '2023-01-01')")
+    con.execute("CREATE TABLE r AS SELECT * FROM (VALUES " + ",".join(rows) +
+                ") AS t(user_id, rank, product_id, best_match_pct, model_version, as_of)")
+    con.execute(f"COPY p TO '{gold / 'dim_product.parquet'}' (FORMAT parquet)")
+    con.execute(f"COPY r TO '{gold / 'fact_recommendation.parquet'}' (FORMAT parquet)")
+    return gold
+
+
+@pytest.fixture
+def client(gold) -> TestClient:
+    return TestClient(create_app(gold))
+
+
+def test_health(client):
+    assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_demo_users_are_aliases_never_hashed_ids(client):
+    users = client.get("/demo-users").json()["users"]
+    assert [u["id"] for u in users] == [f"shopper-{i}" for i in range(1, 6)]   # at most 5, stable order
+    assert all(u["label"].startswith("Shopper ") for u in users)
+    assert "user-" not in json.dumps(users) and not any(len(u["id"]) == 64 for u in users)
+
+
+def test_recommendations_for_a_demo_user(client):
+    body = client.get("/recommendations/shopper-1").json()
+    picks = body["picks"]
+    assert [p["product_id"] for p in picks] == ["P1", "P2"]                  # flagged P3 never served (INV-03)
+    assert picks[0]["product_name"] == "Quiet Headphones" and picks[0]["best_match_pct"] == 72.5
+    assert body["as_of"] == "2023-01-01" and body["model_version"] == "rf-v1"   # every pick dated (INV-04)
+    assert "user_id" not in json.dumps(body) and _uid(1) not in json.dumps(body)
+
+
+def test_unknown_demo_user_is_404_and_raw_ids_are_refused(client):
+    assert client.get("/recommendations/shopper-99").status_code == 404
+    assert client.get(f"/recommendations/{_uid(1)}").status_code == 404      # only aliases are accepted
+
+
+def test_not_scored_yet_is_503(tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    c = TestClient(create_app(empty))
+    assert c.get("/demo-users").status_code == 503
+    assert c.get("/recommendations/shopper-1").status_code == 503
+
+
+def test_api_is_read_only(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    methods = {m for ops in paths.values() for m in ops}
+    assert methods == {"get"}                                                 # no writes (INV-07)
+
+
+def test_openapi_schema_types_every_response(client):
+    schema = client.get("/openapi.json").json()
+    names = set(schema["components"]["schemas"])
+    assert {"Pick", "Recommendations", "DemoUsers", "DemoUser", "Health"} <= names
+    pick = schema["components"]["schemas"]["Pick"]["properties"]
+    assert {"rank", "product_id", "product_name", "brand", "category", "price", "best_match_pct"} <= set(pick)

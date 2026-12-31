@@ -1,0 +1,76 @@
+"""The Kaizen web API (Phase 6, ADR-015): thin, read-only routes over the tested Python core.
+
+    app = create_app(gold_dir)      # uvicorn serves it; tests use FastAPI's TestClient
+
+Routes only translate HTTP <-> the read-only tools (`kaizen.tools`), so the API, the MCP server
+and the agent all read Gold the same way. Demo users are aliases ("shopper-1"…): hashed ids
+never reach the browser, and identity comes from the server (INV-05, ADR-013).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+
+from kaizen import tools
+from kaizen._duck import gold_connection
+from kaizen.api._schemas import DemoUser, DemoUsers, Health, Pick, Recommendations
+
+__all__ = ["create_app"]
+
+DEMO_USERS = 5
+_DEMO_SQL = """
+SELECT DISTINCT r.user_id
+FROM gold.fact_recommendation AS r
+JOIN gold.dim_product AS p USING (product_id)
+WHERE NOT p.is_flagged
+ORDER BY r.user_id
+LIMIT $n
+"""
+
+
+def _demo_ids(gold_dir: Path) -> list[str]:
+    if not (gold_dir / "fact_recommendation.parquet").exists():
+        raise HTTPException(503, "Recommendations haven't been scored yet.")
+    con = gold_connection(gold_dir, ("dim_product", "fact_recommendation"))
+    ids = [row[0] for row in con.execute(_DEMO_SQL, {"n": DEMO_USERS}).fetchall()]
+    con.close()
+    return ids
+
+
+def create_app(gold_dir: Path | str) -> FastAPI:
+    gold_dir = Path(gold_dir)
+    app = FastAPI(title="Kaizen API", version="0.1.0",
+                  description="Read-only API over Kaizen's Gold lake (ADR-015).")
+
+    @app.get("/health", response_model=Health)
+    def health() -> Health:
+        return Health(status="ok")
+
+    @app.get("/demo-users", response_model=DemoUsers)
+    def demo_users() -> DemoUsers:
+        ids = _demo_ids(gold_dir)
+        return DemoUsers(users=[DemoUser(id=f"shopper-{i}", label=f"Shopper {i}")
+                                for i in range(1, len(ids) + 1)])
+
+    @app.get("/recommendations/{user}", response_model=Recommendations)
+    def recommendations(user: str) -> Recommendations:
+        ids = _demo_ids(gold_dir)
+        index = {f"shopper-{i}": uid for i, uid in enumerate(ids, start=1)}
+        if user not in index:
+            raise HTTPException(404, "Unknown demo user.")
+        out = tools.recommend(gold_dir, {"user_id": index[user], "top_n": 5})
+        if not out["ok"]:
+            kind = out["error"]["kind"]
+            raise HTTPException(503 if kind == "not_ready" else 404, out["error"]["message"])
+        rows = out["rows"]
+        return Recommendations(
+            user=user,
+            as_of=str(rows[0]["as_of"]),
+            model_version=rows[0]["model_version"],
+            percentage_shown=out["receipt"]["percentage_shown"],
+            picks=[Pick(**{k: r[k] for k in Pick.model_fields}) for r in rows],
+        )
+
+    return app
