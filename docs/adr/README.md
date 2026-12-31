@@ -18,3 +18,4 @@ One file per decision. Format: **Status · Context · Decision · Why · Trade-o
 | [ADR-012](ADR-012-model-lineup.md) | Model lineup: one job per model, common industry methods only | Accepted (2026-12-19) |
 | [ADR-013](ADR-013-agent-router-composer-receipt-auditor.md) | Agent: one router + composer, checked by a deterministic Receipt Auditor | Accepted (2026-12-22) |
 | [ADR-014](ADR-014-azure-phase5-architecture.md) | Phase 5 on Azure: lean, keyless, scale-to-zero, torn down after the trial | Accepted (2026-12-26), built (2026-12-29) |
+| [ADR-015](ADR-015-phase6-fastapi-react-app.md) | Phase 6 app: FastAPI + React/TypeScript, demo-user picker, hybrid AI key | Accepted (2026-12-30) |
