@@ -21,7 +21,7 @@ class DemoUsers(BaseModel):
 
 
 class Pick(BaseModel):
-    rank: int
+    rank: int                     # position shown: the model's order, with Skips last (INV-17)
     product_id: str
     product_name: str
     brand: str | None

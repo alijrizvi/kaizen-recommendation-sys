@@ -79,6 +79,14 @@ def test_every_pick_carries_advice_and_a_reason(client):
         ("Strong Buy", "Highly rated, lately too"), ("Wait", "Too few reviews to judge")]     # INV-17
 
 
+def test_skips_go_last_and_ranks_follow_the_shown_order(client, gold):
+    path = gold / "fact_review.parquet"
+    low = duckdb.sql(f"SELECT * REPLACE (2.0 AS rating) FROM read_parquet('{path}')").df()     # P1 is now poorly rated
+    duckdb.from_df(low).write_parquet(str(path))
+    picks = client.get("/recommendations/shopper-1").json()["picks"]
+    assert [(p["rank"], p["product_id"], p["decision"]) for p in picks] == [(1, "P2", "Wait"), (2, "P1", "Skip")]
+
+
 def test_unknown_demo_user_is_404_and_raw_ids_are_refused(client):
     assert client.get("/recommendations/shopper-99").status_code == 404
     assert client.get(f"/recommendations/{_uid(1)}").status_code == 404      # only aliases are accepted

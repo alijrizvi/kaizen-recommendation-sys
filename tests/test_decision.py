@@ -25,6 +25,8 @@ PRODUCTS = {
     "few": [(200, 5, 10), (30, 5, 9)],
     "slipping_exactly_half": [(200, 5, 10), (200, 4, 10), (120, 5, 5), (120, 4, 5), (30, 4, 12)],
     "slipping_a_little": [(200, 5, 15), (120, 5, 10), (30, 5, 8), (30, 4, 4)],
+    "recent_4_4": [(200, 5, 32), (200, 4, 8), (30, 5, 4), (30, 4, 6)],
+    "recent_exactly_4_5": [(200, 5, 32), (200, 4, 8), (30, 5, 5), (30, 4, 5)],
     "halved": [(200, 5, 30), (120, 5, 19), (30, 5, 9)],
     "future_reviews": [(200, 5, 30), (120, 5, 10), (30, 5, 12), (-5, 1, 500)],
 }
@@ -58,6 +60,8 @@ def gold(tmp_path_factory):
     ("few", "Wait", "Too few reviews to judge"),
     ("slipping_exactly_half", "Wait", "Ratings are slipping"),      # down 0.5 or more
     ("slipping_a_little", "Strong Buy", "Highly rated, lately too"),
+    ("recent_4_4", "Buy", "Well rated and steady"),                 # great overall, less so lately
+    ("recent_exactly_4_5", "Strong Buy", "Highly rated, lately too"),
     ("halved", "Wait", "Interest is fading"),
     ("future_reviews", "Strong Buy", "Highly rated, lately too"),   # later reviews are never used (INV-06)
 ])
@@ -77,4 +81,4 @@ def test_a_product_without_reviews_is_never_a_buy(gold):
 def test_owner_approved_cutoffs():
     assert invariant_params("INV-17") == {
         "skip_below_fair_rating": 3.5, "min_reviews": 20, "wait_rating_drop": 0.5, "wait_review_drop": 0.5,
-        "strong_buy_above_avg_rating": 4.5, "strong_buy_min_recent_rating": 4.0}
+        "strong_buy_above_avg_rating": 4.5, "strong_buy_min_recent_rating": 4.5}

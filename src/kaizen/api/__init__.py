@@ -85,14 +85,16 @@ def create_app(gold_dir: Path | str) -> FastAPI:
             raise HTTPException(503 if kind == "not_ready" else 404, out["error"]["message"])
         rows = out["rows"]
         advice = decide(gold_dir, [r["product_id"] for r in rows], date.fromisoformat(str(rows[0]["as_of"])[:10]))
+        # Skips go last (INV-17); the sort is stable, so the rest keep the model's order.
+        rows = sorted(rows, key=lambda r: advice[r["product_id"]].label == "Skip")
         return Recommendations(
             user=user,
             as_of=str(rows[0]["as_of"]),
             model_version=rows[0]["model_version"],
             percentage_shown=out["receipt"]["percentage_shown"],
-            picks=[Pick(**{k: v for k, v in r.items() if k in Pick.model_fields},
+            picks=[Pick(**{k: v for k, v in r.items() if k in Pick.model_fields} | {"rank": position},
                         decision=advice[r["product_id"]].label,
-                        decision_reason=advice[r["product_id"]].reason) for r in rows],
+                        decision_reason=advice[r["product_id"]].reason) for position, r in enumerate(rows, start=1)],
         )
 
     @app.get("/products/{product_id}", response_model=ProductPage)
