@@ -1,120 +1,91 @@
-# ML Project Template for Data Scientists
+# Kaizen
 
-A clean, production-minded starting point for any machine learning project. Fork
-it, rename the package, and you have the structure most MLOps-mature teams have
-converged on, already wired up with `uv`, tests, and CI.
+**A tech-buying copilot that tells you what to buy, when to buy it, and when not to.**
 
-This is the companion template to **Part 1** of the
-[MLOps for Data Scientists](https://futureproofds.com/resources/mlops-for-data-scientists?utm_source=github&utm_medium=readme&utm_campaign=andres_vourakis_github&utm_content=mlops_project_structure)
-course. The course explains *why* the structure looks like this; this repo is
-the structure itself, ready to build on.
+Kaizen (改善, "continuous improvement") ranks products for a shopper, labels each one
+**Strong Buy, Buy, Wait or Skip** with a reason, warns about suspicious listings, and answers
+questions in plain English with every number checked against the data.
 
----
+![Home page with ranked picks and their labels](docs/images/home.png)
 
-## Why this exists
+| Product page | Ask page |
+|---|---|
+| ![Product page with ratings and a reviews chart](docs/images/product.png) | ![Ask page with an answer and its source](docs/images/ask.png) |
 
-Most models never reach production. Not because the modeling was bad, but
-because the code around the model was never built to leave a laptop. This
-template fixes that on day one: your logic lives in an installable package, your
-notebooks stay for exploration, and your scripts are thin entry points that
-production can actually call.
+*Screenshots use the built-in demo: made-up products and a stand-in for the AI.*
 
-The ML code is intentionally left as **stubs**. This is a template, not a demo,
-so you drop in your own project.
+## Try it in two minutes
 
-## How to use it
-
-1. Click **Use this template** (or fork it) to start your own project.
-2. Rename the project with two search-and-replaces across the whole repo. The
-   name appears in the scripts, the tests, and `pyproject.toml`, so replacing
-   it by hand file-by-file is how you end up with a `ModuleNotFoundError`:
-   - `my_ml_project` → `churn_model` (your name, snake_case)
-   - `my-ml-project` → `churn-model` (the hyphenated form, in `pyproject.toml`)
-
-   Then rename the folder `src/my_ml_project/` to match.
-3. Implement the stubs in `src/<your_package>/` (`data.py`, `features.py`,
-   `train.py`, `predict.py`). Each has a `TODO` marking what goes there.
-4. Build from there.
-
-**Prefer the command line?**
+No data, API key or cost. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node 24.15+.
 
 ```bash
-# With the GitHub CLI (creates a fresh repo from the template):
-gh repo create my-project --template Future-Proof-DS/mlops-project-structure-for-data-scientists --clone
-
-# Or plain git (copy the files, start your own history):
-git clone https://github.com/Future-Proof-DS/mlops-project-structure-for-data-scientists.git my-project
-cd my-project && rm -rf .git && git init
+uv sync
+cd web && npm ci && npm run build && cd ..
+uv run python scripts/demo_site.py      # then open http://127.0.0.1:8100
 ```
 
-### The tooling (works before you write any code)
+## How it works
 
-This project uses [uv](https://docs.astral.sh/uv/). With `uv run`, you don't
-create or activate a virtual environment yourself: uv reads `pyproject.toml`,
-builds an isolated environment, installs dependencies, and caches it.
+```
+Amazon Reviews '23 ─▶ Bronze ─▶ Silver ─▶ anomaly gate ─▶ Gold ─┬─▶ recommender (weekly batch)
+                                                                ├─▶ semantic layer (one definition per metric)
+                                                                └─▶ review search index
+                                                                          │
+              React web app ◀── FastAPI ◀── label rules + AI agent + Receipt Auditor
+```
+
+- **Recommender:** item-based nearest neighbours pick candidates, and a calibrated random forest ranks them.
+- **Anomaly gate:** rules and an Isolation Forest flag suspicious listings, which never reach the picks.
+- **Labels:** fixed, readable rules over governed metrics. They're advice; the shopper decides.
+- **AI agent:** the language model picks tools and writes. SQL and Python compute every number, and the
+  **Receipt Auditor** blocks any answer whose numbers don't match the evidence.
+- **Cloud:** a weekly Azure job refreshes the data. A new model that gets worse by more than 10% is held back.
+
+## Results
+
+| What | Result | Measured on |
+|---|---|---|
+| Ranking quality (NDCG@5), nearest-neighbour model | **+12.9%** vs recommending the most popular (target: 10%) | Real reviews, 2026-12-20 run |
+| Numbers in AI answers backed by data | **30 of 30** questions | Recorded golden questions, real models |
+| AI chose the right tool | 24 of 25 | Same recordings |
+| Fake-listing detection | Caught 100%, with 2.1% false alarms | Synthetic attacks, 5 seeds |
+| Cost per AI question | $0.005 on average | Same recordings |
+
+**Read these with care.** The data has reviews, not purchases, so a review stands in for a purchase.
+Detection was measured on attacks we made up. The ranking figure is for the
+nearest-neighbour step; each pipeline run reports the final random-forest ranker separately. There is no price history, so "Wait" never promises
+a lower price. The web app has run on demo data only and isn't hosted publicly yet
+([ADR-016](docs/adr/ADR-016-web-hosting.md)).
+
+## Built with
+
+Python · DuckDB · scikit-learn · statsmodels · LanceDB · MCP · FastAPI · React · TypeScript · Vite ·
+Azure (Bicep, Container Apps, ADLS) · GitHub Actions
+
+## Work on it
 
 ```bash
-uv sync                # set up the environment (includes pytest + ruff)
-uv run pytest          # runs the example test (green out of the box)
-uv run ruff check .    # lints the project
+uv run pytest && uv run ruff check .                  # Python tests and lint
+cd web && npm test && npm run lint && npm run e2e     # web, browser and accessibility tests
 ```
 
-Once you've implemented the stubs, the scripts run end to end:
+To use real data: download it with `scripts/download_amazon.py` (streams several GB), run
+`scripts/run_pipeline.py`, then `scripts/score_recommendations.py`. Each file's header shows its options.
+Real AI answers also need `OPENAI_API_KEY` in your environment.
 
-```bash
-uv run scripts/train.py       # trains your model, saves models/model.pkl
-uv run scripts/evaluate.py    # scores it
-```
+| Folder | What's inside |
+|---|---|
+| `src/kaizen/` | All the logic, one package per job |
+| `web/` | The React app |
+| `scripts/` | Thin commands that call `src/` |
+| `semantic/` | The only place metrics are defined |
+| `evals/` | Golden questions and recorded answers |
+| `infra/` | Azure as code |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md) · [product requirements](docs/PRD.md) · [decisions](docs/adr/README.md) · [business rules](docs/SPEC.yaml) · [runbook](docs/RUNBOOK.md) |
 
-To explore in the notebook, install the notebook group and launch Jupyter:
+## Credits
 
-```bash
-uv sync --group notebook
-uv run jupyter lab            # opens notebooks/01_exploration.ipynb
-```
-
-> **No uv?** Install it in one line:
-> `curl -LsSf https://astral.sh/uv/install.sh | sh`
-> ([other platforms](https://docs.astral.sh/uv/getting-started/installation/)).
-
-## What goes where
-
-```
-.
-├── src/my_ml_project/      # YOUR CODE. Installable package, imported everywhere.
-│   ├── data.py          #   loading + cleaning
-│   ├── features.py      #   feature engineering (plain, testable functions)
-│   ├── train.py         #   training logic
-│   └── predict.py       #   inference logic
-├── scripts/             # Thin entry points. Production runs these, not notebooks.
-│   ├── train.py         #   parses args, calls src/, saves the model
-│   └── evaluate.py
-├── notebooks/           # Your workshop. Notebooks import FROM src/, never the reverse.
-│   └── 01_exploration.ipynb
-├── tests/               # Because your logic is functions, it's testable.
-├── config/              # Config and hyperparameters, out of the code.
-├── data/                # Raw data is immutable; everything downstream transforms it.
-│   ├── 01_raw/          #   untouched source data
-│   ├── 02_interim/      #   partially cleaned
-│   ├── 03_processed/    #   model-ready
-│   └── 04_predictions/  #   model outputs
-├── models/              # Saved model artifacts.
-├── Dockerfile           # Containerize the project.
-├── docker-compose.yml   # Local orchestration.
-├── .github/workflows/   # CI/CD pipeline.
-├── pyproject.toml       # Dependencies + project metadata.
-└── uv.lock              # Exact, reproducible dependency versions.
-```
-
-## The conventions that matter
-
-- **`src/` layout.** Your package must be *installed* to import it, which
-  surfaces the import bugs that would otherwise only appear in deployment.
-- **Notebooks import from `src/`, not the other way around.** When you write
-  production logic inside a notebook, that's the signal to extract it.
-- **Scripts stay thin.** They parse arguments and call into `src/`. The real,
-  testable logic never lives in the script.
-- **`data/01_raw/` is immutable.** You never edit it. Every other data folder is
-  a reproducible transformation of it.
-- **Dependencies are locked** (`uv.lock`), so the project builds the same on your
-  machine, in CI, and in a container.
+Built by Ali Rizvi with Claude Code. Data: [Amazon Reviews '23](https://amazon-reviews-2023.github.io)
+(McAuley Lab, UC San Diego). Started from Andres Vourakis's
+[MLOps project template](https://github.com/Future-Proof-DS/mlops-project-structure-for-data-scientists).
+[MIT License](LICENSE). Informational only, not financial advice.
