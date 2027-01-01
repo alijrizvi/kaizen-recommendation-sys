@@ -3,6 +3,7 @@
     app = create_app(gold_dir)      # uvicorn serves it; tests use FastAPI's TestClient
     openapi_schema()                # the contract, committed as contracts/openapi.json (6.2)
 
+Everything is read-only except the spend ledger behind POST /ask (`_ask`, `_budget`, INV-18).
 Routes only translate HTTP <-> the read-only tools (`kaizen.tools`), so the API, the MCP server
 and the agent all read Gold the same way. Demo users are aliases ("shopper-1"…): hashed ids
 never reach the browser, and identity comes from the server (INV-05, ADR-013).
@@ -17,6 +18,8 @@ from fastapi import FastAPI, HTTPException
 
 from kaizen import tools
 from kaizen._duck import gold_connection
+from kaizen.agent import ask
+from kaizen.api._ask import add_ask_routes
 from kaizen.api._schemas import DemoUser, DemoUsers, Health, Pick, ProductPage, Recommendations
 from kaizen.decision import decide
 from kaizen.product import product_page
@@ -58,7 +61,15 @@ def _demo_ids(gold_dir: Path) -> list[str]:
     return ids
 
 
-def create_app(gold_dir: Path | str) -> FastAPI:
+def _resolve(gold_dir: Path, alias: str) -> str:
+    """A demo alias ("shopper-1") to its hashed id; anything else is a 404."""
+    index = {f"shopper-{i}": uid for i, uid in enumerate(_demo_ids(gold_dir), start=1)}
+    if alias not in index:
+        raise HTTPException(404, "Unknown demo user.")
+    return index[alias]
+
+
+def create_app(gold_dir: Path | str, *, ask_fn=ask, budget_path: Path | str = Path("logs/ask_budget.sqlite")) -> FastAPI:
     gold_dir = Path(gold_dir)
     app = FastAPI(title="Kaizen API", version="0.1.0",
                   description="Read-only API over Kaizen's Gold lake (ADR-015).")
@@ -75,11 +86,7 @@ def create_app(gold_dir: Path | str) -> FastAPI:
 
     @app.get("/recommendations/{user}", response_model=Recommendations)
     def recommendations(user: str) -> Recommendations:
-        ids = _demo_ids(gold_dir)
-        index = {f"shopper-{i}": uid for i, uid in enumerate(ids, start=1)}
-        if user not in index:
-            raise HTTPException(404, "Unknown demo user.")
-        out = tools.recommend(gold_dir, {"user_id": index[user], "top_n": 5})
+        out = tools.recommend(gold_dir, {"user_id": _resolve(gold_dir, user), "top_n": 5})
         if not out["ok"]:
             kind = out["error"]["kind"]
             raise HTTPException(503 if kind == "not_ready" else 404, out["error"]["message"])
@@ -103,6 +110,8 @@ def create_app(gold_dir: Path | str) -> FastAPI:
         if page is None:
             raise HTTPException(404, "Unknown product.")
         return ProductPage(**page)
+
+    add_ask_routes(app, gold_dir, ask_fn, Path(budget_path), lambda alias: _resolve(gold_dir, alias))
 
     return app
 

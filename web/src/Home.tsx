@@ -4,9 +4,10 @@ import { getDemoUsers, getRecommendations } from './api/client'
 import type { DemoUser, Recommendations } from './api/client'
 import PickCard from './PickCard'
 
-export default function Home() {
+type Props = { user: string; onUserChange: (id: string) => void }
+
+export default function Home({ user, onUserChange }: Props) {
   const [users, setUsers] = useState<DemoUser[]>([])
-  const [user, setUser] = useState('')
   const [recs, setRecs] = useState<Recommendations | null>(null)
   const [error, setError] = useState('')
 
@@ -15,10 +16,10 @@ export default function Home() {
     getDemoUsers()
       .then((list) => {
         setUsers(list)
-        setUser(list[0]?.id ?? '')
+        onUserChange(list[0]?.id ?? '')
       })
       .catch((e: Error) => setError(e.message))
-  }, [])
+  }, [onUserChange])
 
   // Runs again every time `user` changes.
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function Home() {
   function chooseUser(id: string) {
     setError('')
     setRecs(null)
-    setUser(id)
+    onUserChange(id)
   }
 
   return (

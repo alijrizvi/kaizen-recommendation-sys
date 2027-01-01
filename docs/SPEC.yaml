@@ -156,6 +156,16 @@ invariants:
     on_violation: suppress_label
     note: "Owner decision 2026-12-31. Labels are advice, not a purchase decision, and the app says so. 'Wait' never promises a price drop (no price history, ADR-009). Affordability (INV-01) is not included until the app asks for savings."
 
+  - id: INV-18
+    name: ask_spend_caps
+    rule: "The app may spend the owner's API credits on visitors' questions only within a per-visitor allowance and a daily total for all visitors. A question starts only if its reserve fits both; otherwise the visitor uses their own key. A visitor's key is used for that request only and is never stored, logged or returned."
+    params:
+      free_usd_per_visitor: 0.10        # owner decision 2026-12-31
+      free_usd_per_day: 0.40            # owner decision 2026-12-31; all visitors together, UTC day
+      reserve_usd_per_question: 0.02    # above the costliest recorded question ($0.015; mean $0.005, 30 evals)
+    on_violation: require_visitor_key
+    note: "The real cost replaces the reserve when the answer arrives; a failed question keeps it, because tokens may already be paid for. A visitor is a browser session, so clearing cookies gives a new allowance: the daily cap is the real limit. Also keep the monthly spend limit on the provider account (ADR-005)."
+
 stop_conditions:   # when a coding agent must stop and ask the owner instead of guessing
   - "A schema, metric definition or business rule is missing or ambiguous."
   - "A change would touch data/01_raw, .env, or any secret."

@@ -7,6 +7,8 @@ export type ProductPick = Schemas['Pick'] // "Pick" alone is already a built-in 
 export type Recommendations = Schemas['Recommendations']
 export type ProductPage = Schemas['ProductPage']
 export type MonthlyReviews = Schemas['MonthlyReviews']
+export type Allowance = Schemas['Allowance']
+export type AskAnswer = Schemas['AskAnswer']
 
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(`/api${path}`)
@@ -24,4 +26,24 @@ export function getRecommendations(user: string): Promise<Recommendations> {
 
 export function getProduct(productId: string): Promise<ProductPage> {
   return get(`/products/${encodeURIComponent(productId)}`)
+}
+
+export function getAllowance(): Promise<Allowance> {
+  return get('/ask/allowance')
+}
+
+/** The visitor's key travels in a header for this one request; it is never saved in the browser. */
+export async function askKaizen(question: string, user: string | null, key: string): Promise<AskAnswer> {
+  const response = await fetch('/api/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(key && { 'X-Visitor-Key': key }) },
+    body: JSON.stringify({ question, user }),
+  })
+  const body: unknown = await response.json().catch(() => null)
+  if (!response.ok) {
+    // The API explains itself in `detail`; anything else gets a general message.
+    const detail = (body as { detail?: unknown } | null)?.detail
+    throw new Error(typeof detail === 'string' ? detail : 'That question could not be answered. Please try again.')
+  }
+  return body as AskAnswer
 }

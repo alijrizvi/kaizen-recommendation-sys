@@ -21,10 +21,10 @@ from kaizen._pii import mask_pii
 from kaizen.agent._auditor import AuditResult, audit
 from kaizen.agent._trace import Tracer, failures_to_golden, feedback_report, record_feedback, write_trace
 from kaizen.agent._grounding import GroundingResult, check_citations, strip_citations
-from kaizen.agent._llm import LLM, make_llm
+from kaizen.agent._llm import LLM, LLMError, ScriptedLLM, make_llm
 from kaizen.agent._menu import as_json, for_llm, run_tool, tool_specs
 
-__all__ = ["COMPOSER_SYSTEM", "AgentResult", "ask", "failures_to_golden", "feedback_report", "mask_pii",
+__all__ = ["COMPOSER_SYSTEM", "AgentResult", "LLMError", "ScriptedLLM", "ask", "failures_to_golden", "feedback_report", "mask_pii",
            "record_feedback"]
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -87,10 +87,11 @@ def _fallback(evidence: list[dict], rows: int) -> str:
 
 
 def ask(question: str, gold_dir: Path, *, router: LLM | None = None, composer: LLM | None = None,
-        user_id: str | None = None, retriever=None, run=None, trace_dir: Path | None = None) -> AgentResult:
+        user_id: str | None = None, retriever=None, run=None, trace_dir: Path | None = None,
+        api_key: str | None = None) -> AgentResult:
     cfg = _load_config()
-    router = router or make_llm(cfg["provider"], cfg["router"]["model"])
-    composer = composer or make_llm(cfg["provider"], cfg["composer"]["model"])
+    router = router or make_llm(cfg["provider"], cfg["router"]["model"], api_key)
+    composer = composer or make_llm(cfg["provider"], cfg["composer"]["model"], api_key)
     if retriever is None:
         from kaizen.rag import default_retriever
 

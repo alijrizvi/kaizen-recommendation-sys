@@ -44,11 +44,15 @@ class LLMError(RuntimeError):
     """A provider call failed. The message never includes the provider's own text,
     which can echo parts of the API key (seen in a real 401, 2026-12-22)."""
 
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
+
 
 def safe_error(provider: str, exc: Exception) -> LLMError:
     status = getattr(exc, "status_code", None)
     hint = " Check that the key is valid for this provider." if status in (401, 403) else ""
-    return LLMError(f"{provider} API call failed ({type(exc).__name__}, status {status}).{hint}")
+    return LLMError(f"{provider} API call failed ({type(exc).__name__}, status {status}).{hint}", status)
 
 
 def _require_key(var: str) -> None:
@@ -107,12 +111,13 @@ def openai_item(item) -> dict | None:
 
 
 class OpenAILLM:
-    def __init__(self, model: str):
-        _require_key("OPENAI_API_KEY")
+    def __init__(self, model: str, api_key: str | None = None):
+        if api_key is None:
+            _require_key("OPENAI_API_KEY")
         import openai
 
         self.model = model
-        self._client = openai.OpenAI()
+        self._client = openai.OpenAI(api_key=api_key, timeout=60)
 
     def complete(self, *, system, messages, max_tokens, tools=None, context=None) -> LLMReply:
         kwargs: dict[str, Any] = {"model": self.model, "instructions": system,
@@ -159,12 +164,13 @@ def to_anthropic_messages(messages: list[dict]) -> list[dict]:
 
 
 class AnthropicLLM:
-    def __init__(self, model: str):
-        _require_key("ANTHROPIC_API_KEY")
+    def __init__(self, model: str, api_key: str | None = None):
+        if api_key is None:
+            _require_key("ANTHROPIC_API_KEY")
         import anthropic
 
         self.model = model
-        self._client = anthropic.Anthropic()
+        self._client = anthropic.Anthropic(api_key=api_key, timeout=60)
 
     def complete(self, *, system, messages, max_tokens, tools=None, context=None) -> LLMReply:
         kwargs: dict[str, Any] = {"model": self.model, "system": system,
@@ -184,7 +190,8 @@ class AnthropicLLM:
 _PROVIDERS = {"openai": OpenAILLM, "anthropic": AnthropicLLM}
 
 
-def make_llm(provider: str, model: str) -> LLM:
+def make_llm(provider: str, model: str, api_key: str | None = None) -> LLM:
+    """``api_key`` is a visitor's own key for one request; None means the owner's key from the environment."""
     if provider not in _PROVIDERS:
         raise ValueError(f"Unknown provider {provider!r}; choose one of {sorted(_PROVIDERS)}.")
-    return _PROVIDERS[provider](model)
+    return _PROVIDERS[provider](model, api_key)

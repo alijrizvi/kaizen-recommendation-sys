@@ -1,6 +1,88 @@
 {
   "components": {
     "schemas": {
+      "Allowance": {
+        "properties": {
+          "free_available": {
+            "title": "Free Available",
+            "type": "boolean"
+          },
+          "free_used": {
+            "title": "Free Used",
+            "type": "number"
+          }
+        },
+        "required": [
+          "free_available",
+          "free_used"
+        ],
+        "title": "Allowance",
+        "type": "object"
+      },
+      "AskAnswer": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "blocked": {
+            "title": "Blocked",
+            "type": "boolean"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "free_used": {
+            "title": "Free Used",
+            "type": "number"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer",
+          "blocked",
+          "sources",
+          "cost_usd",
+          "free_used"
+        ],
+        "title": "AskAnswer",
+        "type": "object"
+      },
+      "AskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Question",
+            "type": "string"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AskRequest",
+        "type": "object"
+      },
       "DemoUser": {
         "properties": {
           "id": {
@@ -388,6 +470,80 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/ask": {
+      "post": {
+        "operationId": "ask_kaizen_ask_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-visitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Visitor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Kaizen"
+      }
+    },
+    "/ask/allowance": {
+      "get": {
+        "operationId": "allowance_ask_allowance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Allowance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Allowance"
+      }
+    },
     "/demo-users": {
       "get": {
         "operationId": "demo_users_demo_users_get",
