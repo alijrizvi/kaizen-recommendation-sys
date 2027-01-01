@@ -24,3 +24,7 @@
      search models are not measured yet and may not fit in 512 MB.
 - **Checked 2026-12-31:** azure.microsoft.com (free account, free services), render.com/docs,
   huggingface.co/docs/hub/spaces-overview. Re-check before launch.
+- **Amendment (owner, 2026-12-31): a permanent public demo on GitHub Pages.** `npm run build:demo` builds
+  the web app with the made-up demo's API answers saved as files, and `.github/workflows/pages.yml`
+  publishes it. It has no server, real data, AI calls or key field, so it costs nothing and can't spend
+  credits. The launch checklist above still applies to the full app.

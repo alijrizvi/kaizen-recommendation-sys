@@ -6,17 +6,19 @@ Kaizen (改善, "continuous improvement") ranks products for a shopper, labels e
 **Strong Buy, Buy, Wait or Skip** with a reason, warns about suspicious listings, and answers
 questions in plain English with every number checked against the data.
 
+### [▶ Try the live demo](https://alijrizvi.github.io/kaizen-recommendation-sys/)
+
 ![Home page with ranked picks and their labels](docs/images/home.png)
 
 | Product page | Ask page |
 |---|---|
 | ![Product page with ratings and a reviews chart](docs/images/product.png) | ![Ask page with an answer and its source](docs/images/ask.png) |
 
-*Screenshots use the built-in demo: made-up products and a stand-in for the AI.*
+*The live demo and screenshots use made-up products and prepared AI answers, so they're free to explore.*
 
-## Try it in two minutes
+## Run it yourself in two minutes
 
-No data, API key or cost. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node 24.15+.
+The same demo with its real API, label rules and answer checker running. No data, API key or cost. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node 24.15+.
 
 ```bash
 uv sync
@@ -54,8 +56,13 @@ Amazon Reviews '23 ─▶ Bronze ─▶ Silver ─▶ anomaly gate ─▶ Gold �
 **Read these with care.** The data has reviews, not purchases, so a review stands in for a purchase.
 Detection was measured on attacks we made up. The ranking figure is for the
 nearest-neighbour step; each pipeline run reports the final random-forest ranker separately. There is no price history, so "Wait" never promises
-a lower price. The web app has run on demo data only and isn't hosted publicly yet
-([ADR-016](docs/adr/ADR-016-web-hosting.md)).
+a lower price.
+
+## Status
+
+The pipeline, models, AI agent, Azure job and web app are built and tested. The web app has run on demo
+data only: a public version with real picks and live AI is planned, with its launch checklist in
+[ADR-016](docs/adr/ADR-016-web-hosting.md).
 
 ## Built with
 

@@ -2,6 +2,7 @@
 
     write_demo_gold(folder)                 # a tiny Gold lake, shaped to show every label
     create_demo_site(folder, web_dir)       # the real site, API, rules and auditor on top of it
+    export_demo(out_dir)                    # its answers as JSON files, for the public static demo (ADR-016)
 
 No data, API key or cost. The browser tests run on it, and so can anyone who clones the repo.
 Every product is named "(demo)" and every answer starts with "[Demo answer]".
@@ -10,7 +11,9 @@ Every product is named "(demo)" and every answer starts with "[Demo answer]".
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import tempfile
 from pathlib import Path
 
 import duckdb
@@ -18,9 +21,9 @@ from fastapi import FastAPI
 
 from kaizen.agent import ScriptedLLM, ask
 from kaizen.agent._llm import LLMReply, ToolCall
-from kaizen.api import create_site
+from kaizen.api import create_app, create_site
 
-__all__ = ["create_demo_site", "write_demo_gold"]
+__all__ = ["create_demo_site", "export_demo", "write_demo_gold"]
 
 AS_OF = "2023-01-01"
 # id, name, brand, category, price, flagged, [(days before AS_OF, stars, how many reviews)]
@@ -96,3 +99,47 @@ def _demo_ask(question: str, gold_dir: Path, **kwargs):
 def create_demo_site(folder: Path, web_dir: Path) -> FastAPI:
     os.environ["OPENAI_API_KEY"] = "demo-no-real-key"             # switches the free questions on; never sent anywhere
     return create_site(write_demo_gold(folder), web_dir, ask_fn=_demo_ask, budget_path=Path(folder) / "budget.sqlite")
+
+
+# The example buttons on the Ask page (web/src/Ask.tsx); a browser test clicks every one.
+EXAMPLE_QUESTIONS = ("What should I buy?", "Which laptops have the best ratings?",
+                     "Which headphones are getting more popular?")
+
+
+def export_demo(out_dir: Path | str) -> None:
+    """Save the demo API's real responses as files, so the web app runs with no server.
+
+    Pages are saved under their API path plus ".json"; answers go to ask.json as {shopper: {question: answer}}.
+    """
+    from fastapi.testclient import TestClient
+
+    out_dir = Path(out_dir)
+
+    def save(path: str, body: dict) -> None:
+        file = out_dir / f"{path}.json"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(body, indent=1))
+
+    def fetch(client: TestClient, path: str) -> dict:
+        response = client.get(f"/{path}")
+        response.raise_for_status()
+        save(path, response.json())
+        return response.json()
+
+    with tempfile.TemporaryDirectory() as folder:
+        gold = write_demo_gold(Path(folder))
+        os.environ["OPENAI_API_KEY"] = "demo-no-real-key"
+        app = create_app(gold, ask_fn=_demo_ask, budget_path=gold / "budget.sqlite")
+        client = TestClient(app)
+        shoppers = [u["id"] for u in fetch(client, "demo-users")["users"]]
+        for shopper in shoppers:
+            fetch(client, f"recommendations/{shopper}")
+        for product in _PRODUCTS:
+            fetch(client, f"products/{product[0]}")
+        answers: dict[str, dict] = {}
+        for shopper in shoppers:
+            for question in EXAMPLE_QUESTIONS:
+                response = TestClient(app).post("/ask", json={"question": question, "user": shopper})
+                response.raise_for_status()
+                answers.setdefault(shopper, {})[question] = response.json()
+        save("ask", answers)

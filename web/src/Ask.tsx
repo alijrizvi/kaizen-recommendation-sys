@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { askKaizen, getAllowance } from './api/client'
+import { askKaizen, getAllowance, IS_DEMO } from './api/client'
 import type { Allowance, AskAnswer } from './api/client'
 
 const EXAMPLES = [
@@ -30,7 +30,7 @@ export default function Ask({ user }: { user: string }) {
   }
 
   useEffect(() => {
-    void refreshAllowance()
+    if (!IS_DEMO) void refreshAllowance()
   }, [])
 
   async function submit(event: FormEvent) {
@@ -45,7 +45,7 @@ export default function Ask({ user }: { user: string }) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
     }
     setBusy(false)
-    void refreshAllowance()
+    if (!IS_DEMO) void refreshAllowance()
   }
 
   return (
@@ -70,19 +70,23 @@ export default function Ask({ user }: { user: string }) {
               </button>
             ))}
           </div>
-          <label htmlFor="key">Your OpenAI key (optional)</label>
-          <input
-            id="key"
-            type="password"
-            autoComplete="off"
-            spellCheck={false}
-            aria-describedby="key-help"
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-          />
-          <p id="key-help" className="muted">
-            With a key, you pay OpenAI for your own questions. Kaizen uses it only to answer you and never saves it.
-          </p>
+          {!IS_DEMO && (
+            <>
+              <label htmlFor="key">Your OpenAI key (optional)</label>
+              <input
+                id="key"
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                aria-describedby="key-help"
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+              />
+              <p id="key-help" className="muted">
+                With a key, you pay OpenAI for your own questions. Kaizen uses it only to answer you and never saves it.
+              </p>
+            </>
+          )}
           <div className="ask-row">
             <button type="submit" className="primary" disabled={busy}>
               {busy ? 'Asking…' : 'Ask'}
@@ -107,8 +111,10 @@ export default function Ask({ user }: { user: string }) {
         )}
       </div>
       <p className="muted">
-        Questions are sent to OpenAI to be answered, so leave out personal details. Kaizen doesn't save them. Answers are
-        advice, not a verdict.
+        {IS_DEMO
+          ? 'This online demo has prepared answers to the example questions. No AI is called and nothing you type is sent.'
+          : "Questions are sent to OpenAI to be answered, so leave out personal details. Kaizen doesn't save them."}{' '}
+        Answers are advice, not a verdict.
       </p>
     </div>
   )
