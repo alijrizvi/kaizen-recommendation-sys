@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
-    "e2e": "npm run build && playwright test",
+    "build:demo": "tsc --noEmit && vite build --mode demo --base /kaizen-recommendation-sys/ --outDir dist-demo && cd .. && uv run python scripts/export_demo.py web/dist-demo/demo",
+    "e2e": "npm run build && npm run build:demo && playwright test",
     "generate:api": "openapi-typescript ../contracts/openapi.json -o src/api/types.ts",
     "check:api": "npm run generate:api -- --check"
   },

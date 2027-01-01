@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { IS_DEMO } from './api/client'
 import Ask from './Ask'
 import GeoArt from './GeoArt'
 import Home from './Home'
@@ -32,6 +33,11 @@ export default function App() {
         </div>
         <GeoArt seed="kaizen-5" columns={4} rows={1} />
       </header>
+      {IS_DEMO && (
+        <p className="demo-note">
+          Demo with made-up products. <a href="https://github.com/alijrizvi/kaizen-recommendation-sys">See the code on GitHub</a>
+        </p>
+      )}
       <nav>
         <a href="#/" aria-current={route.page === 'home' ? 'page' : undefined}>
           Picks

@@ -26,6 +26,7 @@ elasticity and causal inference, plus an agentic analytics layer. Owner: Ali Riz
 - Web API (Phase 6, ADR-015): `uv run python scripts/serve_api.py` → http://127.0.0.1:8000/docs (read-only; logic in `kaizen.api`). After any API change: `uv run python scripts/export_openapi.py` (CI fails if `contracts/openapi.json` is stale). Then `cd web && npm run generate:api` (CI fails if `web/src/api/types.ts` is stale; never edit it by hand).
 - Web app (Phase 6, `web/`, Node 24.15+): `cd web`, then `npm ci` · `npm run dev` · `npm run lint` · `npm test` · `npm run build` (type-checks first). TypeScript stays on 5.9.x: `openapi-typescript` needs `^5.x`.
 - Whole app on made-up data, no key or cost: `cd web && npm run build && cd ..`, then `uv run python scripts/demo_site.py` → http://127.0.0.1:8100. Browser + accessibility tests: `cd web && npm run e2e` (uses installed Chrome).
+- Public demo on GitHub Pages: `cd web && npm run build:demo`; published from main by `pages.yml`. If the Ask examples change, update `EXAMPLE_QUESTIONS` in `kaizen.demo` too.
 - Production server: `uv run python scripts/serve_api.py --web web/dist`. Hosting is decided but not launched (ADR-016): never deploy it without the owner's go-ahead.
 - The UI's look (geometric tiles, palette, 8px grid) lives in `web/src/index.css` and `web/src/GeoArt.tsx`; reuse them.
 - Ask the agent (real API, needs `OPENAI_API_KEY` in env; provider in `config/agent.yaml`): `uv run python scripts/ask.py "question"`

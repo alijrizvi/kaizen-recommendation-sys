@@ -321,7 +321,7 @@ Browser: React (web/)  ── /api ──▶  FastAPI (kaizen.api)
   the visitor's own key pays. That key lives in the tab's memory and one request, nowhere else.
 - **Tests:** unit tests on both sides, plus a real browser on `kaizen.demo` (made-up data, scripted
   models) with accessibility checks in light and dark at phone width.
-- **Hosting:** ADR-016. Decided, not launched.
+- **Hosting:** ADR-016. A server-free demo is published on GitHub Pages; the full app is decided, not launched.
 
 ## 9. Architect's lens
 
