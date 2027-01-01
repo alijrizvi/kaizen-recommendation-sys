@@ -1,13 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 
-import { getDemoUsers, getProduct, getRecommendations } from './api/client'
+import { askKaizen, getAllowance, getDemoUsers, getProduct, getRecommendations } from './api/client'
 import App from './App'
 
 vi.mock('./api/client')
 
 beforeEach(() => {
   window.location.hash = ''
+  vi.mocked(getAllowance).mockResolvedValue({ free_available: true, free_used: 0 })
   vi.mocked(getDemoUsers).mockResolvedValue([
     { id: 'shopper-1', label: 'Shopper 1' },
     { id: 'shopper-2', label: 'Shopper 2' },
@@ -74,4 +75,17 @@ test('opening a product and coming back keeps the chosen shopper', async () => {
 
   window.location.hash = back.getAttribute('href') ?? ''
   expect(await screen.findByRole('combobox')).toHaveValue('shopper-2')
+})
+
+test('questions are asked as the chosen shopper', async () => {
+  vi.mocked(askKaizen).mockReturnValue(new Promise(() => {}))
+  render(<App />)
+  await screen.findByText('#1 Pick for shopper-1')
+  fireEvent.change(screen.getByLabelText('Shopping as'), { target: { value: 'shopper-2' } })
+
+  window.location.hash = '#/ask'
+  fireEvent.click(await screen.findByRole('button', { name: 'What should I buy?' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+
+  expect(askKaizen).toHaveBeenCalledWith('What should I buy?', 'shopper-2', '')
 })

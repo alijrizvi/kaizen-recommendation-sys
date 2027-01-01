@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Kaizen */
+        post: operations["ask_kaizen_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ask/allowance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Allowance */
+        get: operations["allowance_ask_allowance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/demo-users": {
         parameters: {
             query?: never;
@@ -76,6 +110,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Allowance */
+        Allowance: {
+            /** Free Available */
+            free_available: boolean;
+            /** Free Used */
+            free_used: number;
+        };
+        /** AskAnswer */
+        AskAnswer: {
+            /** Answer */
+            answer: string;
+            /** Blocked */
+            blocked: boolean;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Free Used */
+            free_used: number;
+            /** Sources */
+            sources: string[];
+        };
+        /** AskRequest */
+        AskRequest: {
+            /** Question */
+            question: string;
+            /** User */
+            user?: string | null;
+        };
         /** DemoUser */
         DemoUser: {
             /** Id */
@@ -200,6 +261,61 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    ask_kaizen_ask_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-visitor-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    allowance_ask_allowance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Allowance"];
+                };
+            };
+        };
+    };
     demo_users_demo_users_get: {
         parameters: {
             query?: never;

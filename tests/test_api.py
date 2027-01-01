@@ -102,8 +102,8 @@ def test_not_scored_yet_is_503(tmp_path):
 
 def test_api_is_read_only(client):
     paths = client.get("/openapi.json").json()["paths"]
-    methods = {m for ops in paths.values() for m in ops}
-    assert methods == {"get"}                                                 # no writes (INV-07)
+    writes = {(path, m) for path, ops in paths.items() for m in ops if m != "get"}
+    assert writes == {("/ask", "post")}      # owner-approved 2026-12-31: a question, never a data write (INV-07)
 
 
 def test_openapi_schema_types_every_response(client):

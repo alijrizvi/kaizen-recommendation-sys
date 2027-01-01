@@ -1,10 +1,14 @@
+import { useState } from 'react'
+
+import Ask from './Ask'
 import GeoArt from './GeoArt'
 import Home from './Home'
 import Product from './Product'
-import { useProductId } from './route'
+import { useRoute } from './route'
 
 export default function App() {
-  const productId = useProductId()
+  const route = useRoute()
+  const [user, setUser] = useState('')
 
   return (
     <main>
@@ -15,11 +19,22 @@ export default function App() {
         </div>
         <GeoArt seed="kaizen-5" columns={4} rows={1} />
       </header>
-      {/* Home is hidden, not removed, so the chosen shopper is still there on the way back. */}
-      <div hidden={productId !== null}>
-        <Home />
+      <nav>
+        <a href="#/" aria-current={route.page === 'home' ? 'page' : undefined}>
+          Picks
+        </a>
+        <a href="#/ask" aria-current={route.page === 'ask' ? 'page' : undefined}>
+          Ask
+        </a>
+      </nav>
+      {/* Home and Ask are hidden, not removed, so the shopper, answer and key are still there on the way back. */}
+      <div hidden={route.page !== 'home'}>
+        <Home user={user} onUserChange={setUser} />
       </div>
-      {productId !== null && <Product key={productId} productId={productId} />}
+      <div hidden={route.page !== 'ask'}>
+        <Ask user={user} />
+      </div>
+      {route.page === 'product' && <Product key={route.productId} productId={route.productId} />}
     </main>
   )
 }

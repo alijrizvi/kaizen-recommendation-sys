@@ -31,4 +31,5 @@
 ## Build plan
 ADR-015 → 6.0 setup (`web/`, lint, tests, CI) → 6.1 FastAPI skeleton → 6.2 typed contract →
 6.3 Home → 6.4 Product → 6.5 Ask (+ spend caps in SPEC) → 6.6 polish + accessibility →
-6.7 end-to-end tests + hosting decision → 6.8 README + article.
+6.7 end-to-end tests + hosting decision → 6.8 README, codebase and GitHub repo complete.
+The portfolio article is one separate final step after Phase 6 (owner, 2026-12-31).

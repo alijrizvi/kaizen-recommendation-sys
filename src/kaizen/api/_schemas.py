@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from kaizen.decision import Label
 
@@ -61,3 +61,23 @@ class ProductPage(BaseModel):
     price_percentile: float | None  # 0 = cheapest in its category, 100 = priciest
     warnings: list[str]           # why the anomaly gate flagged it, if it did
     monthly_reviews: list[MonthlyReviews]
+
+
+class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    question: str = Field(min_length=3, max_length=500)
+    user: str | None = Field(None, max_length=40)   # a demo alias such as "shopper-1"
+
+
+class AskAnswer(BaseModel):
+    answer: str
+    blocked: bool                 # true = the draft's numbers failed the audit, so only verified rows are shown
+    sources: list[str]            # the governed metrics and tools behind the answer
+    cost_usd: float
+    free_used: float              # 0-1: share of this visitor's free allowance used (INV-18)
+
+
+class Allowance(BaseModel):
+    free_available: bool
+    free_used: float

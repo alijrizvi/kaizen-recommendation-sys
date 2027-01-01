@@ -48,6 +48,9 @@ a {
 }
 
 a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
 select:focus-visible,
 summary:focus-visible {
   outline: 3px solid var(--red);
@@ -191,6 +194,99 @@ article h2 {
 
 .advice[data-decision='Skip'] {
   background: var(--red);
+}
+
+/* --- Navigation --- */
+nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+nav a {
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--line);
+}
+
+nav a[aria-current] {
+  color: var(--page);
+  background: var(--text);
+}
+
+/* --- Ask --- */
+.ask {
+  max-width: 48rem;
+}
+
+.ask article {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+}
+
+form label {
+  display: block;
+  margin: 1rem 0 0.5rem;
+  font-weight: 600;
+}
+
+textarea,
+input {
+  width: 100%;
+  padding: 0.75rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 0;
+  resize: vertical;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.primary {
+  padding: 0.75rem 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.primary:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.examples,
+.ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.examples button {
+  font-size: 0.9rem;
+}
+
+.answer {
+  white-space: pre-line; /* keeps the line breaks in a list of verified rows */
+}
+
+[role='alert'] {
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border-left: 0.5rem solid var(--red);
 }
 
 /* --- Product --- */

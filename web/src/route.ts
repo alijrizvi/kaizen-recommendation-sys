@@ -1,5 +1,5 @@
-// Two pages, so the address after "#" is enough: no routing library needed.
-//   #/product/B0123  -> that product;  anything else -> Home
+// Three pages, so the address after "#" is enough: no routing library needed.
+//   #/product/B0123 -> that product;  #/ask -> Ask;  anything else -> Home
 import { useSyncExternalStore } from 'react'
 
 const PREFIX = '#/product/'
@@ -22,7 +22,12 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener('hashchange', onChange)
 }
 
-/** The product id in the address bar, or null on Home. Redraws the page when it changes. */
-export function useProductId(): string | null {
-  return productIdFrom(useSyncExternalStore(subscribe, () => window.location.hash))
+export type Route = { page: 'home' } | { page: 'ask' } | { page: 'product'; productId: string }
+
+/** The page named in the address bar. Redraws when it changes. */
+export function useRoute(): Route {
+  const hash = useSyncExternalStore(subscribe, () => window.location.hash)
+  if (hash === '#/ask') return { page: 'ask' }
+  const productId = productIdFrom(hash)
+  return productId === null ? { page: 'home' } : { page: 'product', productId }
 }
