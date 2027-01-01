@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import Ask from './Ask'
 import GeoArt from './GeoArt'
@@ -6,12 +6,25 @@ import Home from './Home'
 import Product from './Product'
 import { useRoute } from './route'
 
+const TITLES = { home: 'Picks · Kaizen', ask: 'Ask · Kaizen', product: 'Product · Kaizen' }
+
 export default function App() {
   const route = useRoute()
   const [user, setUser] = useState('')
+  const main = useRef<HTMLElement>(null)
+  const place = route.page === 'product' ? route.productId : route.page
+  const lastPlace = useRef(place)
+
+  // A page change inside the app is silent to screen readers and keeps the old scroll position,
+  // so name the page and move focus to its top, as a real page load would.
+  useEffect(() => {
+    document.title = TITLES[route.page]
+    if (lastPlace.current !== place) main.current?.focus()
+    lastPlace.current = place
+  }, [route.page, place])
 
   return (
-    <main>
+    <main ref={main} tabIndex={-1}>
       <header>
         <div>
           <h1>Kaizen</h1>

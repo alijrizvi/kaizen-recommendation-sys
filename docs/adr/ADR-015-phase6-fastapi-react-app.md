@@ -10,7 +10,7 @@
   keeps UI and logic in one Python process, and doesn't show front-end engineering.
 - Everything the UI needs already exists as tested Python: batch picks in Gold
   (`fact_recommendation`), read-only tools (`kaizen.tools`), the agent (`kaizen.agent.ask`).
-- The owner is expert in Python and SQL and learning JS/TS; he types the UI in Cursor.
+- The owner is expert in Python and SQL and learning JS/TS: the agent writes the UI, the owner tests it (changed 2026-12-31).
 
 ## Decision
 | Area | Decision | Why |
@@ -20,7 +20,7 @@
 | Contract | TypeScript types generated from FastAPI's OpenAPI; CI fails if they're stale | Front and back can't drift apart silently |
 | Users | **Demo-user picker**: a handful of sample shoppers served as aliases (`shopper-1`…); hashed ids never reach the browser | No login, no personal data (INV-05); identity comes from the server (ADR-013) |
 | AI answers | **Hybrid key**: a small free demo allowance paid by the owner's key (per-visitor and daily spend caps), then the visitor brings their own key (per session, sent only to our API, never stored or logged) | Visitors can try it at once; the owner's credits stay bounded (ADR-005). Exact caps set in SPEC at slice 6.5 |
-| Hosting | **Decided at slice 6.7** with real sizes and costs; until then local + CI | Pick a host with evidence, not guesses; Azure trial ends ~2027-01-23 |
+| Hosting | Decided in **ADR-016** (slice 6.7) | Pick a host with evidence, not guesses; Azure trial ends ~2027-01-23 |
 | Streamlit | Superseded | One app, one stack |
 
 ## Consequences
