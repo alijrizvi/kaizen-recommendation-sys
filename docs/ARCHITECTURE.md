@@ -35,7 +35,7 @@ flowchart LR
     E3{"Receipt Auditor +<br/>groundedness check"}
   end
   subgraph APP["5 · App"]
-    F1["Streamlit app +<br/>FastAPI"]
+    F1["React web app +<br/>FastAPI"]
     F2["Notebooks"]
   end
   A1 --> B1
@@ -303,7 +303,36 @@ zone-redundant storage (a rebuildable lake; LRS is enough).
 **After the trial:** the teardown workflow deletes `rg-kaizen`; removing the `AZURE_CLIENT_ID`
 variable turns every Azure step off, and the project keeps running on GitHub and locally.
 
-## 8. Architect's lens (filled in Phase 6)
+## 8. Web app (as built, Phase 6)
 
-Trade-offs, scale story ("what changes at 100×"), cost model, data contracts and the
-governance/security model.
+```
+Browser: React (web/)  ── /api ──▶  FastAPI (kaizen.api)
+  Picks · Product · Ask               ├─ tools.recommend ─────────▶ Gold (batch picks)
+  types generated from                ├─ kaizen.decision (INV-17) ▶ semantic layer
+  contracts/openapi.json              ├─ kaizen.product ──────────▶ semantic layer + anomaly flags
+                                      └─ kaizen.agent.ask ────────▶ section 5, within INV-18 spend caps
+```
+
+- **The UI displays, the API decides.** No number or rule is computed in the browser.
+- **One contract.** Pydantic models → `contracts/openapi.json` → `web/src/api/types.ts`; CI fails if
+  either step is stale, so the two halves can't drift apart.
+- **Identity:** demo aliases only; hashed ids never reach the browser.
+- **Ask:** free questions spend the owner's credits within $0.10 per visitor and $0.40 per day; then
+  the visitor's own key pays. That key lives in the tab's memory and one request, nowhere else.
+- **Tests:** unit tests on both sides, plus a real browser on `kaizen.demo` (made-up data, scripted
+  models) with accessibility checks in light and dark at phone width.
+- **Hosting:** ADR-016. Decided, not launched.
+
+## 9. Architect's lens
+
+| Question | Answer today | What changes at 100x |
+|---|---|---|
+| Read path | DuckDB scans Parquet per request: about 0.15-0.2 s with 1.5M made-up reviews | Precompute labels and product pages in the weekly batch; serve rows by key |
+| Write path | Weekly batch; the only live write is the spend ledger | Same batch on partitioned data; ledger in a managed database |
+| Model serving | Batch scores, no live inference | Keep batch; add online features only if an experiment shows a lift |
+| AI cost | Mean $0.005 per question, capped by INV-18 | Cache common questions; per-account limits with real sign-in |
+| Main trade-off | Simple and nearly free, but picks are as old as the last batch | Fresher data costs money and operations |
+
+**Known limits:** reviews stand in for purchases · no price history, so "Wait" never predicts a drop ·
+label cutoffs are hypotheses · affordability (INV-01) waits for a savings input · the free allowance
+follows a browser session, so the daily cap is the real limit.

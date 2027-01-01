@@ -62,3 +62,31 @@ jobs:
 
       - name: Type-check and build
         run: npm run build
+
+  # The whole app in a real browser, on made-up data with a stand-in AI (no key, no cost).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.3.2
+
+      - name: Install Python dependencies
+        run: uv sync
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Browser and accessibility tests
+        working-directory: web
+        run: npm run e2e

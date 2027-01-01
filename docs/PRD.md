@@ -92,5 +92,5 @@ personal causal analysis (DLC).
   (e.g. 4.26, not "4.5 stars") and a Bayesian (review-count weighted) average, never on
   Amazon's rounded stars, so rounding luck cannot lift a product. Keep the bunching check
   as a fake-review warning. Source: slice 3.8 (star-rating RDD, real data inconclusive).
-- **Toggleable visuals in the app:** reuse `kaizen.viz` charts (Plotly) in Streamlit.
+- **Toggleable visuals in the app:** reuse `kaizen.viz` charts (Plotly) in the web app.
 
