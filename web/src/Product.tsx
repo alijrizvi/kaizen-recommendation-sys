@@ -38,7 +38,7 @@ export default function Product({ productId }: { productId: string }) {
         <a href="#/">Back to picks</a>
       </p>
       {error && <p role="alert">Something went wrong: {error}</p>}
-      {!error && !page && <p>Loading…</p>}
+      {!error && !page && <p role="status">Loading…</p>}
       {page && (
         <article className="product">
           <GeoArt seed={page.product_id} columns={6} rows={1} />

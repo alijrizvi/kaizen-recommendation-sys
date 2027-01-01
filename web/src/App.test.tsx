@@ -89,3 +89,15 @@ test('questions are asked as the chosen shopper', async () => {
 
   expect(askKaizen).toHaveBeenCalledWith('What should I buy?', 'shopper-2', '')
 })
+
+test('changing page renames the tab and moves focus to the new page', async () => {
+  render(<App />)
+  await screen.findByText('#1 Pick for shopper-1')
+  expect(document.title).toBe('Picks · Kaizen')
+  expect(screen.getByRole('main')).not.toHaveFocus() // not on the first load
+
+  window.location.hash = '#/ask'
+  await screen.findByRole('button', { name: 'Ask' })
+  expect(document.title).toBe('Ask · Kaizen')
+  expect(screen.getByRole('main')).toHaveFocus()
+})

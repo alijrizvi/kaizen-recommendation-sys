@@ -163,3 +163,20 @@ def test_unknown_product_is_404_and_unscored_lake_is_503(client, tmp_path):
     assert client.get("/products/NOPE").status_code == 404
     assert client.get("/products/bad%20id!").status_code == 404
     assert TestClient(create_app(tmp_path)).get("/products/P1").status_code == 503
+
+
+# --- 6.7: the production site ---
+
+def test_site_serves_the_web_app_and_the_api_together(gold, tmp_path):
+    from kaizen.api import create_site
+
+    web = tmp_path / "dist"
+    web.mkdir()
+    (web / "index.html").write_text("<h1>Kaizen</h1>")
+    site = TestClient(create_site(gold, web, budget_path=tmp_path / "b.sqlite"))
+    page = site.get("/")
+    assert page.status_code == 200 and "Kaizen" in page.text
+    assert "default-src 'self'" in page.headers["content-security-policy"]   # no outside scripts can run
+    assert site.get("/api/health").json() == {"status": "ok"}
+    assert "/ask" in site.get("/api/ask/allowance").request.url.path
+    assert site.get("/../pyproject.toml").status_code == 404                  # only the built files

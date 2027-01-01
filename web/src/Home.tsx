@@ -57,7 +57,7 @@ export default function Home({ user, onUserChange }: Props) {
       </label>
 
       {error && <p role="alert">Something went wrong: {error}</p>}
-      {!error && !recs && <p>Loading…</p>}
+      {!error && !recs && <p role="status">Loading…</p>}
       {recs && (
         <div className="picks">
           {recs.picks.map((p) => (

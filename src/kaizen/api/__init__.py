@@ -1,6 +1,7 @@
 """The Kaizen web API (Phase 6, ADR-015): thin, read-only routes over the tested Python core.
 
     app = create_app(gold_dir)      # uvicorn serves it; tests use FastAPI's TestClient
+    create_site(gold_dir, web_dir)  # production (6.7): the built web app at / and the API at /api
     openapi_schema()                # the contract, committed as contracts/openapi.json (6.2)
 
 Everything is read-only except the spend ledger behind POST /ask (`_ask`, `_budget`, INV-18).
@@ -15,6 +16,7 @@ from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 
 from kaizen import tools
 from kaizen._duck import gold_connection
@@ -24,7 +26,7 @@ from kaizen.api._schemas import DemoUser, DemoUsers, Health, Pick, ProductPage, 
 from kaizen.decision import decide
 from kaizen.product import product_page
 
-__all__ = ["create_app", "openapi_schema"]
+__all__ = ["create_app", "create_site", "openapi_schema"]
 
 DEMO_USERS = 5
 _DEMO_SQL = """
@@ -114,6 +116,29 @@ def create_app(gold_dir: Path | str, *, ask_fn=ask, budget_path: Path | str = Pa
     add_ask_routes(app, gold_dir, ask_fn, Path(budget_path), lambda alias: _resolve(gold_dir, alias))
 
     return app
+
+
+_SECURITY_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
+                               "frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+def create_site(gold_dir: Path | str, web_dir: Path | str, **kwargs) -> FastAPI:
+    """The web app and its API on one address, so no CORS and a same-site visitor cookie."""
+    site = FastAPI(openapi_url=None)
+
+    @site.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers.update(_SECURITY_HEADERS)
+        return response
+
+    site.mount("/api", create_app(gold_dir, **kwargs))
+    site.mount("/", StaticFiles(directory=web_dir, html=True))
+    return site
 
 
 def openapi_schema() -> dict:

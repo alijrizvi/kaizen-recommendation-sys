@@ -12,7 +12,8 @@ export type AskAnswer = Schemas['AskAnswer']
 
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(`/api${path}`)
-  if (!response.ok) throw new Error(`The Kaizen API answered with status ${response.status}.`)
+  if (response.status === 404) throw new Error("Kaizen doesn't know that one.")
+  if (!response.ok) throw new Error(`The Kaizen API answered with status ${response.status}. Please try again.`)
   return (await response.json()) as T
 }
 
